@@ -11,19 +11,52 @@ import {
   ContentTaskStatus,
   PipelineRunStatus,
 } from "./types";
-import { createArticle, createArticleAsync } from "../lib/articles";
-import { isPublishingPaused } from "../lib/emergencyStop";
+import { createArticleAsync } from "../lib/articles";
+import { isPublishingPaused, isPublishingPausedAsync } from "../lib/emergencyStop";
 import { getStockImage } from "../utils/imageMapper";
 import { isNeonConfigured, getNeonSql } from "../lib/neonDb";
+import { isPublishingEnabled } from "../lib/publishingControl";
+import { reserveDailyPublishSlot, releaseDailyPublishSlot } from "../lib/automationSettings";
 
 export class PipelineStore {
   private static instance: PipelineStore;
   private queueFilePath: string;
+  private pendingWrites: Promise<unknown>[] = [];
 
   private constructor() {
     this.queueFilePath = path.join(process.cwd(), "data", "publish-queue.json");
-    this.initTables();
-    this.ensureQueueStore();
+  }
+
+  private trackWrite(write: Promise<unknown>): void {
+    void write.catch(() => undefined);
+    this.pendingWrites.push(write);
+  }
+
+  public async flushPersistence(): Promise<void> {
+    const pending = this.pendingWrites.splice(0);
+    const results = await Promise.allSettled(pending);
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure?.status === "rejected") throw failure.reason;
+  }
+
+  public async acquireAutomationLock(token: string, leaseSeconds = 180): Promise<boolean> {
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) throw new Error("NEON_REQUIRED: automation lock requires the durable Neon settings table.");
+    const rows = await sql`
+      INSERT INTO pipeline_settings (key, value, updated_at)
+      VALUES ('automation_lock', jsonb_build_object('token', ${token}, 'expiresAt', (CURRENT_TIMESTAMP + (${leaseSeconds} * INTERVAL '1 second'))::text), CURRENT_TIMESTAMP)
+      ON CONFLICT (key) DO UPDATE SET
+        value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP
+      WHERE COALESCE((pipeline_settings.value->>'expiresAt')::timestamptz, '-infinity'::timestamptz) < CURRENT_TIMESTAMP
+      RETURNING key
+    `;
+    return rows.length === 1;
+  }
+
+  public async releaseAutomationLock(token: string): Promise<void> {
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) return;
+    await sql`DELETE FROM pipeline_settings WHERE key = 'automation_lock' AND value->>'token' = ${token}`;
   }
 
   public static getInstance(): PipelineStore {
@@ -33,101 +66,18 @@ export class PipelineStore {
     return PipelineStore.instance;
   }
 
-  private ensureQueueStore(): void {
-    const dir = path.dirname(this.queueFilePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    if (!fs.existsSync(this.queueFilePath)) {
-      fs.writeFileSync(this.queueFilePath, JSON.stringify([], null, 2), "utf-8");
-    }
-  }
-
-  private initTables(): void {
-    const db = getDatabase;
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS pipeline_runs (
-        id TEXT PRIMARY KEY,
-        status TEXT NOT NULL,
-        durationMs INTEGER,
-        summary TEXT,
-        error TEXT,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE TABLE IF NOT EXISTS pipeline_logs (
-        id TEXT PRIMARY KEY,
-        runId TEXT NOT NULL,
-        step INTEGER NOT NULL,
-        stepName TEXT NOT NULL,
-        level TEXT NOT NULL,
-        message TEXT NOT NULL,
-        details TEXT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE TABLE IF NOT EXISTS pipeline_keywords (
-        id TEXT PRIMARY KEY,
-        keyword TEXT NOT NULL,
-        category TEXT,
-        source TEXT,
-        context TEXT,
-        searchIntent TEXT,
-        trendScore INTEGER,
-        searchVolume INTEGER,
-        isSearchVolumeEstimate INTEGER DEFAULT 1,
-        cpc REAL,
-        isCpcEstimate INTEGER DEFAULT 1,
-        grade TEXT,
-        score REAL,
-        status TEXT NOT NULL,
-        criteriaJson TEXT,
-        discoveredAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        evaluatedAt DATETIME
-      );
-
-      CREATE TABLE IF NOT EXISTS pipeline_rejected (
-        id TEXT PRIMARY KEY,
-        runId TEXT,
-        keyword TEXT NOT NULL,
-        category TEXT,
-        reason TEXT,
-        feedbackJson TEXT,
-        score REAL,
-        rejectedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE TABLE IF NOT EXISTS pipeline_api_errors (
-        id TEXT PRIMARY KEY,
-        runId TEXT,
-        endpoint TEXT,
-        errorMessage TEXT,
-        requestData TEXT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE TABLE IF NOT EXISTS pipeline_content_tasks (
-        id TEXT PRIMARY KEY,
-        keyword TEXT NOT NULL,
-        status TEXT NOT NULL, -- PENDING_WRITING, REVIEWED, REVISE, QUEUED, REJECTED
-        feedbackJson TEXT,
-        revisionCount INTEGER DEFAULT 0,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-
-      CREATE INDEX IF NOT EXISTS idx_pipe_logs_runId ON pipeline_logs(runId);
-      CREATE INDEX IF NOT EXISTS idx_pipe_keywords_created ON pipeline_keywords(discoveredAt);
-      CREATE INDEX IF NOT EXISTS idx_pipe_keywords_grade ON pipeline_keywords(grade);
-    `);
-  }
-
   // ==========================================
   // 1. 로그 저장
   // ==========================================
   public addLog(log: Omit<PipelineExecutionLog, "id">): void {
-    const db = getDatabase;
     const id = `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      this.trackWrite(sql`INSERT INTO pipeline_logs (id, run_id, step, step_name, level, message, details, created_at) VALUES (${id}, ${log.runId}, ${log.step}, ${log.stepName}, ${log.level}, ${log.message}, ${log.details ? JSON.stringify(log.details) : null}, ${log.timestamp || new Date().toISOString()})`);
+      return;
+    }
+    const db = getDatabase;
     const stmt = db.prepare(`
       INSERT INTO pipeline_logs (id, runId, step, stepName, level, message, details, timestamp)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -217,7 +167,37 @@ export class PipelineStore {
     insertMany(keywords);
   }
 
+  /** Persist automation discoveries in Neon; never write durable state to serverless disk. */
+  public async saveHuntedKeywordsAsync(keywords: HuntedKeyword[]): Promise<void> {
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) throw new Error("NEON_REQUIRED: keyword discoveries require the configured Neon store.");
+    for (const k of keywords) {
+      await sql`
+        INSERT INTO pipeline_keywords (
+          id, keyword, category, source, context, search_intent, trend_score,
+          search_volume, is_search_volume_estimate, cpc, is_cpc_estimate, status, discovered_at
+        ) VALUES (
+          ${k.id || `kw_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`},
+          ${k.keyword}, ${k.category}, ${k.source}, ${k.context}, ${k.searchIntent},
+          ${k.trendScore}, ${k.searchVolume}, ${k.isSearchVolumeEstimate}, ${k.cpc},
+          ${k.isCpcEstimate}, 'DISCOVERED', ${k.discoveredAt || new Date().toISOString()}
+        ) ON CONFLICT (id) DO UPDATE SET
+          keyword = EXCLUDED.keyword, source = EXCLUDED.source, context = EXCLUDED.context,
+          status = EXCLUDED.status
+      `;
+    }
+  }
+
   public saveEvaluatedKeywords(keywords: EvaluatedKeyword[]): void {
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      for (const k of keywords) {
+        const id = `kw_eval_${k.keyword.replace(/\\s+/g, "_")}`;
+        this.trackWrite(sql`INSERT INTO pipeline_keywords (id, keyword, category, search_intent, grade, score, status, criteria_json, evaluated_at, is_search_volume_estimate) VALUES (${id}, ${k.keyword}, ${k.category}, ${k.searchIntent}, ${k.grade}, ${k.score}, 'EVALUATED', ${JSON.stringify(k.criteria)}, ${k.evaluatedAt || new Date().toISOString()}, TRUE) ON CONFLICT (id) DO UPDATE SET grade = EXCLUDED.grade, score = EXCLUDED.score, status = 'EVALUATED', criteria_json = EXCLUDED.criteria_json, evaluated_at = EXCLUDED.evaluated_at`);
+      }
+      return;
+    }
     const db = getDatabase;
     const stmt = db.prepare(`
       INSERT INTO pipeline_keywords (
@@ -260,6 +240,13 @@ export class PipelineStore {
     feedback?: string[],
     revisionCount?: number
   ): void {
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      const id = `task_${keyword.replace(/\\s+/g, "_")}`;
+      this.trackWrite(sql`INSERT INTO pipeline_content_tasks (id, keyword, status, feedback_json, revision_count, updated_at) VALUES (${id}, ${keyword}, ${status}, ${feedback ? JSON.stringify(feedback) : null}, ${revisionCount ?? 0}, CURRENT_TIMESTAMP) ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, feedback_json = EXCLUDED.feedback_json, revision_count = CASE WHEN ${revisionCount ?? null}::integer IS NOT NULL THEN EXCLUDED.revision_count ELSE pipeline_content_tasks.revision_count END, updated_at = CURRENT_TIMESTAMP`);
+      return;
+    }
     const db = getDatabase;
     const id = `task_${keyword.replace(/\s+/g, "_")}`;
     const stmt = db.prepare(`
@@ -286,6 +273,13 @@ export class PipelineStore {
   // 4. 거절 및 API 오류 기록
   // ==========================================
   public saveRejectedArticle(record: RejectedArticleRecord, runId?: string): void {
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      this.trackWrite(sql`INSERT INTO pipeline_rejected (id, run_id, keyword, category, reason, feedback_json, score, rejected_at) VALUES (${record.id}, ${runId || null}, ${record.keyword}, ${record.category}, ${record.reason}, ${JSON.stringify(record.feedback)}, ${record.score}, ${record.rejectedAt || new Date().toISOString()})`);
+      this.updateContentTask(record.keyword, "REJECTED", record.feedback);
+      return;
+    }
     const db = getDatabase;
     const stmt = db.prepare(`
       INSERT INTO pipeline_rejected (id, runId, keyword, category, reason, feedbackJson, score, rejectedAt)
@@ -306,8 +300,14 @@ export class PipelineStore {
   }
 
   public recordApiError(endpoint: string, errorMessage: string, runId?: string, requestData?: unknown): void {
-    const db = getDatabase;
     const id = `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      this.trackWrite(sql`INSERT INTO pipeline_api_errors (id, run_id, endpoint, error_message, request_data, created_at) VALUES (${id}, ${runId || null}, ${endpoint}, ${errorMessage}, ${requestData ? JSON.stringify(requestData) : null}, CURRENT_TIMESTAMP)`);
+      return;
+    }
+    const db = getDatabase;
     const stmt = db.prepare(`
       INSERT INTO pipeline_api_errors (id, runId, endpoint, errorMessage, requestData, timestamp)
       VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -328,6 +328,12 @@ export class PipelineStore {
     summary?: string;
     error?: string;
   }): void {
+    if (isNeonConfigured()) {
+      const sql = getNeonSql();
+      if (!sql) throw new Error("NEON_REQUIRED");
+      this.trackWrite(sql`INSERT INTO pipeline_runs (id, status, duration_ms, summary, error) VALUES (${run.id}, ${run.status}, ${run.durationMs || null}, ${run.summary || null}, ${run.error || null}) ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, duration_ms = EXCLUDED.duration_ms, summary = EXCLUDED.summary, error = EXCLUDED.error`);
+      return;
+    }
     const db = getDatabase;
     const stmt = db.prepare(`
       INSERT INTO pipeline_runs (id, status, durationMs, summary, error)
@@ -348,7 +354,7 @@ export class PipelineStore {
   // ==========================================
   public getQueueItems(): PublishQueueItem[] {
     try {
-      this.ensureQueueStore();
+      if (!fs.existsSync(this.queueFilePath)) return [];
       const content = fs.readFileSync(this.queueFilePath, "utf-8");
       return JSON.parse(content) as PublishQueueItem[];
     } catch {
@@ -376,7 +382,7 @@ export class PipelineStore {
             FROM publish_queue
             ORDER BY queued_at DESC
           `;
-          if (rows && rows.length > 0) {
+          {
             return rows.map((r: Record<string, unknown>) => ({
               id: String(r.id),
               status: r.status as PublishQueueItem["status"],
@@ -392,25 +398,22 @@ export class PipelineStore {
             }));
           }
         } catch (err) {
-          console.warn("[Neon DB] getQueueItemsAsync 실패, JSON 폴백:", err);
+          console.error("[Neon DB] queue read failed; local files are not a durable fallback.", err);
+          throw err;
         }
       }
     }
     return this.getQueueItems();
   }
 
-  public enqueueArticle(item: PublishQueueItem): void {
-    const items = this.getQueueItems();
-    // 중복 제거 후 추가
-    const filtered = items.filter((i) => i.id !== item.id);
-    filtered.unshift(item);
-    fs.writeFileSync(this.queueFilePath, JSON.stringify(filtered, null, 2), "utf-8");
+  public async enqueueArticle(item: PublishQueueItem): Promise<void> {
+    if (!isPublishingEnabled()) {
+      throw new Error("PUBLISHING_DISABLED: queue writes are disabled in read-only mode.");
+    }
 
-    // Neon PostgreSQL 영속 저장 (서버리스 휘발 방지)
-    if (isNeonConfigured()) {
-      const sql = getNeonSql();
-      if (sql) {
-        sql`
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) throw new Error("NEON_REQUIRED: publish queue must be persisted in Neon.");
+    await sql`
           INSERT INTO publish_queue (
             id, status, payload, search_intent, attempts, queued_at
           ) VALUES (
@@ -425,13 +428,11 @@ export class PipelineStore {
             status = EXCLUDED.status,
             payload = EXCLUDED.payload,
             search_intent = EXCLUDED.search_intent
-        `.catch((err) => console.warn("[Neon DB] enqueueArticle 동기화 경고:", err));
-      }
-    }
+        `;
   }
 
   /**
-   * 관리자가 명시적으로 '발행' 명령을 내렸을 때만 실제 articles 테이블에 INSERT
+   * 품질 검수를 통과하고 파이프라인이 자동 발행 대상으로 선택한 기사를 실제 articles 테이블에 저장
    * 
    * [안전장치 5대 원칙]
    * 1. 전역 긴급 중지(PUBLISHING_PAUSED) 상태 시 즉시 차단
@@ -441,6 +442,12 @@ export class PipelineStore {
    * 5. REJECTED / FAILED 항목 자동 발행 불가
    */
   public async publishQueueItem(queueId: string): Promise<{ success: boolean; articleId?: number; error?: string; recovered?: boolean }> {
+    if (!isPublishingEnabled()) {
+      return { success: false, error: "PUBLISHING_DISABLED: article publishing is disabled in read-only mode." };
+    }
+
+    if (isNeonConfigured()) return this.publishQueueItemNeon(queueId);
+
     // 1. 전역 긴급 중지 검사 (Fail-Safe)
     if (isPublishingPaused()) {
       return {
@@ -589,7 +596,7 @@ export class PipelineStore {
         step: 7,
         stepName: "MANUAL_PUBLISH",
         level: "SUCCESS",
-        message: `관리자 승인으로 기사 정식 발행 완료: "${article.headline}" (ID: ${created.id}, Slug: ${created.slug})`,
+        message: `파이프라인 기사 정식 발행 완료: "${article.headline}" (ID: ${created.id}, Slug: ${created.slug})`,
         details: { articleId: created.id, slug: created.slug },
         timestamp: new Date().toISOString(),
       });
@@ -622,10 +629,67 @@ export class PipelineStore {
     }
   }
 
+  /** Neon-only atomic claim and publish path for Vercel; never writes a local queue file. */
+  private async publishQueueItemNeon(queueId: string): Promise<{ success: boolean; articleId?: number; error?: string; recovered?: boolean }> {
+    const sql = getNeonSql();
+    if (!sql) return { success: false, error: "NEON_REQUIRED" };
+    if (await isPublishingPausedAsync()) return { success: false, error: "PUBLISHING_PAUSED" };
+    const claimed = await sql`
+      UPDATE publish_queue SET status = 'PROCESSING', processing_started_at = CURRENT_TIMESTAMP
+      WHERE id = ${queueId} AND (
+        status = 'PENDING' OR
+        (status = 'PROCESSING' AND processing_started_at < CURRENT_TIMESTAMP - INTERVAL '10 minutes')
+      ) RETURNING payload
+    `;
+    if (!claimed.length) return { success: false, error: "QUEUE_NOT_CLAIMABLE" };
+    const payload = (typeof claimed[0].payload === "string" ? JSON.parse(claimed[0].payload) : claimed[0].payload) as PublishQueueItem["payload"];
+    let publishSlotReserved = false;
+    let articleCreated = false;
+    try {
+      if (await isPublishingPausedAsync()) throw new Error("PUBLISHING_PAUSED");
+      const existing = await sql`SELECT id, title FROM articles WHERE slug = ${payload.slug} LIMIT 1`;
+      if (existing.length) {
+        if (existing[0].title !== payload.headline) throw new Error("SLUG_COLLISION_DIFFERENT_CONTENT");
+        await sql`UPDATE publish_queue SET status = 'PUBLISHED', published_at = CURRENT_TIMESTAMP, last_error = NULL WHERE id = ${queueId}`;
+        return { success: true, articleId: Number(existing[0].id), recovered: true };
+      }
+      publishSlotReserved = await reserveDailyPublishSlot();
+      if (!publishSlotReserved) {
+        await sql`UPDATE publish_queue SET status = 'PENDING', processing_started_at = NULL, last_error = 'DAILY_PUBLISH_LIMIT_REACHED' WHERE id = ${queueId}`;
+        return { success: false, error: "DAILY_PUBLISH_LIMIT_REACHED" };
+      }
+      const stock = getStockImage(undefined, payload.headline, payload.category, payload.finalMarkdownContent, undefined, payload.slug);
+      const created = await createArticleAsync({
+        title: payload.headline, slug: payload.slug, content: payload.finalMarkdownContent,
+        summary: payload.metaDescription, category: payload.category,
+        metaTitle: `${payload.headline} | 브리프포스트`, metaDescription: payload.metaDescription,
+        thumbnailUrl: stock.url, sourceUrl: null, ctaType: "general",
+        highlightBadge: payload.canonicalKeyword, card_title: payload.headline, imageTheme: stock.theme,
+      });
+      articleCreated = true;
+      await sql`UPDATE publish_queue SET status = 'PUBLISHED', published_at = CURRENT_TIMESTAMP, last_error = NULL WHERE id = ${queueId}`;
+      return { success: true, articleId: created.id };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (publishSlotReserved && !articleCreated) await releaseDailyPublishSlot();
+      const failed = /SLUG_COLLISION|PUBLISHING_PAUSED|품질 기준 미달/.test(message);
+      await sql`
+        UPDATE publish_queue SET status = ${failed ? "FAILED" : "PENDING"}, attempts = attempts + 1,
+          last_error = ${message}, processing_started_at = NULL
+        WHERE id = ${queueId}
+      `;
+      return { success: false, error: message };
+    }
+  }
+
   /**
    * 관리자 대기열 반려(REJECT) 기능
    */
   public rejectQueueItem(queueId: string, reason: string): { success: boolean; error?: string } {
+    if (!isPublishingEnabled()) {
+      return { success: false, error: "PUBLISHING_DISABLED: queue writes are disabled in read-only mode." };
+    }
+
     const items = this.getQueueItems();
     const targetIdx = items.findIndex((i) => i.id === queueId);
     if (targetIdx === -1) {
@@ -682,6 +746,32 @@ export class PipelineStore {
       timestamp: new Date().toISOString(),
     });
 
+    return { success: true };
+  }
+
+  public async rejectQueueItemAsync(queueId: string, reason: string): Promise<{ success: boolean; error?: string }> {
+    if (!isPublishingEnabled()) return { success: false, error: "PUBLISHING_DISABLED" };
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) return this.rejectQueueItem(queueId, reason);
+    const rejectionReason = reason || "관리자에 의해 대기열에서 반려됨";
+    const rows = await sql`
+      UPDATE publish_queue SET status = 'REJECTED', rejected_at = CURRENT_TIMESTAMP, rejection_reason = ${rejectionReason}
+      WHERE id = ${queueId} AND status <> 'PUBLISHED' RETURNING payload
+    `;
+    if (!rows.length) return { success: false, error: "큐 항목을 찾을 수 없거나 이미 발행되었습니다." };
+    const payload = (typeof rows[0].payload === "string" ? JSON.parse(rows[0].payload) : rows[0].payload) as PublishQueueItem["payload"];
+    const runId = `admin_reject_${Date.now()}`;
+    this.saveRejectedArticle({
+      id: `rej_q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      keyword: payload.canonicalKeyword || payload.headline,
+      category: payload.category,
+      reason: rejectionReason,
+      feedback: [rejectionReason],
+      score: payload.seoScore || 0,
+      rejectedAt: new Date().toISOString(),
+    }, runId);
+    this.addLog({ runId, step: 7, stepName: "ADMIN_REJECT", level: "WARN", message: `관리자가 대기열 기사를 반려 처리함: "${payload.headline}"`, details: { queueId, reason: rejectionReason }, timestamp: new Date().toISOString() });
+    await this.flushPersistence();
     return { success: true };
   }
 
@@ -811,6 +901,33 @@ export class PipelineStore {
       failedTasksCount,
       apiErrorsCount,
       lastUpdated: new Date().toISOString(),
+    };
+  }
+
+  public async getDashboardStatsAsync(): Promise<DashboardStats> {
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) return this.getDashboardStats();
+    const [todayKeywords, evaluated, gradeS, gradeA, trend, pendingWriting, reviewed, revise, queue, published, failed, apiErrors] = await Promise.all([
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_keywords WHERE discovered_at >= (date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_keywords WHERE status = 'EVALUATED' OR grade IS NOT NULL`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_keywords WHERE grade = 'S'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_keywords WHERE grade = 'A'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_keywords WHERE grade = 'TREND'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_content_tasks WHERE status = 'PENDING_WRITING'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_content_tasks WHERE status IN ('REVIEWED','QUEUED')`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_content_tasks WHERE status = 'REVISE'`,
+      sql`SELECT COUNT(*)::integer AS count FROM publish_queue WHERE status = 'PENDING'`,
+      sql`SELECT COUNT(*)::integer AS count FROM articles WHERE status = 'PUBLISHED'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_runs WHERE status = 'FAILED'`,
+      sql`SELECT COUNT(*)::integer AS count FROM pipeline_api_errors`,
+    ]);
+    const value = (rows: Array<Record<string, unknown>>) => Number(rows[0]?.count || 0);
+    return {
+      todayDiscoveredKeywords: value(todayKeywords), evaluatedKeywordsCount: value(evaluated),
+      gradeSCount: value(gradeS), gradeACount: value(gradeA), trendKeywordsCount: value(trend),
+      pendingWritingCount: value(pendingWriting), reviewedCount: value(reviewed), reviseCount: value(revise),
+      publishQueuePendingCount: value(queue), publishedCount: value(published), failedTasksCount: value(failed),
+      apiErrorsCount: value(apiErrors), lastUpdated: new Date().toISOString(),
     };
   }
 

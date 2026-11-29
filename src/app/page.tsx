@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import AdSlot from "@/components/ads/AdSlot";
-import { getArticles, getArticlesAsync, seedArticlesIfNeeded } from "@/lib/articles";
+import { getAllCategories, getArticlesAsync } from "@/lib/articles";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { getSourceDisplayName } from "@/lib/sourceHelper";
 
@@ -43,9 +43,6 @@ function estimateReadingTime(content: string): string {
 }
 
 export default async function HomePage({ searchParams }: PageProps) {
-  // 초기 실행 시 샘플 기사 데이터 시딩
-  seedArticlesIfNeeded();
-
   const resolvedParams = await searchParams;
   const page = typeof resolvedParams.page === "string" ? parseInt(resolvedParams.page, 10) : 1;
   const category = typeof resolvedParams.category === "string" ? resolvedParams.category : undefined;
@@ -57,6 +54,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   });
 
   const siteUrl = getSiteUrl();
+  const categories = getAllCategories();
 
   const websiteJsonLd = {
     "@context": "https://schema.org",
@@ -74,12 +72,33 @@ export default async function HomePage({ searchParams }: PageProps) {
   const isHeroPage = page === 1 && !category;
 
   return (
-    <div className="mx-auto max-w-2xl px-1 sm:px-0 space-y-6 sm:space-y-8">
+    <div className="mx-auto max-w-3xl space-y-5 sm:space-y-8">
       {/* 구글 검색엔진용 WebSite 구조화 데이터 */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
+
+      <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white via-blue-50/70 to-indigo-50/40 p-5 shadow-sm sm:p-7">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">BRIEFPOST · SMALL BUSINESS GUIDE</p>
+        <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-3xl">
+          소상공인 사업 운영에 필요한 정책 정보를 한곳에서
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+          정책자금부터 세금, 인건비, 폐업 지원까지 신청 조건과 실무 절차를 이해하기 쉽게 정리합니다.
+        </p>
+        <nav aria-label="소상공인 전문 카테고리" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {categories.map((item) => (
+            <Link
+              key={item}
+              href={`/?category=${encodeURIComponent(item)}`}
+              className="rounded-xl border border-blue-100 bg-white/90 px-3 py-2.5 text-center text-xs font-bold leading-snug text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-[13px]"
+            >
+              {item}
+            </Link>
+          ))}
+        </nav>
+      </section>
 
       {/* 카테고리 필터 헤더 */}
       {category && (

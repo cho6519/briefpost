@@ -73,6 +73,7 @@ export interface KeywordHunterInput {
   domain?: string;              // 예: "AI & 테크", "경제/비즈니스", "IT 트렌드"
   seedKeywords?: string[];      // 발굴 시드 키워드 (선택)
   count?: number;               // 발굴할 키워드 후보 수 (기본: 6)
+  requireLiveAI?: boolean;
 }
 
 export interface HuntedKeyword {
@@ -147,6 +148,7 @@ export interface EvaluatedKeyword {
 export interface KeywordEvaluatorInput {
   candidates: HuntedKeyword[];
   targetAudience?: string;
+  requireLiveAI?: boolean;
 }
 
 export interface KeywordEvaluatorOutput {
@@ -407,6 +409,7 @@ export interface OfficialSourceEvidenceEngineOutput {
 
 export interface ContentWriterInput {
   evaluatedKeyword: EvaluatedKeyword;
+  requireLiveAI?: boolean;
   revisionFeedback?: string[];  // REVISE 발생 시 전달받는 에디터 피드백
   previousDraft?: ArticleDraft; // 이전 초안 (수정 모드일 때)
   policySourcePack?: PolicySourcePack; // 최신 공식 정책 팩 (정책성 키워드일 경우 제공)
@@ -466,6 +469,7 @@ export interface FactCheckInput {
   keyword: string;
   searchIntent?: SearchIntentType;
   policySourcePack?: PolicySourcePack;
+  requireLiveAI?: boolean;
 }
 
 export interface FactCheckReport {
@@ -527,6 +531,7 @@ export interface SeoEditorInput {
   searchIntent: SearchIntentType;
   availableInternalLinks?: Array<{ title: string; slug: string; category: string }>;
   policySourcePack?: PolicySourcePack;
+  requireLiveAI?: boolean;
 }
 
 export interface SeoEditorOutput {

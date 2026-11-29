@@ -4,6 +4,7 @@ import {
   setPublishingPaused,
 } from "@/lib/emergencyStop";
 import { verifyAdminAuth } from "@/lib/adminAuth";
+import { isPublishingEnabled, publishingDisabledResponse } from "@/lib/publishingControl";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,8 @@ export async function POST(req: NextRequest) {
     if (!auth.authorized) {
       return auth.response!;
     }
+
+    if (!isPublishingEnabled()) return publishingDisabledResponse();
 
     const body = await req.json();
     const { action, reason, updatedBy } = body;

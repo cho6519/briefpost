@@ -32,7 +32,7 @@ async function handleFetchRss(request: NextRequest) {
     // 공식 출처 대조 및 개별 주장 팩트 검증이 완료되기 전까지 공개 DB 직접 INSERT를 전면 차단합니다.
     // 본 엔드포인트는 원문 수집 및 피드 모니터링/진단 전용(읽기 전용)으로만 동작합니다.
     const requestedSave = searchParams.get("save") === "true";
-    let savedCount = 0;
+    const savedCount = 0;
     let saveBlockedReason: string | undefined = undefined;
 
     if (requestedSave) {

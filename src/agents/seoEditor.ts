@@ -189,7 +189,7 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         const disclaimerMarkdown = [
           "",
           "> **[⚠️ YMYL 안내 및 법적 면책 고지]**",
-          `> 본 가이드는 중소벤처기업부 및 소상공인시장진흥공단의 2026년도 최신 공식 공고를 바탕으로 정보 제공 목적으로 작성되었습니다. 정책자금의 최종 승인 여부, 세부 금리 및 지원 한도는 접수 시점의 예산 소진 상황 및 보증재단·금융기관의 개별 신용도 심사 결과에 따라 달라질 수 있으며, 본 사이트는 개별 대출 승인 및 금융 계약 결과에 대해 법적 책임을 지지 않습니다.`,
+          `> 본 글은 일반적인 정보 제공을 위한 자료입니다. 제도와 조건은 변경될 수 있으므로 실제 신청이나 계약 전에는 본문에 연결된 공식 원문과 담당 기관의 최신 안내를 확인하시기 바랍니다.`,
         ].join("\n");
         finalMarkdown += disclaimerMarkdown;
       }
@@ -203,6 +203,22 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         officialSourceVerified: Boolean(draft.officialSources && draft.officialSources.length > 0),
         searchIntentMatched: true,
       };
+
+      const geoIssues: string[] = [];
+      if (!/^## .+/m.test(finalMarkdown) || !/^### .+/m.test(finalMarkdown)) geoIssues.push("H2/H3 소제목 구조 부족");
+      if (!/(FAQ|자주 묻는 질문|\*\*Q[.:：]|^### .*\?)/im.test(finalMarkdown)) geoIssues.push("FAQ 질문·답변 누락");
+      if (!/https:\/\//i.test(finalMarkdown)) geoIssues.push("본문 내 확인 가능한 출처 링크 누락");
+      if (existingArticles.length > 0 && recommendedLinks.length === 0) geoIssues.push("관련 내부 링크 누락");
+      if (!draft.introduction || draft.introduction.trim().length < 80) geoIssues.push("핵심 질문에 대한 도입부 답변 부족");
+      if (input.requireLiveAI && geoIssues.length > 0) {
+        return {
+          status: "REVISE",
+          reviewScore: Math.min(reviewScore, 84),
+          reviewFeedback: [...feedback, ...geoIssues.map((issue) => `SEO/GEO: ${issue}`)],
+          rejectionReason: "SEO/GEO 필수 항목 미달",
+          timestamp: new Date().toISOString(),
+        };
+      }
 
       const article: SeoOptimizedArticle = {
         headline: rawArticle?.headline || `[심층분석] ${primaryKeyword}, 산업의 판도를 어떻게 바꿀 것인가`,
@@ -231,7 +247,8 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         rejectionReason: undefined,
         timestamp: new Date().toISOString(),
       };
-    } catch {
+    } catch (err) {
+      if (input.requireLiveAI) throw err;
       // Fallback/Mock 모드 (오프라인/Gemini API 예외 시에도 엄격한 SEO 및 사실 일관성 보장)
       const fullText = [
         draft.draftTitle || "",

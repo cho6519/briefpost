@@ -5,6 +5,8 @@ import { verifyCronAuth } from "@/lib/cronAuth";
 import { isPublishingPausedAsync } from "@/lib/emergencyStop";
 import { isNeonConfigured, getNeonSql } from "@/lib/neonDb";
 import getDatabase from "@/lib/db";
+import { isPublishingEnabled } from "@/lib/publishingControl";
+import { getAutomationSettings } from "@/lib/automationSettings";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // Vercel 서버리스 함수 최대 실행 시간 허용
@@ -141,7 +143,7 @@ async function selectQuotaCategory(requestedCategoryId?: string | null): Promise
 
   // 3. 대기열(PublishQueue)에 대기 중인 항목들도 카운트에 반영
   try {
-    const queueItems = pipelineStore.getQueueItems();
+    const queueItems = await pipelineStore.getQueueItemsAsync();
     for (const item of queueItems) {
       if (item.status === "PENDING" || item.status === "PROCESSING") {
         classifyItem(item.payload.category, item.payload.headline, counts);
@@ -213,6 +215,31 @@ async function handlePublishCron(request: NextRequest) {
       return auth.response!;
     }
 
+    if (!isPublishingEnabled()) {
+      console.info("[VERCEL CRON] PUBLISHING_DISABLED 설정으로 파이프라인 실행을 생략합니다.");
+      return NextResponse.json({
+        success: true,
+        skipped: true,
+        reason: "PUBLISHING_DISABLED",
+      });
+    }
+
+    const automationSettings = await getAutomationSettings();
+    if (!automationSettings.enabled) {
+      return NextResponse.json({ success: true, skipped: true, reason: "AUTOMATION_DISABLED" });
+    }
+
+    const sql = getNeonSql();
+    if (!sql) return NextResponse.json({ success: false, error: "NEON_REQUIRED" }, { status: 503 });
+    const dailyCountRows = await sql`
+      SELECT COUNT(*)::integer AS count FROM articles
+      WHERE status = 'PUBLISHED'
+        AND created_at >= (date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
+    `;
+    if (Number(dailyCountRows[0]?.count || 0) >= automationSettings.dailyPublishLimit) {
+      return NextResponse.json({ success: true, skipped: true, reason: "DAILY_PUBLISH_LIMIT", limit: automationSettings.dailyPublishLimit });
+    }
+
     // 2. 전역 긴급 중지 검사 (Neon / SQLite 듀얼 비동기)
     if (await isPublishingPausedAsync()) {
       console.warn("[VERCEL CRON] 전역 긴급 중지 상태로 실행 중단");
@@ -248,6 +275,7 @@ async function handlePublishCron(request: NextRequest) {
       seedKeywords: [seedKeyword],
       hunterCount: 2,
       targetAudience: target.targetAudience,
+      autoPublish,
     });
 
     if (!pipelineResult.success || !pipelineResult.step7QueueItem) {
@@ -267,19 +295,6 @@ async function handlePublishCron(request: NextRequest) {
     console.log(`- 기사 제목: "${queueItem.payload.headline}"`);
     console.log(`- 슬러그: /news/${queueItem.payload.slug}`);
 
-    // 5. 옵션에 따른 정식 기사 발행 처리
-    let publishedArticleId: number | undefined;
-    if (autoPublish) {
-      console.log(`▶ [자동 승인 발행] 대기열 ID ${queueItem.id} 즉시 발행 진행...`);
-      const pubResult = await pipelineStore.publishQueueItem(queueItem.id);
-      if (pubResult.success) {
-        publishedArticleId = pubResult.articleId;
-        console.log(`🎉 [정식 발행 완료] Article ID: ${publishedArticleId}`);
-      } else {
-        console.warn(`⚠️ [발행 지연] 대기열 상태 유지: ${pubResult.error}`);
-      }
-    }
-
     const durationMs = Date.now() - startTime;
     return NextResponse.json({
       success: true,
@@ -290,13 +305,12 @@ async function handlePublishCron(request: NextRequest) {
         id: queueItem.id,
         headline: queueItem.payload.headline,
         slug: queueItem.payload.slug,
-        status: publishedArticleId ? "PUBLISHED" : "PENDING",
+        status: queueItem.status,
       },
-      articleId: publishedArticleId,
       url: `/news/${queueItem.payload.slug}`,
       durationMs,
       timestamp: new Date().toISOString(),
-      message: publishedArticleId
+      message: queueItem.status === "PUBLISHED"
         ? "5대 카테고리 균등 쿼터제 파이프라인 가동 및 정식 발행이 완벽히 완료되었습니다."
         : "5대 카테고리 균등 쿼터제 파이프라인 가동 및 발행 대기열 적재가 완료되었습니다.",
     });

@@ -5,6 +5,7 @@ import {
   HuntedKeyword,
 } from "./types";
 import { pipelineStore } from "./pipelineStore";
+import { getNeonSql, isNeonConfigured } from "../lib/neonDb";
 
 /**
  * STEP 2. DUPLICATE & REPEATED INTENT REMOVER
@@ -16,14 +17,29 @@ import { pipelineStore } from "./pipelineStore";
  * - "동일 검색의도"를 가진 중복 콘텐츠 반복 생성 원천 차단
  */
 export class DuplicateRemover {
-  public filter(input: DeduplicationInput): DeduplicationOutput {
+  public async filterAsync(input: DeduplicationInput): Promise<DeduplicationOutput> {
+    const sql = isNeonConfigured() ? getNeonSql() : null;
+    if (!sql) throw new Error("NEON_REQUIRED: automated deduplication requires Neon plus the immutable SQLite seed.");
+    const [articles, queueItems] = await Promise.all([
+      sql`SELECT title, slug, highlight_badge AS "highlightBadge" FROM articles WHERE status = 'PUBLISHED'`,
+      pipelineStore.getQueueItemsAsync(),
+    ]);
+    const db = getDatabase;
+    const legacy = db.prepare("SELECT title, slug, highlightBadge FROM articles").all() as Array<{ title: string; slug: string; highlightBadge: string | null }>;
+    const allArticles = [...legacy, ...articles as Array<{ title: string; slug: string; highlightBadge: string | null }>];
+    const pendingKeywords = queueItems.map((item) => item.payload.canonicalKeyword.toLowerCase());
+    const pendingTitles = queueItems.map((item) => item.payload.headline.toLowerCase());
+    return this.filter(input, { articles: allArticles, pendingKeywords, pendingTitles, pendingIntents: queueItems.map((item) => ({ keyword: item.payload.canonicalKeyword.toLowerCase(), intent: item.searchIntent })) });
+  }
+
+  public filter(input: DeduplicationInput, persisted?: { articles: Array<{ title: string; slug: string; highlightBadge: string | null }>; pendingKeywords: string[]; pendingTitles: string[]; pendingIntents: Array<{ keyword: string; intent: string | undefined }> }): DeduplicationOutput {
     const { candidates } = input;
     const removedDuplicates: DeduplicationOutput["removedDuplicates"] = [];
     const filteredKeywords: HuntedKeyword[] = [];
 
     // 1. 기존 발행 기사의 제목 및 슬러그 로드
     const db = getDatabase;
-    const existingArticles = db
+    const existingArticles = persisted?.articles || db
       .prepare("SELECT title, slug, highlightBadge FROM articles")
       .all() as Array<{ title: string; slug: string; highlightBadge: string | null }>;
 
@@ -33,10 +49,9 @@ export class DuplicateRemover {
       .filter(Boolean) as string[];
 
     // 2. 발행 대기 큐 항목 로드
-    const queueItems = pipelineStore.getQueueItems();
-    const queuedKeywords = queueItems.map((q) => q.payload.canonicalKeyword.toLowerCase());
-    const queuedTitles = queueItems.map((q) => q.payload.headline.toLowerCase());
-    const queuedIntents = queueItems.map((q) => ({
+    const queueItems = persisted ? [] : pipelineStore.getQueueItems();
+    const queuedKeywords = persisted?.pendingKeywords || queueItems.map((q) => q.payload.canonicalKeyword.toLowerCase());
+    const queuedIntents = persisted?.pendingIntents || queueItems.map((q) => ({
       keyword: q.payload.canonicalKeyword.toLowerCase(),
       intent: q.searchIntent,
     }));

@@ -8,6 +8,8 @@ import { policySourceResolver } from "./policySourceResolver";
 import { policyTemporalValidator } from "./policyTemporalValidator";
 import { officialSourceEvidenceEngine } from "./officialSourceEvidenceEngine";
 import { pipelineStore } from "./pipelineStore";
+import { isPublishingEnabled } from "../lib/publishingControl";
+import { hasDailyPublishCapacity } from "../lib/automationSettings";
 import {
   KeywordHunterInput,
   PipelineExecutionResult,
@@ -26,6 +28,8 @@ export interface PipelineOptions {
   seedKeywords?: string[];
   targetAudience?: string;
   hunterCount?: number;
+  /** 검증을 통과해 큐에 적재한 기사를 이 실행에서 즉시 발행합니다. */
+  autoPublish?: boolean;
 }
 
 /**
@@ -62,8 +66,19 @@ export class AgentPipeline {
   }
 
   public async run(options: PipelineOptions = {}): Promise<PipelineExecutionResult> {
+    if (!isPublishingEnabled()) {
+      throw new Error("PUBLISHING_DISABLED: the pipeline is disabled in read-only mode.");
+    }
+    if (options.autoPublish && !(await hasDailyPublishCapacity())) {
+      throw new Error("DAILY_PUBLISH_LIMIT_REACHED: today's configured publication quota is exhausted.");
+    }
+
     const startTime = Date.now();
     const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const lockToken = runId;
+    if (!(await pipelineStore.acquireAutomationLock(lockToken))) {
+      throw new Error("PIPELINE_ALREADY_RUNNING: another cron or administrator run holds the Neon execution lock.");
+    }
     const logs: PipelineExecutionLog[] = [];
 
     const recordLog = (
@@ -104,6 +119,7 @@ export class AgentPipeline {
         domain: options.domain || "AI & 테크놀로지 / IT 비즈니스",
         seedKeywords: options.seedKeywords,
         count: options.hunterCount || 6,
+        requireLiveAI: options.autoPublish === true,
       };
       const hunterOutput = await this.hunter.hunt(hunterInput);
       recordLog(
@@ -118,7 +134,7 @@ export class AgentPipeline {
       // STEP 2: 중복 키워드와 이미 작성된 주제 제거
       // ========================================================
       recordLog(2, "DEDUPLICATION", "INFO", "STEP 2 시작: 중복 키워드, 기존 발행 기사 및 동일 검색의도 필터링");
-      const deduplicationOutput = this.duplicateRemover.filter({
+      const deduplicationOutput = await this.duplicateRemover.filterAsync({
         candidates: hunterOutput.huntedKeywords,
       });
       recordLog(
@@ -143,6 +159,7 @@ export class AgentPipeline {
       const evaluatorOutput = await this.evaluator.evaluate({
         candidates: deduplicationOutput.filteredKeywords,
         targetAudience: options.targetAudience,
+        requireLiveAI: options.autoPublish === true,
       });
       recordLog(
         3,
@@ -247,6 +264,7 @@ export class AgentPipeline {
       let writerOutput = await this.writer.write({
         evaluatedKeyword: selectedKeyword,
         policySourcePack,
+        requireLiveAI: options.autoPublish === true,
       });
       recordLog(
         5,
@@ -269,6 +287,7 @@ export class AgentPipeline {
         keyword: selectedKeyword.keyword,
         searchIntent: selectedKeyword.searchIntent,
         policySourcePack,
+        requireLiveAI: options.autoPublish === true,
       });
 
       let factCheckLoops = 0;
@@ -291,6 +310,7 @@ export class AgentPipeline {
           revisionFeedback: factReport.feedback,
           previousDraft: writerOutput.draft,
           policySourcePack,
+          requireLiveAI: options.autoPublish === true,
         });
 
         factReport = await this.factChecker.check({
@@ -299,6 +319,7 @@ export class AgentPipeline {
           keyword: selectedKeyword.keyword,
           searchIntent: selectedKeyword.searchIntent,
           policySourcePack,
+          requireLiveAI: options.autoPublish === true,
         });
       }
 
@@ -351,6 +372,7 @@ export class AgentPipeline {
           durationMs: executionDurationMs,
           summary: `키워드 '${selectedKeyword.keyword}' FACT CHECKER 검증 탈락(REJECT)`,
         });
+        await pipelineStore.flushPersistence();
 
         return {
           runId,
@@ -387,6 +409,7 @@ export class AgentPipeline {
         primaryKeyword: selectedKeyword.keyword,
         searchIntent: selectedKeyword.searchIntent,
         policySourcePack,
+        requireLiveAI: options.autoPublish === true,
       });
 
       let editorRevisionLoops = 0;
@@ -415,13 +438,16 @@ export class AgentPipeline {
           primaryKeyword: selectedKeyword.keyword,
           searchIntent: selectedKeyword.searchIntent,
           policySourcePack,
+          requireLiveAI: options.autoPublish === true,
         });
       }
 
-      let finalStatus: ReviewStatus = editorOutput.status;
-      if (finalStatus === "REVISE") {
-        finalStatus = editorOutput.reviewScore >= 80 ? "PUBLISH" : "REJECT";
-      }
+      // A remaining REVISE must never be promoted to PUBLISH based on score alone.
+      // Auto approval requires the editor's explicit PUBLISH verdict and the documented 85-point bar.
+      const finalStatus: ReviewStatus =
+        editorOutput.status === "PUBLISH" && editorOutput.reviewScore >= 85
+          ? "PUBLISH"
+          : "REJECT";
 
       if (finalStatus === "REJECT" || !editorOutput.article) {
         recordLog(9, "REJECTION_ARCHIVE", "ERROR", "STEP 9 실행: SEO 검수 최종 탈락(REJECT)");
@@ -443,6 +469,7 @@ export class AgentPipeline {
           durationMs: executionDurationMs,
           summary: `키워드 '${selectedKeyword.keyword}' SEO 검수 탈락`,
         });
+        await pipelineStore.flushPersistence();
 
         return {
           runId,
@@ -471,8 +498,7 @@ export class AgentPipeline {
       });
 
       // ========================================================
-      // STEP 11(큐 적재): 검수 결과 PUBLISH 대기열 적재
-      // [중요 제한]: 실제 자동 발행 차단 (PENDING 유지)
+      // STEP 11: 검수 결과를 큐에 적재하고, 자동 실행이면 즉시 발행
       // ========================================================
       const article = editorOutput.article;
       const queueItem: PublishQueueItem = {
@@ -484,23 +510,41 @@ export class AgentPipeline {
         attempts: 0,
       };
 
-      pipelineStore.enqueueArticle(queueItem);
+      await pipelineStore.enqueueArticle(queueItem);
       pipelineStore.updateContentTask(selectedKeyword.keyword, "QUEUED");
       recordLog(
         7,
         "PUBLISH_QUEUE",
         "SUCCESS",
-        `검수 및 팩트체크 통과 콘텐츠 발행 대기열(Publish Queue) 적재 완료 (수동 승인 대기 중)`,
+        `검수 및 팩트체크 통과 콘텐츠 발행 대기열(Publish Queue) 적재 완료`,
         { queueId: queueItem.id, headline: article.headline, status: queueItem.status }
       );
+
+      if (options.autoPublish) {
+        recordLog(11, "AUTO_PUBLISH", "INFO", `품질 검수 통과 기사 자동 발행 시작: "${article.headline}"`);
+        const publishResult = await pipelineStore.publishQueueItem(queueItem.id);
+        if (!publishResult.success) {
+          throw new Error(`AUTO_PUBLISH_FAILED: ${publishResult.error || "기사 발행에 실패했습니다."}`);
+        }
+        queueItem.status = "PUBLISHED";
+        queueItem.publishedAt = new Date().toISOString();
+        recordLog(11, "AUTO_PUBLISH", "SUCCESS", `기사 자동 발행 완료 (Article ID: ${publishResult.articleId})`, {
+          queueId: queueItem.id,
+          articleId: publishResult.articleId,
+          slug: article.slug,
+        });
+      }
 
       const executionDurationMs = Date.now() - startTime;
       pipelineStore.recordPipelineRun({
         id: runId,
         status: "COMPLETED",
         durationMs: executionDurationMs,
-        summary: `파이프라인 성공 완료: '${article.headline}' 발행 대기열 적재 완료`,
+        summary: options.autoPublish
+          ? `파이프라인 성공 완료: '${article.headline}' 자동 발행 완료`
+          : `파이프라인 성공 완료: '${article.headline}' 발행 대기열 적재 완료`,
       });
+      await pipelineStore.flushPersistence();
 
       return {
         runId,
@@ -530,8 +574,11 @@ export class AgentPipeline {
         durationMs: Date.now() - startTime,
         error: errorMsg,
       });
+      await pipelineStore.flushPersistence();
 
       throw err;
+    } finally {
+      await pipelineStore.releaseAutomationLock(lockToken);
     }
   }
 

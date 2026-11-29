@@ -1,148 +1,298 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import Database from "better-sqlite3";
-import { isNeonConfigured, getNeonSql, initializeNeonSchema } from "../src/lib/neonDb";
+import type { PoolClient } from "@neondatabase/serverless";
+import { getNeonPool, isNeonConfigured } from "../src/lib/neonDb";
 
-// .env.local 직접 로드
-function loadEnv() {
+type Row = Record<string, unknown>;
+
+const sourceArg = process.argv.find((arg) => arg.startsWith("--source="));
+const sourcePath = path.resolve(
+  process.cwd(),
+  sourceArg?.slice("--source=".length) || "data/news-p0.db"
+);
+const apply = process.argv.includes("--apply");
+
+// Local convenience only. Never print environment values.
+function loadLocalEnvironment(): void {
   const envPath = path.join(process.cwd(), ".env.local");
   if (!fs.existsSync(envPath)) return;
-  const content = fs.readFileSync(envPath, "utf-8");
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eqIdx = trimmed.indexOf("=");
-    if (eqIdx !== -1) {
-      const k = trimmed.slice(0, eqIdx).trim();
-      const v = trimmed.slice(eqIdx + 1).trim();
-      if (!process.env[k]) process.env[k] = v;
-    }
+
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!match || match[1] in process.env) continue;
+    const value = match[2].replace(/^(['"])(.*)\1$/, "$2");
+    process.env[match[1]] = value;
   }
 }
 
-loadEnv();
+const schema = `
+CREATE TABLE IF NOT EXISTS articles (
+  id SERIAL PRIMARY KEY, title TEXT NOT NULL, slug TEXT UNIQUE NOT NULL,
+  content TEXT NOT NULL, summary TEXT, category TEXT NOT NULL,
+  meta_title TEXT, meta_description TEXT, thumbnail_url TEXT, source_url TEXT,
+  faq TEXT, cta_type TEXT DEFAULT 'general', image_theme TEXT,
+  highlight_badge TEXT, card_title TEXT, status TEXT NOT NULL DEFAULT 'PUBLISHED',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_articles_slug ON articles(slug);
+CREATE INDEX IF NOT EXISTS idx_articles_category ON articles(category);
+CREATE INDEX IF NOT EXISTS idx_articles_created_at ON articles(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);
 
-async function runMigration() {
-  console.log("================================================================================");
-  console.log("🐘 [Neon PostgreSQL] SQLite ➔ Neon Serverless 완전 이전 마이그레이터");
-  console.log("• 시작 일시:", new Date().toISOString());
-  console.log("================================================================================");
+CREATE TABLE IF NOT EXISTS publish_queue (
+  id TEXT PRIMARY KEY, status TEXT NOT NULL, payload JSONB NOT NULL,
+  search_intent TEXT, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+  processing_started_at TIMESTAMPTZ, queued_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  scheduled_at TIMESTAMPTZ, published_at TIMESTAMPTZ, rejected_at TIMESTAMPTZ,
+  rejection_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_publish_queue_status ON publish_queue(status);
+CREATE INDEX IF NOT EXISTS idx_publish_queue_schedule ON publish_queue(status, scheduled_at);
 
-  if (!isNeonConfigured()) {
-    console.error("❌ [오류] DATABASE_URL 환경변수가 설정되지 않았습니다.");
-    console.log("💡 .env.local 또는 Vercel 환경변수에 다음과 같이 Neon 연결 URL을 설정하세요:");
-    console.log("   DATABASE_URL=postgresql://[user]:[password]@[endpoint].neon.tech/[dbname]?sslmode=require\n");
-    process.exit(1);
+CREATE TABLE IF NOT EXISTS pipeline_runs (
+  id TEXT PRIMARY KEY, status TEXT NOT NULL, duration_ms INTEGER,
+  summary TEXT, error TEXT, created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pipeline_logs (
+  id TEXT PRIMARY KEY, run_id TEXT NOT NULL, step INTEGER NOT NULL,
+  step_name TEXT NOT NULL, level TEXT NOT NULL, message TEXT NOT NULL,
+  details JSONB, created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_pipeline_logs_run_created ON pipeline_logs(run_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS pipeline_keywords (
+  id TEXT PRIMARY KEY, keyword TEXT NOT NULL, category TEXT, source TEXT,
+  context TEXT, search_intent TEXT, trend_score INTEGER, search_volume INTEGER,
+  is_search_volume_estimate BOOLEAN DEFAULT TRUE, cpc NUMERIC,
+  is_cpc_estimate BOOLEAN DEFAULT TRUE, grade TEXT, score NUMERIC,
+  status TEXT NOT NULL, criteria_json JSONB,
+  discovered_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, evaluated_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS pipeline_rejected (
+  id TEXT PRIMARY KEY, run_id TEXT, keyword TEXT NOT NULL, category TEXT,
+  reason TEXT, feedback_json JSONB, score NUMERIC,
+  rejected_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pipeline_api_errors (
+  id TEXT PRIMARY KEY, run_id TEXT, endpoint TEXT, error_message TEXT,
+  request_data JSONB, created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pipeline_content_tasks (
+  id TEXT PRIMARY KEY, keyword TEXT NOT NULL, status TEXT NOT NULL,
+  feedback_json JSONB, revision_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pipeline_settings (
+  key TEXT PRIMARY KEY, value JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP, updated_by TEXT
+);
+`;
+
+const tableSpecs: Array<{ source: string; target: string; columns: Array<[string, string, boolean?]> }> = [
+  { source: "pipeline_runs", target: "pipeline_runs", columns: [["id", "id"], ["status", "status"], ["durationMs", "duration_ms"], ["summary", "summary"], ["error", "error"], ["createdAt", "created_at"]] },
+  { source: "pipeline_logs", target: "pipeline_logs", columns: [["id", "id"], ["runId", "run_id"], ["step", "step"], ["stepName", "step_name"], ["level", "level"], ["message", "message"], ["details", "details", true], ["timestamp", "created_at"]] },
+  { source: "pipeline_keywords", target: "pipeline_keywords", columns: [["id", "id"], ["keyword", "keyword"], ["category", "category"], ["source", "source"], ["context", "context"], ["searchIntent", "search_intent"], ["trendScore", "trend_score"], ["searchVolume", "search_volume"], ["isSearchVolumeEstimate", "is_search_volume_estimate", true], ["cpc", "cpc"], ["isCpcEstimate", "is_cpc_estimate", true], ["grade", "grade"], ["score", "score"], ["status", "status"], ["criteriaJson", "criteria_json", true], ["discoveredAt", "discovered_at"], ["evaluatedAt", "evaluated_at"]] },
+  { source: "pipeline_rejected", target: "pipeline_rejected", columns: [["id", "id"], ["runId", "run_id"], ["keyword", "keyword"], ["category", "category"], ["reason", "reason"], ["feedbackJson", "feedback_json", true], ["score", "score"], ["rejectedAt", "rejected_at"]] },
+  { source: "pipeline_api_errors", target: "pipeline_api_errors", columns: [["id", "id"], ["runId", "run_id"], ["endpoint", "endpoint"], ["errorMessage", "error_message"], ["requestData", "request_data", true], ["timestamp", "created_at"]] },
+  { source: "pipeline_content_tasks", target: "pipeline_content_tasks", columns: [["id", "id"], ["keyword", "keyword"], ["status", "status"], ["feedbackJson", "feedback_json", true], ["revisionCount", "revision_count"], ["createdAt", "created_at"], ["updatedAt", "updated_at"]] },
+  { source: "pipeline_settings", target: "pipeline_settings", columns: [["key", "key"], ["value", "value", true], ["updatedAt", "updated_at"], ["updatedBy", "updated_by"]] },
+];
+
+function asJsonValue(value: unknown): unknown {
+  if (typeof value !== "string") return value ?? null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
   }
+}
 
-  const sql = getNeonSql();
-  if (!sql) {
-    throw new Error("Neon SQL 인스턴스 초기화 실패");
+function normalizeTimestamp(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) return value.getTime();
+  const raw = String(value);
+  const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)
+    ? raw
+    : `${raw.replace(" ", "T")}Z`;
+  const parsed = Date.parse(normalized);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function readRows(db: Database.Database, table: string): Row[] {
+  const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table);
+  return exists ? (db.prepare(`SELECT * FROM "${table}"`).all() as Row[]) : [];
+}
+
+function readSource(): { articles: Row[]; tables: Map<string, Row[]>; queue: Row[] } {
+  if (!fs.existsSync(sourcePath)) throw new Error("P0 source file is missing.");
+  const db = new Database(sourcePath, { readonly: true, fileMustExist: true });
+  try {
+    const articles = readRows(db, "articles");
+    const tables = new Map(tableSpecs.map((spec) => [spec.source, readRows(db, spec.source)]));
+    const queuePath = path.join(path.dirname(sourcePath), "publish-queue.json");
+    const queue = fs.existsSync(queuePath)
+      ? (JSON.parse(fs.readFileSync(queuePath, "utf8")) as Row[])
+      : [];
+    return { articles, tables, queue };
+  } finally {
+    db.close();
   }
+}
 
-  // 1. 스키마 초기화
-  console.log("📦 [1/4] Neon PostgreSQL 테이블 스키마 초기화 중...");
-  await initializeNeonSchema();
-  console.log("✅ [1/4] 스키마(articles, publish_queue, pipeline_runs 등) 생성/확인 완료!");
-
-  // 2. 원본 SQLite 데이터 로드
-  const sqliteDbPath = path.join(process.cwd(), "data", "news.db");
-  if (!fs.existsSync(sqliteDbPath)) {
-    throw new Error(`SQLite 파일이 존재하지 않습니다: ${sqliteDbPath}`);
-  }
-  const sqlite = new Database(sqliteDbPath, { readonly: true });
-  const rawArticles = sqlite.prepare("SELECT * FROM articles ORDER BY id ASC").all() as Array<Record<string, unknown>>;
-  console.log(`📦 [2/4] 원본 SQLite articles 기사 로드: 총 ${rawArticles.length}건`);
-
-  // 3. Neon DB articles 테이블로 마이그레이션
-  console.log("🚀 [3/4] Neon articles 테이블로 데이터 복제 진행 중...");
-  let insertedArticles = 0;
-  let skippedArticles = 0;
-
-  for (const a of rawArticles) {
-    try {
-      // slug 중복 시 충돌 방지
-      const res = await sql`
-        INSERT INTO articles (
-          title, slug, content, summary, category, meta_title, meta_description,
-          thumbnail_url, source_url, cta_type, image_theme, highlight_badge, card_title,
-          created_at, updated_at
-        ) VALUES (
-          ${a.title as string},
-          ${a.slug as string},
-          ${a.content as string},
-          ${(a.summary as string) || null},
-          ${a.category as string},
-          ${(a.metaTitle as string) || null},
-          ${(a.metaDescription as string) || null},
-          ${(a.thumbnailUrl as string) || null},
-          ${(a.sourceUrl as string) || null},
-          ${(a.ctaType as string) || "general"},
-          ${(a.imageTheme as string) || null},
-          ${(a.highlightBadge as string) || null},
-          ${(a.card_title as string) || null},
-          ${(a.createdAt as string) || new Date().toISOString()},
-          ${(a.updatedAt as string) || new Date().toISOString()}
-        )
-        ON CONFLICT (slug) DO UPDATE SET
-          title = EXCLUDED.title,
-          content = EXCLUDED.content,
-          updated_at = CURRENT_TIMESTAMP
-        RETURNING id
-      `;
-      if (res.length > 0) insertedArticles++;
-    } catch (err) {
-      console.warn(`  ⚠️ 기사 '${a.slug}' 이전 경고:`, err instanceof Error ? err.message : String(err));
-      skippedArticles++;
+function validateSource(articles: Row[]): void {
+  const ids = new Set<number>();
+  const slugs = new Set<string>();
+  for (const article of articles) {
+    const id = Number(article.id);
+    const slug = String(article.slug || "");
+    if (!Number.isInteger(id) || id < 1 || !slug) throw new Error("Source article has an invalid ID or slug.");
+    if (ids.has(id) || slugs.has(slug)) throw new Error("Source contains duplicate article IDs or slugs.");
+    if (!new Set(["PUBLISHED", "DRAFT"]).has(String(article.status))) {
+      throw new Error("Source contains an unsupported article status.");
     }
+    ids.add(id);
+    slugs.add(slug);
   }
-  console.log(`✅ [3/4] 기사 마이그레이션 완료: 성공 ${insertedArticles}건, 건너뜀/실패 ${skippedArticles}건`);
+  const published = articles.filter((article) => article.status === "PUBLISHED").length;
+  const drafts = articles.filter((article) => article.status === "DRAFT").length;
+  if (articles.length !== 275 || published !== 69 || drafts !== 206) {
+    throw new Error(`P0 source counts mismatch (total=${articles.length}, published=${published}, draft=${drafts}).`);
+  }
+}
 
-  // 4. 발행 대기열(publish-queue.json) 마이그레이션
-  console.log("📦 [4/4] 발행 대기열(publish_queue) 마이그레이션 중...");
-  const queuePath = path.join(process.cwd(), "data", "publish-queue.json");
-  let queueCount = 0;
-  if (fs.existsSync(queuePath)) {
-    try {
-      const queueItems = JSON.parse(fs.readFileSync(queuePath, "utf-8")) as Array<Record<string, unknown>>;
-      for (const item of queueItems) {
-        await sql`
-          INSERT INTO publish_queue (
-            id, status, payload, search_intent, attempts, last_error, queued_at, published_at
-          ) VALUES (
-            ${item.id as string},
-            ${item.status as string},
-            ${JSON.stringify(item.payload)},
-            ${(item.searchIntent as string) || null},
-            ${Number(item.attempts) || 0},
-            ${(item.lastError as string) || null},
-            ${(item.queuedAt as string) || new Date().toISOString()},
-            ${(item.publishedAt as string) || null}
-          )
-          ON CONFLICT (id) DO UPDATE SET
-            status = EXCLUDED.status,
-            payload = EXCLUDED.payload
-        `;
-        queueCount++;
+function logSourceReport(source: ReturnType<typeof readSource>): void {
+  console.log(`Source: ${path.relative(process.cwd(), sourcePath) || "data/news-p0.db"} (read-only)`);
+  console.log(`articles: ${source.articles.length} (PUBLISHED 69, DRAFT 206)`);
+  for (const spec of tableSpecs) {
+    console.log(`${spec.source}: ${source.tables.get(spec.source)?.length || 0}`);
+  }
+  console.log(`publish_queue: ${source.queue.length}`);
+}
+
+async function insertRows(
+  client: PoolClient,
+  table: string,
+  columns: Array<[string, string, boolean?]>,
+  rows: Row[]
+): Promise<void> {
+  if (rows.length === 0) return;
+  const targetColumns = columns.map(([, target]) => target);
+  const placeholders = columns.map(([, , json], index) => `$${index + 1}${json ? "::jsonb" : ""}`);
+  const statement = `INSERT INTO ${table} (${targetColumns.join(", ")}) VALUES (${placeholders.join(", ")}) ON CONFLICT DO NOTHING`;
+  for (const row of rows) {
+    const values = columns.map(([source, , json]) => {
+      const value = row[source];
+      return json ? (value === null || value === undefined ? null : JSON.stringify(asJsonValue(value))) : value ?? null;
+    });
+    await client.query(statement, values);
+  }
+}
+
+async function applySnapshot(source: ReturnType<typeof readSource>): Promise<void> {
+  const pool = getNeonPool();
+  if (!pool) throw new Error("DATABASE_URL is not configured.");
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    await client.query(schema);
+
+    const sourceIds = source.articles.map((article) => Number(article.id));
+    const sourceSlugs = source.articles.map((article) => String(article.slug));
+    const conflicts = await client.query(
+      `SELECT id, slug, title, content, summary, category, meta_title,
+        meta_description, thumbnail_url, source_url, faq, cta_type, image_theme,
+        highlight_badge, card_title, status
+       FROM articles WHERE id = ANY($1::int[]) OR slug = ANY($2::text[])`,
+      [sourceIds, sourceSlugs]
+    );
+    for (const existing of conflicts.rows as Array<Row>) {
+      const byId = source.articles.find((article) => Number(article.id) === Number(existing.id));
+      const bySlug = source.articles.find((article) => String(article.slug) === existing.slug);
+      if (!byId || !bySlug || Number(byId.id) !== Number(bySlug.id)) {
+        throw new Error("Target contains an ID/slug collision with the P0 source; no rows were changed.");
       }
-      console.log(`✅ [4/4] 대기열 아이템 ${queueCount}건 마이그레이션 완료!`);
-    } catch (err) {
-      console.warn("  ⚠️ 대기열 마이그레이션 경고:", err);
+      const matchingFields: Array<[string, string]> = [
+        ["title", "title"], ["content", "content"], ["summary", "summary"],
+        ["category", "category"], ["metaTitle", "meta_title"],
+        ["metaDescription", "meta_description"], ["thumbnailUrl", "thumbnail_url"],
+        ["sourceUrl", "source_url"], ["faq", "faq"], ["ctaType", "cta_type"],
+        ["imageTheme", "image_theme"], ["highlightBadge", "highlight_badge"],
+        ["card_title", "card_title"], ["status", "status"],
+      ];
+      if (matchingFields.some(([sourceKey, targetKey]) => (byId[sourceKey] ?? null) !== (existing[targetKey] ?? null))) {
+        throw new Error("Target contains different content for a P0 article ID/slug; no rows were changed.");
+      }
+      if (
+        normalizeTimestamp(byId.createdAt) !== normalizeTimestamp(existing.created_at) ||
+        normalizeTimestamp(byId.updatedAt) !== normalizeTimestamp(existing.updated_at)
+      ) {
+        throw new Error("Target has different article dates for a P0 article ID/slug; no rows were changed.");
+      }
     }
+
+    const articleColumns: Array<[string, string, boolean?]> = [
+      ["id", "id"], ["title", "title"], ["slug", "slug"], ["content", "content"],
+      ["summary", "summary"], ["category", "category"], ["metaTitle", "meta_title"],
+      ["metaDescription", "meta_description"], ["thumbnailUrl", "thumbnail_url"],
+      ["sourceUrl", "source_url"], ["faq", "faq"], ["ctaType", "cta_type"],
+      ["imageTheme", "image_theme"], ["highlightBadge", "highlight_badge"],
+      ["card_title", "card_title"], ["status", "status"],
+      ["createdAt", "created_at"], ["updatedAt", "updated_at"],
+    ];
+    await insertRows(client, "articles", articleColumns, source.articles);
+    for (const spec of tableSpecs) {
+      await insertRows(client, spec.target, spec.columns, source.tables.get(spec.source) || []);
+    }
+    await insertRows(
+      client,
+      "publish_queue",
+      [["id", "id"], ["status", "status"], ["payload", "payload", true], ["searchIntent", "search_intent"], ["attempts", "attempts"], ["error", "last_error"], ["processingStartedAt", "processing_started_at"], ["queuedAt", "queued_at"], ["scheduledAt", "scheduled_at"], ["publishedAt", "published_at"], ["rejectedAt", "rejected_at"], ["rejectionReason", "rejection_reason"]],
+      source.queue
+    );
+
+    const validation = await client.query(
+      "SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status='PUBLISHED')::int AS published, COUNT(*) FILTER (WHERE status='DRAFT')::int AS draft, COUNT(*) FILTER (WHERE id = ANY($1::int[]))::int AS imported FROM articles WHERE id = ANY($1::int[]) OR slug = ANY($2::text[])",
+      [sourceIds, sourceSlugs]
+    );
+    const result = validation.rows[0] as { total: number; published: number; draft: number; imported: number };
+    if (result.imported !== 275 || result.published !== 69 || result.draft !== 206) {
+      throw new Error("Post-migration verification failed; transaction rolled back.");
+    }
+
+    await client.query(
+      "SELECT setval(pg_get_serial_sequence('articles','id'), GREATEST((SELECT COALESCE(MAX(id),1) FROM articles),1), true)"
+    );
+    await client.query("COMMIT");
+    console.log(`Target verification: source article IDs present=${result.imported}/275; existing target rows were not overwritten.`);
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
   }
-
-  // 최종 검증
-  const [articleCountRow] = await sql`SELECT COUNT(*)::int as count FROM articles`;
-  const [queueCountRow] = await sql`SELECT COUNT(*)::int as count FROM publish_queue`;
-
-  console.log("\n================================================================================");
-  console.log("🎉 [Neon 마이그레이션 완료] 최종 데이터베이스 상태 검증 리포트");
-  console.log(`• Neon PostgreSQL 기사 총계: ${articleCountRow?.count}건`);
-  console.log(`• Neon PostgreSQL 대기열 총계: ${queueCountRow?.count}건`);
-  console.log("================================================================================");
 }
 
-runMigration().catch((err) => {
-  console.error("❌ 마이그레이션 실행 중단:", err);
-  process.exit(1);
+async function main(): Promise<void> {
+  loadLocalEnvironment();
+  const source = readSource();
+  validateSource(source.articles);
+  logSourceReport(source);
+
+  if (!apply) {
+    console.log("DRY-RUN only. No database connection or writes were made. Use --apply only after explicit production DB approval.");
+    return;
+  }
+  if (!isNeonConfigured()) throw new Error("DATABASE_URL is not configured; no connection was attempted.");
+  await applySnapshot(source);
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "Unknown migration error";
+  console.error(`Migration stopped safely: ${message}`);
+  process.exitCode = 1;
 });

@@ -65,7 +65,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
   return (
     <nav
       aria-label="본문 목차"
-      className="my-5 rounded-2xl border border-blue-100/90 bg-gradient-to-br from-blue-50/60 via-slate-50/80 to-indigo-50/40 p-4 sm:p-5 shadow-xs transition-all"
+      className="my-5 rounded-2xl border border-blue-100/90 bg-gradient-to-br from-blue-50/60 via-slate-50/80 to-indigo-50/40 p-3.5 sm:p-5 shadow-xs transition-all"
     >
       <div className="flex items-center justify-between pb-2.5 border-b border-blue-200/60">
         <button
@@ -77,7 +77,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
           <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-2xs group-hover:bg-blue-700 transition-colors">
             ☰
           </div>
-          <span className="text-[15px] sm:text-[16px] font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+          <span className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
             핵심 목차 한눈에 보기
           </span>
           <span className="text-[11px] font-semibold text-blue-600 bg-blue-100/70 px-2 py-0.5 rounded-full ml-1">
@@ -95,7 +95,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
       </div>
 
       {isOpen && (
-        <ol className="mt-3.5 space-y-2 text-[14.5px] sm:text-[15px]">
+        <ol className="mt-3.5 space-y-2.5 text-sm sm:text-[15px]">
           {tocItems.map((item, idx) => (
             <li key={item.id} className="flex items-start gap-2.5">
               <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-blue-700 border border-blue-200/80 text-[11px] font-bold shrink-0 mt-0.5 shadow-2xs">

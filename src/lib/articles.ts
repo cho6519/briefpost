@@ -1,5 +1,6 @@
 import db from "./db";
 import { isNeonConfigured, getNeonSql } from "./neonDb";
+import { isPublishingEnabled } from "./publishingControl";
 
 export interface Article {
   id: number;
@@ -179,11 +180,6 @@ export function getArticleBySlug(slug: string): Article | null {
     rawSlug.includes("opinion") ||
     decodedSlug.includes("opinion")
   ) {
-    try {
-      db.prepare("DELETE FROM articles WHERE slug = ? OR slug = ?").run(rawSlug, decodedSlug);
-    } catch {
-      // 무시
-    }
     return null;
   }
 
@@ -198,11 +194,6 @@ export function getArticleBySlug(slug: string): Article | null {
     article.title.includes("사설") ||
     article.title.includes("오피니언")
   ) {
-    try {
-      db.prepare("DELETE FROM articles WHERE id = ?").run(article.id);
-    } catch {
-      // 무시
-    }
     return null;
   }
 
@@ -255,6 +246,10 @@ export function getRelatedArticles(currentSlug: string, category: string, limit:
  * 신규 기사 저장 (송출 파이프라인 연동용)
  */
 export function createArticle(input: CreateArticleInput): Article {
+  if (!isPublishingEnabled()) {
+    throw new Error("PUBLISHING_DISABLED: article writes are disabled in read-only mode.");
+  }
+
   const stmt = db.prepare(`
     INSERT INTO articles (
       title, slug, content, summary, category, 
@@ -299,6 +294,10 @@ export function updateArticle(
   id: number,
   data: Partial<CreateArticleInput>
 ): void {
+  if (!isPublishingEnabled()) {
+    throw new Error("PUBLISHING_DISABLED: article writes are disabled in read-only mode.");
+  }
+
   const fields: string[] = [];
   const params: Record<string, unknown> = { id };
 
@@ -464,6 +463,10 @@ export function isSlugExists(slug: string): boolean {
  * 특정 ID의 기사 삭제
  */
 export function deleteArticleById(id: number): boolean {
+  if (!isPublishingEnabled()) {
+    throw new Error("PUBLISHING_DISABLED: article writes are disabled in read-only mode.");
+  }
+
   if (!id) return false;
   const stmt = db.prepare("DELETE FROM articles WHERE id = ?");
   const result = stmt.run(id);
@@ -856,55 +859,57 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
  * Neon PostgreSQL 및 SQLite 듀얼 호환 비동기 신규 기사 저장
  */
 export async function createArticleAsync(input: CreateArticleInput): Promise<Article> {
-  const localArticle = createArticle(input);
-
-  if (isNeonConfigured()) {
-    const sql = getNeonSql();
-    if (sql) {
-      try {
-        const rows = await sql`
-          INSERT INTO articles (
-            title, slug, content, summary, category,
-            meta_title, meta_description, thumbnail_url, source_url,
-            cta_type, image_theme, highlight_badge, card_title, created_at
-          ) VALUES (
-            ${input.title},
-            ${input.slug},
-            ${input.content},
-            ${input.summary || null},
-            ${input.category},
-            ${input.metaTitle || input.title},
-            ${input.metaDescription || input.summary || null},
-            ${input.thumbnailUrl || null},
-            ${input.sourceUrl || null},
-            ${input.ctaType || "general"},
-            ${input.imageTheme || null},
-            ${input.highlightBadge || null},
-            ${input.card_title || null},
-            ${input.createdAt || new Date().toISOString()}
-          )
-          ON CONFLICT (slug) DO UPDATE SET
-            title = EXCLUDED.title,
-            content = EXCLUDED.content,
-            updated_at = CURRENT_TIMESTAMP
-          RETURNING 
-            id, title, slug, content, summary, category,
-            meta_title as "metaTitle", meta_description as "metaDescription",
-            thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
-            cta_type as "ctaType", image_theme as "imageTheme",
-            highlight_badge as "highlightBadge", card_title,
-            created_at as "createdAt", updated_at as "updatedAt"
-        `;
-        if (rows && rows.length > 0) {
-          return rows[0] as unknown as Article;
-        }
-      } catch (err) {
-        console.warn("[Neon DB] createArticleAsync Neon 동기화 경고:", err);
-      }
-    }
+  if (!isPublishingEnabled() || !isNeonConfigured()) {
+    throw new Error("PUBLISHING_DISABLED: persistent PostgreSQL storage is required to create articles.");
   }
 
-  return localArticle;
+  const sql = getNeonSql();
+  if (!sql) throw new Error("NEON_STORAGE_UNAVAILABLE");
+
+  try {
+    const rows = await sql`
+      INSERT INTO articles (
+        title, slug, content, summary, category,
+        meta_title, meta_description, thumbnail_url, source_url,
+        faq, cta_type, image_theme, highlight_badge, card_title,
+        status, created_at
+      ) VALUES (
+        ${input.title}, ${input.slug}, ${input.content}, ${input.summary || null},
+        ${input.category}, ${input.metaTitle || input.title},
+        ${input.metaDescription || input.summary || null}, ${input.thumbnailUrl || null},
+        ${input.sourceUrl || null}, ${input.faq || null}, ${input.ctaType || "general"},
+        ${input.imageTheme || null}, ${input.highlightBadge || null},
+        ${input.card_title || null}, 'PUBLISHED', ${input.createdAt || new Date().toISOString()}
+      )
+      ON CONFLICT (slug) DO NOTHING
+      RETURNING
+        id, title, slug, content, summary, category,
+        meta_title as "metaTitle", meta_description as "metaDescription",
+        thumbnail_url as "thumbnailUrl", source_url as "sourceUrl", faq,
+        cta_type as "ctaType", image_theme as "imageTheme",
+        highlight_badge as "highlightBadge", card_title,
+        status, created_at as "createdAt", updated_at as "updatedAt"
+    `;
+    if (rows.length > 0) return rows[0] as unknown as Article;
+
+    const existing = await sql`
+      SELECT id, title, slug, content, summary, category, status,
+        created_at as "createdAt", updated_at as "updatedAt"
+      FROM articles WHERE slug = ${input.slug} LIMIT 1
+    `;
+    const row = existing[0] as unknown as Article | undefined;
+    if (
+      row && row.title === input.title && row.content === input.content &&
+      row.category === input.category && row.status === "PUBLISHED"
+    ) {
+      return row;
+    }
+    throw new Error("ARTICLE_SLUG_CONFLICT: the slug is already used by different content.");
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("ARTICLE_SLUG_CONFLICT")) throw error;
+    console.error("[Neon DB] Article persistence failed; no SQLite fallback was attempted.");
+    throw new Error("NEON_ARTICLE_WRITE_FAILED");
+  }
 }
 
 /**

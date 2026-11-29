@@ -43,6 +43,16 @@ interface FailedRunRow {
   createdAt: string;
 }
 
+interface AiDraftResult {
+  searchIntent: string;
+  sources: Array<{ title: string; url: string; evidence?: string }>;
+  title: string;
+  metaDescription: string;
+  outline: Array<{ level: 2 | 3; heading: string; content: string }>;
+  faq: Array<{ question: string; answer: string }>;
+  quality: string[];
+}
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [queueItems, setQueueItems] = useState<PublishQueueItem[]>([]);
@@ -57,6 +67,9 @@ export default function AdminDashboardPage() {
     updatedAt: string;
     updatedBy: string;
   } | null>(null);
+  const [publishingEnabled, setPublishingEnabled] = useState<boolean>(false);
+  const [automationSettings, setAutomationSettings] = useState({ enabled: true, dailyPublishLimit: 3, dailyApiCallLimit: 30 });
+  const isReadOnly = !publishingEnabled;
 
   const ADMIN_KEY_STORAGE = "briefpost_admin_secret";
 
@@ -70,6 +83,12 @@ export default function AdminDashboardPage() {
   const [pipelineMessage, setPipelineMessage] = useState<string | null>(null);
   const [selectedPreview, setSelectedPreview] = useState<PublishQueueItem | null>(null);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [selectedAiKeyword, setSelectedAiKeyword] = useState("");
+  const [approveGeminiCall, setApproveGeminiCall] = useState(false);
+  const [isWritingAi, setIsWritingAi] = useState(false);
+  const [aiDraft, setAiDraft] = useState<AiDraftResult | null>(null);
+  const [aiDraftMode, setAiDraftMode] = useState<"mock" | "gemini" | null>(null);
+  const [aiPublishable, setAiPublishable] = useState(false);
 
   // 관리자 인증 상태 (localStorage x-admin-key 연동)
   const [adminKey, setAdminKey] = useState<string>("");
@@ -81,15 +100,14 @@ export default function AdminDashboardPage() {
 
   // 마운트 시 localStorage에서 ADMIN_SECRET 안전 로드
   useEffect(() => {
-    setIsMounted(true);
-    if (typeof window !== "undefined") {
+    const timer = window.setTimeout(() => {
+      setIsMounted(true);
       const saved = localStorage.getItem(ADMIN_KEY_STORAGE) || "";
       setAdminKey(saved);
       setInputKey(saved);
-      if (!saved) {
-        setIsKeyModalOpen(true);
-      }
-    }
+      if (!saved) setIsKeyModalOpen(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // 공통 x-admin-key 주입 fetch 래퍼 (401 발생 시 자동 감지)
@@ -151,7 +169,11 @@ export default function AdminDashboardPage() {
     try {
       const res = await adminFetch("/api/admin/pipeline/stats");
       const json = await res.json();
+      const settingsRes = await adminFetch("/api/admin/pipeline/settings");
+      const settingsJson = await settingsRes.json();
+      if (settingsJson.success && settingsJson.settings) setAutomationSettings(settingsJson.settings);
       if (json.success) {
+        setPublishingEnabled(json.publishingEnabled === true);
         setStats(json.stats);
         setEmergencyStop(json.emergencyStop || null);
         setQueueItems(json.queueItems || []);
@@ -173,17 +195,36 @@ export default function AdminDashboardPage() {
     }
   }, [adminFetch]);
 
+  const saveAutomationSettings = async () => {
+    try {
+      const response = await adminFetch("/api/admin/pipeline/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(automationSettings),
+      });
+      const result = await response.json();
+      if (!result.success) throw new Error(result.error || "자동화 설정 저장 실패");
+      setAutomationSettings(result.settings);
+      setPipelineMessage("자동화 설정을 Neon에 저장했습니다.");
+    } catch (error) {
+      setPipelineMessage(error instanceof Error ? error.message : "자동화 설정 저장 실패");
+    }
+  };
+
   useEffect(() => {
     if (isMounted) {
-      fetchDashboardData();
+      const initialLoad = window.setTimeout(() => void fetchDashboardData(), 0);
       const interval = setInterval(fetchDashboardData, 10000); // 10초마다 자동 갱신
-      return () => clearInterval(interval);
+      return () => {
+        window.clearTimeout(initialLoad);
+        clearInterval(interval);
+      };
     }
   }, [fetchDashboardData, isMounted, adminKey]);
 
   // 전역 긴급 중지 토글 (pause / resume)
   const handleToggleEmergencyStop = async () => {
-    if (isTogglingEmergency) return;
+    if (isReadOnly || isTogglingEmergency) return;
     const isCurrentlyPaused = emergencyStop?.isPaused;
     const action = isCurrentlyPaused ? "resume" : "pause";
     const promptMsg = isCurrentlyPaused
@@ -223,7 +264,7 @@ export default function AdminDashboardPage() {
 
   // 대기열 아이템 관리자 반려 (REJECT)
   const handleReject = async (queueId: string) => {
-    if (rejectingId) return;
+    if (isReadOnly || rejectingId) return;
     const reason = prompt("대기열 기사 반려 사유를 입력하세요:", "콘텐츠 방향성 불일치로 반려");
     if (reason === null) return;
 
@@ -251,11 +292,11 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // 파이프라인 1-Click 실행 (STEP 1 ~ STEP 10)
+  // 키워드 수집부터 검수 및 자동 발행까지 실행
   const handleRunPipeline = async () => {
-    if (isRunningPipeline) return;
+    if (isReadOnly || isRunningPipeline) return;
     setIsRunningPipeline(true);
-    setPipelineMessage("STEP 1~10 파이프라인 가동 중... (수집 -> 중복제거 -> 평가 -> 작성 -> 검수 -> 큐적재)");
+    setPipelineMessage("키워드 수집부터 AI 글 작성, 사실 검증, SEO 검수 및 자동 발행까지 진행 중...");
 
     try {
       const res = await adminFetch("/api/admin/pipeline/run", {
@@ -268,7 +309,12 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setPipelineMessage("✅ 파이프라인 완료! 검수된 콘텐츠가 발행 대기열(Publish Queue)에 안전하게 적재되었습니다.");
+        const queueItem = data.data?.step7QueueItem;
+        setPipelineMessage(queueItem?.status === "PUBLISHED"
+          ? `✅ 자동 발행 완료: ${queueItem.payload.headline} (/news/${queueItem.payload.slug})`
+          : data.data?.step9Rejected
+            ? `검수 단계에서 게시가 차단되었습니다: ${data.data.step9Rejected.reason}`
+            : "검수된 콘텐츠가 발행 대기열에 등록되었습니다. 발행 상태를 확인해주세요.");
       } else {
         setPipelineMessage(`❌ 파이프라인 중단: ${data.error}`);
       }
@@ -280,9 +326,31 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleAiWrite = async () => {
+    if (!selectedAiKeyword || isWritingAi) return;
+    setIsWritingAi(true);
+    setAiDraft(null);
+    try {
+      const res = await adminFetch("/api/admin/ai-write", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyword: selectedAiKeyword, approveGemini: approveGeminiCall }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "AI 글 작성에 실패했습니다.");
+      setAiDraft(data.draft);
+      setAiDraftMode(data.mode);
+      setAiPublishable(data.publishable === true);
+    } catch (err) {
+      alert(`AI 글 작성 실패: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setIsWritingAi(false);
+    }
+  };
+
   // '발행' 명령 (수동 승인 시에만 실제 articles 테이블에 INSERT)
   const handlePublish = async (queueId: string) => {
-    if (publishingId) return;
+    if (isReadOnly || publishingId) return;
     setPublishingId(queueId);
 
     try {
@@ -322,8 +390,8 @@ export default function AdminDashboardPage() {
                 <h1 className="text-xl font-black tracking-tight text-white">
                   BriefPost 자동화 파이프라인 관제 센터
                 </h1>
-                <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
-                  LIVE PIPELINE
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border ${isReadOnly ? "bg-amber-500/15 text-amber-300 border-amber-500/30" : "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"}`}>
+                  {isReadOnly ? "READ ONLY · PUBLISHING DISABLED" : "LIVE PIPELINE"}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -356,9 +424,9 @@ export default function AdminDashboardPage() {
             </Link>
             <button
               onClick={handleRunPipeline}
-              disabled={isRunningPipeline}
+              disabled={isReadOnly || isRunningPipeline}
               className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all ${
-                isRunningPipeline
+                isReadOnly || isRunningPipeline
                   ? "bg-slate-700 text-slate-400 cursor-not-allowed"
                   : "bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:brightness-110 text-white shadow-indigo-500/25 active:scale-95"
               }`}
@@ -374,7 +442,7 @@ export default function AdminDashboardPage() {
               ) : (
                 <>
                   <span>🚀</span>
-                  <span>파이프라인 1-Click 실행</span>
+                  <span>수집부터 자동 발행까지</span>
                 </>
               )}
             </button>
@@ -407,18 +475,31 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
+      {isReadOnly && (
+        <div role="status" className="max-w-7xl mx-auto px-6 pt-4">
+          <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-amber-100">
+            <strong className="text-sm">읽기 전용 운영 모드</strong>
+            <p className="mt-1 text-xs text-amber-200/80">
+              PUBLISHING_ENABLED가 true로 설정되지 않아 파이프라인 실행, 발행, 반려 및 상태 변경이 비활성화되어 있습니다. 조회 기능은 계속 사용할 수 있습니다.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 전역 긴급 중지 관제 배너 */}
       <div className="max-w-7xl mx-auto px-6 pt-4">
         <div
           className={`rounded-xl border p-4 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
-            emergencyStop?.isPaused
+            isReadOnly
+              ? "border-amber-500/40 bg-amber-950/20"
+              : emergencyStop?.isPaused
               ? "border-rose-500/60 bg-rose-950/40 shadow-lg shadow-rose-950/30"
               : "border-emerald-500/30 bg-emerald-950/20"
           }`}
         >
           <div className="flex items-center gap-3">
             <span className="text-2xl">
-              {emergencyStop?.isPaused ? "🚨" : "🛡️"}
+              {isReadOnly ? "🔒" : emergencyStop?.isPaused ? "🚨" : "🛡️"}
             </span>
             <div>
               <div className="flex items-center gap-2">
@@ -427,18 +508,26 @@ export default function AdminDashboardPage() {
                 </span>
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                    emergencyStop?.isPaused
+                    isReadOnly
+                      ? "bg-amber-500/20 text-amber-200 border-amber-500/40"
+                      : emergencyStop?.isPaused
                       ? "bg-rose-500/30 text-rose-300 border-rose-500/50 animate-pulse"
                       : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                   }`}
                 >
-                  {emergencyStop?.isPaused
+                  {isReadOnly
+                    ? "🔒 자동 발행 비활성화 (PUBLISHING_ENABLED=false)"
+                    : emergencyStop?.isPaused
                     ? "🚨 전역 발행 긴급 중지 (KILL SWITCH ACTIVATED)"
                     : "✅ 자동 발행 활성 (ACTIVE)"}
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-1">
-                {emergencyStop?.isPaused ? (
+                {isReadOnly ? (
+                  <span className="text-amber-200">
+                    <strong>환경변수 PUBLISHING_ENABLED가 true가 아니므로 모든 쓰기 작업이 차단되었습니다.</strong> 기사와 대기열 조회는 읽기 전용으로 제공됩니다.
+                  </span>
+                ) : emergencyStop?.isPaused ? (
                   <span className="text-rose-200">
                     <strong>모든 신규 기사 송출이 전면 차단되었습니다.</strong> (사유: {emergencyStop.reason} | 변경: {new Date(emergencyStop.updatedAt).toLocaleTimeString()})
                   </span>
@@ -459,14 +548,21 @@ export default function AdminDashboardPage() {
             )}
             <button
               onClick={handleToggleEmergencyStop}
-              disabled={isTogglingEmergency}
+              disabled={isReadOnly || isTogglingEmergency}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5 ${
-                emergencyStop?.isPaused
+                isReadOnly
+                  ? "bg-slate-700 text-slate-400 cursor-not-allowed"
+                  : emergencyStop?.isPaused
                   ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30"
                   : "bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30"
               }`}
             >
-              {emergencyStop?.isPaused ? (
+              {isReadOnly ? (
+                <>
+                  <span>🔒</span>
+                  <span>읽기 전용</span>
+                </>
+              ) : emergencyStop?.isPaused ? (
                 <>
                   <span>▶️</span>
                   <span>발행 정상 재개</span>
@@ -484,6 +580,24 @@ export default function AdminDashboardPage() {
 
       {/* 12대 핵심 관리자 지표 카드 섹션 */}
       <main className="max-w-7xl mx-auto px-6 pt-6">
+        <section className="mb-6 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-white">자동화 운영 설정</h2>
+              <p className="mt-1 text-xs text-slate-400">Cron 자동 실행과 발행·AI 호출 한도를 관리합니다. 실제 발행은 PUBLISHING_ENABLED 게이트도 통과해야 합니다.</p>
+            </div>
+            <button onClick={saveAutomationSettings} disabled={!adminKey} className="rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-xs font-bold text-slate-100 hover:bg-slate-700 disabled:opacity-50">설정 저장</button>
+          </div>
+          <div className="mt-4 flex flex-wrap items-end gap-5 text-xs">
+            <label className="flex items-center gap-2 text-slate-200"><input type="checkbox" checked={automationSettings.enabled} onChange={(event) => setAutomationSettings((value) => ({ ...value, enabled: event.target.checked }))} />자동화 ON</label>
+            <label className="flex flex-col gap-1 text-slate-400">일일 발행량
+              <input type="number" min={1} max={20} value={automationSettings.dailyPublishLimit} onChange={(event) => setAutomationSettings((value) => ({ ...value, dailyPublishLimit: Number(event.target.value) }))} className="w-24 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-white" />
+            </label>
+            <label className="flex flex-col gap-1 text-slate-400">일일 AI 호출 한도
+              <input type="number" min={1} max={500} value={automationSettings.dailyApiCallLimit} onChange={(event) => setAutomationSettings((value) => ({ ...value, dailyApiCallLimit: Number(event.target.value) }))} className="w-24 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-white" />
+            </label>
+          </div>
+        </section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">
             📊 12대 핵심 관제 지표
@@ -824,7 +938,7 @@ export default function AdminDashboardPage() {
                             <>
                               <button
                                 onClick={() => handlePublish(item.id)}
-                                disabled={publishingId === item.id || rejectingId === item.id}
+                                disabled={isReadOnly || publishingId === item.id || rejectingId === item.id}
                                 className="px-4 py-2 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white rounded-lg shadow-lg shadow-emerald-500/20 transition active:scale-95 flex items-center gap-1.5"
                               >
                                 {publishingId === item.id ? (
@@ -838,7 +952,7 @@ export default function AdminDashboardPage() {
                               </button>
                               <button
                                 onClick={() => handleReject(item.id)}
-                                disabled={publishingId === item.id || rejectingId === item.id}
+                                disabled={isReadOnly || publishingId === item.id || rejectingId === item.id}
                                 className="px-3 py-2 text-xs font-bold bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 rounded-lg border border-rose-800 transition active:scale-95 flex items-center gap-1"
                               >
                                 <span>🚫</span>
@@ -880,6 +994,44 @@ export default function AdminDashboardPage() {
                 </div>
                 <span className="text-xs text-slate-400 font-mono">총 {keywords.length}개</span>
               </div>
+
+              <div className="p-4 border-b border-slate-800 bg-indigo-950/20 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                  <label className="flex-1 text-xs text-slate-300 space-y-1.5">
+                    <span className="block font-semibold">작성할 키워드 선택</span>
+                    <select value={selectedAiKeyword} onChange={(event) => setSelectedAiKeyword(event.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                      <option value="">키워드를 선택하세요</option>
+                      {keywords.map((kw) => <option key={kw.id} value={kw.keyword}>{kw.keyword} · {kw.category}</option>)}
+                    </select>
+                  </label>
+                  <button onClick={handleAiWrite} disabled={!selectedAiKeyword || isWritingAi} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-700">
+                    {isWritingAi ? "작성 중..." : "AI 글 작성"}
+                  </button>
+                </div>
+                <label className="flex items-start gap-2 text-xs text-slate-400">
+                  <input type="checkbox" checked={approveGeminiCall} onChange={(event) => setApproveGeminiCall(event.target.checked)} className="mt-0.5 accent-indigo-500" />
+                  <span>이번 작성에서 Gemini API 호출 승인 (서버 키가 없으면 모의 응답만 실행)</span>
+                </label>
+              </div>
+
+              {aiDraft && (
+                <section className="p-5 border-b border-slate-800 bg-slate-950/70 space-y-4" aria-live="polite">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-base font-bold text-white">{aiDraft.title}</h4>
+                    <span className={`rounded-full px-2 py-1 text-[10px] font-bold ${aiDraftMode === "mock" ? "bg-amber-500/15 text-amber-300" : "bg-emerald-500/15 text-emerald-300"}`}>{aiDraftMode === "mock" ? "모의 응답 · 미게시" : "Gemini 생성"}</span>
+                    <span className="text-[11px] text-slate-400">{aiPublishable ? "공식 출처 확인됨" : "게시 불가 · 공식 출처 확인 필요"}</span>
+                  </div>
+                  <p className="text-xs text-slate-400"><strong>검색 의도:</strong> {aiDraft.searchIntent}</p>
+                  <p className="text-xs text-slate-300"><strong>메타 설명:</strong> {aiDraft.metaDescription}</p>
+                  <div className="space-y-3">{aiDraft.outline.map((section, index) => {
+                    const Heading = section.level === 2 ? "h2" : "h3";
+                    return <div key={`${section.heading}-${index}`} className="border-l-2 border-indigo-500/50 pl-3"><Heading className="font-semibold text-slate-100">{section.heading}</Heading><p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-300">{section.content}</p></div>;
+                  })}</div>
+                  {aiDraft.faq.length > 0 && <div><h5 className="mb-2 text-sm font-bold text-white">FAQ</h5>{aiDraft.faq.map((item, index) => <p key={index} className="mb-2 text-xs text-slate-300"><strong>Q. {item.question}</strong><br />A. {item.answer}</p>)}</div>}
+                  <div className="text-xs"><h5 className="mb-1 font-bold text-white">확인된 출처</h5>{aiDraft.sources.length ? aiDraft.sources.map((source, index) => <p key={index}><a className="text-cyan-300 underline" href={source.url} target="_blank" rel="noreferrer">{source.title}</a>{source.evidence ? ` — ${source.evidence}` : ""}</p>) : <p className="text-amber-300">확인된 공식 출처가 없습니다.</p>}</div>
+                  <ul className="list-disc pl-5 text-[11px] text-slate-400">{aiDraft.quality.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                </section>
+              )}
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-300">
@@ -1161,6 +1313,7 @@ export default function AdminDashboardPage() {
                 {selectedPreview.status === "PENDING" && (
                   <button
                     onClick={() => handlePublish(selectedPreview.id)}
+                    disabled={isReadOnly}
                     className="px-5 py-2 text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white rounded-lg shadow-lg shadow-emerald-500/20"
                   >
                     ⚡ 지금 정식 발행 승인

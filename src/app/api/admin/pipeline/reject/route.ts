@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pipelineStore } from "@/agents/pipelineStore";
 import { verifyAdminAuth } from "@/lib/adminAuth";
+import { isPublishingEnabled, publishingDisabledResponse } from "@/lib/publishingControl";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest) {
       return auth.response!;
     }
 
+    if (!isPublishingEnabled()) return publishingDisabledResponse();
+
     const body = await req.json();
     const { queueId, reason } = body;
 
@@ -22,7 +25,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = pipelineStore.rejectQueueItem(queueId, reason || "관리자에 의해 대기열에서 반려됨");
+    const result = await pipelineStore.rejectQueueItemAsync(queueId, reason || "관리자에 의해 대기열에서 반려됨");
 
     if (!result.success) {
       return NextResponse.json(

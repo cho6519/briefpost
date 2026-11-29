@@ -13,7 +13,20 @@ let neonPool: Pool | null = null;
 
 export function isNeonConfigured(): boolean {
   const url = process.env.DATABASE_URL?.trim();
-  return Boolean(url && url.startsWith("postgres"));
+  if (!url) return false;
+
+  try {
+    const parsed = new URL(url);
+    return (
+      (parsed.protocol === "postgres:" || parsed.protocol === "postgresql:") &&
+      parsed.hostname.endsWith(".neon.tech") &&
+      Boolean(parsed.username) &&
+      Boolean(parsed.password) &&
+      parsed.pathname.length > 1
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function getNeonSql(): NeonQueryFunction<false, false> | null {

@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { reserveAiCall } from "../lib/automationSettings";
 
 /**
  * .env.local 또는 .env 파일에서 환경변수 로드
@@ -40,12 +41,16 @@ export async function callGemini(
   prompt: string,
   options: GeminiRequestOptions = {}
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-  if (!apiKey || apiKey === "your_gemini_api_key_here") {
+  const apiKey = [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY].find((value) =>
+    Boolean(value?.trim() && !/^(your_|replace_me|changeme)/i.test(value.trim()))
+  );
+  if (!apiKey) {
     throw new Error("GEMINI_API_KEY_NOT_SET");
   }
 
-  const model = options.model || process.env.AI_MODEL || "gemini-2.5-flash";
+  const configuredModel = process.env.GEMINI_MODEL || process.env.AI_MODEL;
+  const model = options.model || (configuredModel?.startsWith("gemini-") ? configuredModel : "gemini-2.5-flash");
+  await reserveAiCall();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   const requestBody: Record<string, unknown> = {
@@ -67,8 +72,10 @@ export async function callGemini(
   });
 
   if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Gemini API Error (${response.status}): ${errText}`);
+    // Do not echo provider bodies (which may contain request data); reject bad credentials without retry.
+    throw new Error(response.status === 401 || response.status === 403
+      ? `GEMINI_AUTH_ERROR_${response.status}`
+      : `GEMINI_API_ERROR_${response.status}`);
   }
 
   const data = (await response.json()) as {

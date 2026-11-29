@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import AdUnit from "@/components/ads/AdUnit";
@@ -10,7 +10,7 @@ import MarkdownRenderer from "@/components/article/MarkdownRenderer";
 import AuthorBioCard from "@/components/article/AuthorBioCard";
 import ReadingProgressBar from "@/components/article/ReadingProgressBar";
 import TableOfContents from "@/components/article/TableOfContents";
-import { getArticleBySlug, getArticleBySlugAsync, getAllArticleSlugs, getAllArticleSlugsAsync, getRelatedArticles, getRelatedArticlesAsync } from "@/lib/articles";
+import { getArticleBySlugAsync, getAllArticleSlugsAsync, getRelatedArticlesAsync } from "@/lib/articles";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { getSourceDisplayName } from "@/lib/sourceHelper";
 import { normalizeArticleContent } from "@/lib/articleValidator";
@@ -96,15 +96,15 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     rawSlug.includes("opinion") ||
     decodedSlug.includes("opinion")
   ) {
-    permanentRedirect("/");
+    notFound();
   }
 
   // 디코딩된 슬러그 우선 조회 후 원본 슬러그 조회 (Neon / SQLite 듀얼 호환)
   const article = (await getArticleBySlugAsync(decodedSlug)) || (await getArticleBySlugAsync(rawSlug));
 
-  // 비공개(DRAFT) 또는 미발행 글 외부 접속 시 404 방지 -> 메인 페이지('/')로 301/308 리디렉션
+  // 공개 기사만 렌더링하고 비공개/미발행 주소는 404로 처리
   if (!article || article.status === "DRAFT" || article.status !== "PUBLISHED") {
-    permanentRedirect("/");
+    notFound();
   }
 
   const title = article.metaTitle || article.title;
@@ -183,15 +183,15 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     rawSlug.includes("opinion") ||
     decodedSlug.includes("opinion")
   ) {
-    permanentRedirect("/");
+    notFound();
   }
 
   // 디코딩된 슬러그 우선 조회 후 원본 슬러그 조회 (Neon / SQLite 듀얼 호환)
   const article = (await getArticleBySlugAsync(decodedSlug)) || (await getArticleBySlugAsync(rawSlug));
 
-  // 비공개(DRAFT) 또는 미발행 글 외부 접속 시 404 방지 -> 메인 페이지('/')로 301/308 리디렉션
+  // 공개 기사만 렌더링하고 비공개/미발행 주소는 404로 처리
   if (!article || article.status === "DRAFT" || article.status !== "PUBLISHED") {
-    permanentRedirect("/");
+    notFound();
   }
 
   // 마크다운 구조 무결성 보정
@@ -296,7 +296,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const sourceName = getSourceDisplayName(article.sourceUrl, article.title, article.category);
 
   return (
-    <article className="mx-auto max-w-2xl px-2 sm:px-0 space-y-3.5 sm:space-y-6">
+    <article className="mx-auto max-w-2xl px-0 space-y-4 sm:space-y-6">
       {/* 독서 진행률 표시 바 (체류시간 극대화 부스터) */}
       <ReadingProgressBar />
 

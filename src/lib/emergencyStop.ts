@@ -1,5 +1,6 @@
 import db from "./db";
 import { isNeonConfigured, getNeonPool } from "./neonDb";
+import { isPublishingEnabled } from "./publishingControl";
 
 /**
  * 전역 긴급 중지(Emergency Kill Switch) 관리 모듈
@@ -40,7 +41,6 @@ function ensureSettingsTable(): void {
  */
 export function isPublishingPaused(): boolean {
   try {
-    ensureSettingsTable();
     const row = db
       .prepare("SELECT value FROM pipeline_settings WHERE key = ?")
       .get(SETTING_KEY) as { value: string } | undefined;
@@ -67,7 +67,7 @@ export async function isPublishingPausedAsync(): Promise<boolean> {
       try {
         const client = await pool.connect();
         try {
-          const res = await client.query<{ value: any }>(
+          const res = await client.query<{ value: unknown }>(
             "SELECT value FROM pipeline_settings WHERE key = $1",
             [SETTING_KEY]
           );
@@ -75,8 +75,8 @@ export async function isPublishingPausedAsync(): Promise<boolean> {
             return false;
           }
           const val = res.rows[0].value;
-          const parsed = typeof val === "string" ? JSON.parse(val) : val;
-          return Boolean(parsed?.isPaused);
+          const parsed = parseStopValue(val);
+          return parsed.isPaused === true;
         } finally {
           client.release();
         }
@@ -104,7 +104,7 @@ export async function getEmergencyStopStatusAsync(): Promise<EmergencyStopStatus
       try {
         const client = await pool.connect();
         try {
-          const res = await client.query<{ value: any; updated_at: string }>(
+          const res = await client.query<{ value: unknown; updated_at: string }>(
             "SELECT value, updated_at FROM pipeline_settings WHERE key = $1",
             [SETTING_KEY]
           );
@@ -117,12 +117,12 @@ export async function getEmergencyStopStatusAsync(): Promise<EmergencyStopStatus
             };
           }
           const row = res.rows[0];
-          const parsed = typeof row.value === "string" ? JSON.parse(row.value) : row.value;
+          const parsed = parseStopValue(row.value);
           return {
-            isPaused: Boolean(parsed?.isPaused),
-            reason: parsed?.reason || (parsed?.isPaused ? "관리자에 의해 일시 중지됨" : "정상 운영 중"),
+            isPaused: parsed.isPaused === true,
+            reason: parsed.reason || (parsed.isPaused ? "관리자에 의해 일시 중지됨" : "정상 운영 중"),
             updatedAt: row.updated_at || new Date().toISOString(),
-            updatedBy: parsed?.updatedBy || "admin",
+            updatedBy: parsed.updatedBy || "admin",
           };
         } finally {
           client.release();
@@ -142,12 +142,26 @@ export async function getEmergencyStopStatusAsync(): Promise<EmergencyStopStatus
   return getEmergencyStopStatus();
 }
 
+function parseStopValue(value: unknown): { isPaused?: boolean; reason?: string; updatedBy?: string } {
+  try {
+    const parsed: unknown = typeof value === "string" ? JSON.parse(value) : value;
+    if (!parsed || typeof parsed !== "object") return { isPaused: true };
+    const record = parsed as Record<string, unknown>;
+    return {
+      isPaused: record.isPaused === true,
+      reason: typeof record.reason === "string" ? record.reason : undefined,
+      updatedBy: typeof record.updatedBy === "string" ? record.updatedBy : undefined,
+    };
+  } catch {
+    return { isPaused: true };
+  }
+}
+
 /**
  * 현재 긴급 중지 상태 상세 조회 (동기)
  */
 export function getEmergencyStopStatus(): EmergencyStopStatus {
   try {
-    ensureSettingsTable();
     const row = db
       .prepare("SELECT value, updatedAt, updatedBy FROM pipeline_settings WHERE key = ?")
       .get(SETTING_KEY) as { value: string; updatedAt: string; updatedBy: string | null } | undefined;
@@ -187,6 +201,14 @@ export async function setPublishingPausedAsync(
   reason: string = "",
   updatedBy: string = "admin"
 ): Promise<{ success: boolean; status: EmergencyStopStatus; error?: string }> {
+  if (!isPublishingEnabled()) {
+    return {
+      success: false,
+      status: await getEmergencyStopStatusAsync(),
+      error: "PUBLISHING_DISABLED: emergency-stop changes are disabled in read-only mode.",
+    };
+  }
+
   const payloadObj = {
     isPaused: paused,
     reason: reason || (paused ? "관리자에 의해 일시 중지됨" : "관리자에 의해 발행 재개됨"),
@@ -236,6 +258,14 @@ export function setPublishingPaused(
   reason: string = "",
   updatedBy: string = "admin"
 ): { success: boolean; status: EmergencyStopStatus; error?: string } {
+  if (!isPublishingEnabled()) {
+    return {
+      success: false,
+      status: getEmergencyStopStatus(),
+      error: "PUBLISHING_DISABLED: emergency-stop changes are disabled in read-only mode.",
+    };
+  }
+
   try {
     ensureSettingsTable();
 

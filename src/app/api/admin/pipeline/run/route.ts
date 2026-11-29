@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { agentPipeline } from "@/agents/pipeline";
 import { verifyAdminAuth } from "@/lib/adminAuth";
+import { isPublishingEnabled, publishingDisabledResponse } from "@/lib/publishingControl";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest) {
       return auth.response!;
     }
 
+    if (!isPublishingEnabled()) return publishingDisabledResponse();
+
     const body = await req.json().catch(() => ({}));
     const { domain, seedKeywords, targetAudience, hunterCount } = body;
 
@@ -20,6 +23,7 @@ export async function POST(req: NextRequest) {
       seedKeywords,
       targetAudience,
       hunterCount: hunterCount ? Number(hunterCount) : undefined,
+      autoPublish: true,
     });
 
     return NextResponse.json({

@@ -602,8 +602,8 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           // 비교표(Table) 스타일 화이트 톤앤매너로 교체:
           // 테이블 외곽선: border border-slate-200 rounded-xl overflow-hidden shadow-sm
           table: ({ node, ...props }) => (
-            <div className="w-full my-6 overflow-x-auto border border-slate-200 rounded-xl shadow-xs bg-white">
-              <table className="w-full min-w-[520px] text-sm border-collapse text-left m-0" {...props} />
+            <div role="region" aria-label="가로로 스크롤할 수 있는 비교표" tabIndex={0} className="w-full my-5 overflow-x-auto overscroll-x-contain border border-slate-200 rounded-xl shadow-xs bg-white focus-visible:outline-2 focus-visible:outline-blue-500 sm:my-6">
+              <table className="w-full min-w-[440px] text-[12px] sm:text-sm border-collapse text-left m-0" {...props} />
             </div>
           ),
           thead: ({ node, ...props }) => (
@@ -622,14 +622,14 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           // 표 헤더(<th>): bg-slate-100 text-slate-900 font-semibold py-3 px-4 text-center border-b border-slate-200
           th: ({ node, ...props }) => (
             <th
-              className="bg-slate-100 text-slate-900 font-semibold py-3 px-4 text-center border-b border-slate-200 whitespace-nowrap tracking-tight"
+              className="bg-slate-100 text-slate-900 font-semibold py-2.5 px-2.5 sm:py-3 sm:px-4 text-center border-b border-slate-200 whitespace-nowrap tracking-tight"
               {...props}
             />
           ),
           // 표 데이터 셀(<td>): bg-white text-slate-800 py-3 px-4 text-sm border-b border-slate-100 even:bg-slate-50/50
           td: ({ node, ...props }) => (
             <td
-              className="bg-white text-slate-800 py-3 px-4 text-sm border-b border-slate-100 even:bg-slate-50/50 leading-relaxed"
+              className="bg-white text-slate-800 py-2.5 px-2.5 sm:py-3 sm:px-4 text-[12px] sm:text-sm border-b border-slate-100 even:bg-slate-50/50 leading-relaxed"
               {...props}
             />
           ),

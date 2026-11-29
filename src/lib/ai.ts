@@ -20,6 +20,7 @@ import {
 import { detectImageTheme, ImageTheme } from "../utils/imageMapper";
 import { extractCardBadge } from "./cardBadgeExtractor";
 import { extractKeywordTitle } from "./catchphraseExtractor";
+import { reserveAiCall } from "./automationSettings";
 
 /**
  * 로컬 CLI/스크립트 환경에서도 .env.local 파일의 키를 안전하게 로드
@@ -50,6 +51,10 @@ function ensureEnvLoaded() {
 
 ensureEnvLoaded();
 
+function isUsableApiKey(value: string | undefined): value is string {
+  return Boolean(value?.trim() && !/^(your_|replace_me|changeme)/i.test(value.trim()));
+}
+
 export interface ArticleFaqItem {
   question: string;
   answer: string;
@@ -68,6 +73,21 @@ export interface RewrittenArticleResult {
   ctaType?: "subsidy" | "general";
   imageTheme?: ImageTheme;
   highlightBadge?: string;
+}
+
+interface AiRewritePayload {
+  title?: string;
+  content?: string;
+  summary?: string;
+  category?: string;
+  faq?: unknown;
+  slug?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  ctaType?: string;
+  imageTheme?: string;
+  highlightBadge?: string;
+  card_title?: string;
 }
 
 /**
@@ -239,7 +259,7 @@ const SYSTEM_PROMPT = `당신은 월 100만 독자가 신뢰하는 전문 경제
  * AI API(Google Gemini / Claude / OpenAI)를 호출하여 기사 재가공 수행
  */
 export async function rewriteArticleWithAI(raw: RawArticleInput): Promise<RewrittenArticleResult> {
-  const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const geminiKey = [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY].find(isUsableApiKey);
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const openaiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
 
@@ -292,7 +312,8 @@ ${cleanInputContent}
 
     // 2-A. Google Gemini API 분기 처리
     if (geminiKey) {
-      const preferredModel = process.env.AI_MODEL || process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+      const configuredGeminiModel = process.env.GEMINI_MODEL || process.env.AI_MODEL;
+      const preferredModel = configuredGeminiModel?.startsWith("gemini-") ? configuredGeminiModel : "gemini-flash-lite-latest";
       const candidateModels = Array.from(
         new Set([
           preferredModel,
@@ -315,6 +336,7 @@ ${cleanInputContent}
         const reqTimeout = setTimeout(() => reqController.abort(), 25000);
 
         try {
+          await reserveAiCall();
           console.log(`[AI GEMINI] API 호출 시작 - 모델: ${model} | 대상 기사: "${cleanInputTitle.slice(0, 40)}"`);
           const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
 
@@ -364,6 +386,7 @@ ${cleanInputContent}
           const msg = modelErr instanceof Error ? modelErr.message : String(modelErr);
           console.warn(`[AI GEMINI WARNING] 모델 ${model} 예외 발생: ${msg}... 다음 대체 모델로 전환`);
           lastError = modelErr instanceof Error ? modelErr : new Error(msg);
+          if (msg.includes("DAILY_AI_CALL_LIMIT_REACHED") || msg.includes("NEON_REQUIRED")) break;
         }
       }
 
@@ -373,6 +396,7 @@ ${cleanInputContent}
     }
     // 2-B. Anthropic Claude API 분기 처리
     else if (anthropicKey || (openaiKey && openaiKey.startsWith("sk-ant-"))) {
+      await reserveAiCall();
       const apiKey = anthropicKey || openaiKey;
       const model = process.env.AI_MODEL || "claude-3-5-sonnet-20241022";
 
@@ -404,6 +428,7 @@ ${cleanInputContent}
     }
     // 2-C. OpenAI API 분기 처리
     else {
+      await reserveAiCall();
       const apiKey = openaiKey;
       const baseUrl = process.env.AI_API_BASE_URL || "https://api.openai.com/v1";
       const model = process.env.AI_MODEL || "gpt-4o-mini";
@@ -452,9 +477,9 @@ ${cleanInputContent}
       cleanedJson = cleanedJson.slice(firstBrace, lastBrace + 1);
     }
 
-    let parsed: Record<string, any>;
+    let parsed: AiRewritePayload;
     try {
-      parsed = JSON.parse(cleanedJson);
+      parsed = JSON.parse(cleanedJson) as AiRewritePayload;
     } catch {
       // JSON 문자열 리터럴(큰따옴표 내부)에 언이스케이프된 실제 개행/탭 문자가 있는 경우 자동 복원
       let inString = false;
@@ -479,7 +504,7 @@ ${cleanInputContent}
 
       // 후행 콤마(trailing commas) 정리
       repaired = repaired.replace(/,\s*([\]}])/g, "$1");
-      parsed = JSON.parse(repaired);
+      parsed = JSON.parse(repaired) as AiRewritePayload;
     }
 
     if (!parsed || !parsed.title || !parsed.content || !parsed.summary) {

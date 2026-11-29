@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { pipelineStore } from "@/agents/pipelineStore";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import { isPublishingPaused } from "@/lib/emergencyStop";
+import { isPublishingEnabled, publishingDisabledResponse } from "@/lib/publishingControl";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export async function POST(req: NextRequest) {
     if (!auth.authorized) {
       return auth.response!;
     }
+
+    if (!isPublishingEnabled()) return publishingDisabledResponse();
 
     // 2. 전역 긴급 중지 검사
     if (isPublishingPaused()) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getArticlesAsync, createArticleAsync, CreateArticleInput } from "@/lib/articles";
+import { isPublishingEnabled, publishingDisabledResponse } from "@/lib/publishingControl";
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,6 +21,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isPublishingEnabled()) return publishingDisabledResponse();
+
   try {
     const body = (await request.json()) as CreateArticleInput;
 

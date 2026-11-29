@@ -131,6 +131,7 @@ ${candidatesStr}
         timestamp: now,
       };
     } catch (err) {
+      if (input.requireLiveAI) throw err;
       const errorMsg = err instanceof Error ? err.message : String(err);
       pipelineStore.recordApiError("KEYWORD_EVALUATOR/evaluate", errorMsg);
 

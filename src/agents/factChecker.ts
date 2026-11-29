@@ -133,7 +133,8 @@ ${fullContent}
         feedback?: string[];
       };
 
-      const claims: FactClaim[] = (parsed.claims || []).map((c) => {
+      const sourceCache = new Map<string, Promise<string | null>>();
+      const claims: FactClaim[] = await Promise.all((parsed.claims || []).map(async (c) => {
         let status = c.status || "VERIFIED";
         let evidence = c.evidence;
         const sourceUrl = c.sourceUrl;
@@ -162,6 +163,16 @@ ${fullContent}
           }
         }
 
+        // URL presence is not evidence: retrieve the original page and require claim-level corroboration.
+        if (status === "VERIFIED") {
+          if (sourceUrl && !sourceCache.has(sourceUrl)) sourceCache.set(sourceUrl, this.fetchOfficialSourceText(sourceUrl, policySourcePack));
+          const pageText = sourceUrl ? await sourceCache.get(sourceUrl)! : null;
+          if (!pageText || !this.sourceSupportsClaim(pageText, c.claim, evidence || "")) {
+            status = "UNVERIFIABLE";
+            evidence = "[검증 실패: 공식 원문을 조회하지 못했거나 원문에서 주장의 근거를 확인하지 못함]";
+          }
+        }
+
         const isVerified = status === "VERIFIED";
         return {
           claim: c.claim,
@@ -174,16 +185,48 @@ ${fullContent}
           status,
           confidence: c.confidence ?? (isVerified ? 95 : (status === "REJECT" ? 100 : 50)),
         };
-      });
+      }));
 
       return this.aggregateReport(claims, parsed.feedback, checkedAt);
-    } catch {
+    } catch (err) {
+      if (input.requireLiveAI) throw err;
       // 룰 기반 정밀 팩트체크 Fallback (Gemini 호출 실패 또는 오프라인 시에도 안정 동작)
       if (policySourcePack) {
         return this.ruleBasedPolicyFactCheck(fullContent, keyword, policySourcePack, checkedAt);
       }
       return this.ruleBasedFactCheck(fullContent, keyword, checkedAt);
     }
+  }
+
+  private async fetchOfficialSourceText(url: string, pack?: PolicySourcePack): Promise<string | null> {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") return null;
+      const approvedHosts = new Set((pack?.officialSources || []).map((source) => {
+        try { return new URL(source.url).hostname.toLowerCase(); } catch { return ""; }
+      }));
+      const host = parsed.hostname.toLowerCase();
+      const governmentHost = host === "gov.kr" || host.endsWith(".gov.kr") || host.endsWith(".go.kr");
+      if (!governmentHost && !approvedHosts.has(host)) return null;
+      const response = await fetch(parsed.toString(), { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "BriefPostFactCheck/1.0" } });
+      if (!response.ok) return null;
+      const type = response.headers.get("content-type") || "";
+      if (!/text\/html|text\/plain|application\/pdf/i.test(type)) return null;
+      const raw = await response.text();
+      if (raw.length > 1_500_000) return null;
+      return raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").toLocaleLowerCase("ko-KR");
+    } catch {
+      return null;
+    }
+  }
+
+  private sourceSupportsClaim(sourceText: string, claim: string, evidence: string): boolean {
+    const numbers = claim.match(/\d[\d,.%원만원명일개월년주시간]*\b/g) || [];
+    if (numbers.some((number) => !sourceText.includes(number.replace(/,/g, "")) && !sourceText.includes(number))) return false;
+    const terms = `${claim} ${evidence}`.toLocaleLowerCase("ko-KR").match(/[가-힣]{2,}/g) || [];
+    const uniqueTerms = [...new Set(terms)].filter((term) => !["지원", "신청", "관련", "대한", "경우", "내용", "기준"].includes(term));
+    const matches = uniqueTerms.filter((term) => sourceText.includes(term)).length;
+    return numbers.length > 0 ? matches >= 1 : matches >= 2;
   }
 
   /**
