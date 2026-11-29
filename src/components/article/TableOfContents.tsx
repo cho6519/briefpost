@@ -31,8 +31,10 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
 
     for (const line of lines) {
       const trimmed = line.trim();
-      if (trimmed.startsWith("## ") && !trimmed.startsWith("### ")) {
-        const rawTitle = trimmed.replace(/^##\s+/, "").trim();
+      const match = trimmed.match(/^(#{2,3})\s+(.+)$/);
+      if (match) {
+        const level = match[1].length;
+        const rawTitle = match[2].trim();
         // 헤딩 텍스트 정제
         const cleanTitle = rawTitle.replace(/^[0-9]+[.)]\s*/, "").trim();
         if (cleanTitle && cleanTitle.length >= 2 && !cleanTitle.includes("<") && !cleanTitle.includes("http")) {
@@ -41,7 +43,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
             id: `toc-heading-${sectionIdx}`,
             slugId,
             title: cleanTitle,
-            level: 2,
+            level,
           });
           sectionIdx++;
         }
@@ -65,7 +67,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
   return (
     <nav
       aria-label="본문 목차"
-      className="my-5 rounded-2xl border border-blue-100/90 bg-gradient-to-br from-blue-50/60 via-slate-50/80 to-indigo-50/40 p-3.5 sm:p-5 shadow-xs transition-all"
+      className="article-toc"
     >
       <div className="flex items-center justify-between pb-2.5 border-b border-blue-200/60">
         <button
@@ -97,7 +99,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
       {isOpen && (
         <ol className="mt-3.5 space-y-2.5 text-sm sm:text-[15px]">
           {tocItems.map((item, idx) => (
-            <li key={item.id} className="flex items-start gap-2.5">
+          <li key={item.id} className={`flex items-start gap-2.5 ${item.level === 3 ? "ml-6" : ""}`}>
               <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-blue-700 border border-blue-200/80 text-[11px] font-bold shrink-0 mt-0.5 shadow-2xs">
                 {idx + 1}
               </span>

@@ -304,6 +304,7 @@ function InteractiveTaskItem({ children, defaultChecked }: { children: React.Rea
 export default function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
   const cleanMarkdown = preprocessMarkdown(content);
   let h2Count = 0;
+  let h3Count = 0;
 
   return (
     <div className={`article-markdown-body space-y-6 text-slate-800 font-normal leading-relaxed text-[16px] sm:text-[17px] break-keep ${className}`}>
@@ -350,6 +351,12 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           // H3: 소제목(h3) - 자가진단, 시뮬레이션, 체크리스트 등에 특화 하이라이트 부여
           h3: ({ node, children, ...props }) => {
             if (!children || (typeof children === "string" && !children.trim())) return null;
+            h3Count++;
+            const headingText = React.Children.toArray(children)
+              .map((child) => (typeof child === "string" ? child : ""))
+              .join("")
+              .trim();
+            const headingId = `subheading-${headingText.toLowerCase().replace(/[^\w\uAC00-\uD7A3]+/g, "-").replace(/^-+|-+$/g, "") || h3Count}`;
 
             // '체감형 혜택 시뮬레이션:' 텍스트 잔여물 완벽 정제
             const cleanChildNode = (child: React.ReactNode): React.ReactNode => {
@@ -379,6 +386,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
                 <div className="mt-8 mb-3 p-3.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border-l-4 border-amber-500">
                   <h3
                     className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-amber-950 m-0 tracking-tight leading-snug"
+                    id={headingId}
                     {...props}
                   >
                     <span className="text-amber-600">💡</span>
@@ -393,6 +401,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
                 <div className="mt-8 mb-3 p-3.5 rounded-xl bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border-l-4 border-blue-600">
                   <h3
                     className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-slate-900 m-0 tracking-tight leading-snug"
+                    id={headingId}
                     {...props}
                   >
                     <span className="text-blue-600">🔍</span>
@@ -405,6 +414,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             return (
               <h3
                 className="block text-[17px] sm:text-[18.5px] font-bold text-slate-900 mt-7 mb-2.5 tracking-tight leading-snug"
+                id={headingId}
                 {...props}
               >
                 {children}

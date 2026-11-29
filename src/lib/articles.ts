@@ -31,6 +31,7 @@ export interface GetArticlesOptions {
   page?: number;
   limit?: number;
   category?: string;
+  search?: string;
 }
 
 export interface PaginatedArticles {
@@ -115,37 +116,22 @@ export function getArticles(options: GetArticlesOptions = {}): PaginatedArticles
   let total = 0;
   let articles: Article[] = [];
 
-  const baseFilter = "status = 'PUBLISHED' AND LENGTH(content) >= 1500";
-
+  const clauses = ["status = 'PUBLISHED'", "LENGTH(content) >= 1500"];
+  const params: Array<string | number> = [];
   if (category && category !== "all") {
     const aliases = getCategoryAliases(category);
-    const placeholders = aliases.map(() => "?").join(",");
-    const countStmt = db.prepare(
-      `SELECT COUNT(*) as count FROM articles WHERE (${baseFilter}) AND category IN (${placeholders})`
-    );
-    const countResult = countStmt.get(...aliases) as { count: number };
-    total = countResult.count;
-
-    const selectStmt = db.prepare(`
-      SELECT * FROM articles 
-      WHERE (${baseFilter}) AND category IN (${placeholders})
-      ORDER BY id DESC 
-      LIMIT ? OFFSET ?
-    `);
-    articles = selectStmt.all(...aliases, limit, offset) as Article[];
-  } else {
-    const countStmt = db.prepare(`SELECT COUNT(*) as count FROM articles WHERE ${baseFilter}`);
-    const countResult = countStmt.get() as { count: number };
-    total = countResult.count;
-
-    const selectStmt = db.prepare(`
-      SELECT * FROM articles 
-      WHERE ${baseFilter}
-      ORDER BY id DESC 
-      LIMIT ? OFFSET ?
-    `);
-    articles = selectStmt.all(limit, offset) as Article[];
+    clauses.push(`category IN (${aliases.map(() => "?").join(",")})`);
+    params.push(...aliases);
   }
+  const query = options.search?.trim().toLocaleLowerCase("ko-KR");
+  if (query) {
+    clauses.push("(LOWER(title) LIKE ? OR LOWER(COALESCE(summary, '')) LIKE ? OR LOWER(content) LIKE ?)");
+    const pattern = `%${query}%`;
+    params.push(pattern, pattern, pattern);
+  }
+  const where = clauses.join(" AND ");
+  total = (db.prepare(`SELECT COUNT(*) as count FROM articles WHERE ${where}`).get(...params) as { count: number }).count;
+  articles = db.prepare(`SELECT * FROM articles WHERE ${where} ORDER BY id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Article[];
 
   return {
     articles,
@@ -430,6 +416,25 @@ export function getCategoryTotalCounts(): Record<string, number> {
  */
 export function getAllCategories(): string[] {
   return [...PRIMARY_CATEGORIES];
+}
+
+/** Returns only keywords observed in the Google Trends Korea feed. */
+export async function getObservedTrendsAsync(limit = 8): Promise<Array<{ keyword: string; category: string; discoveredAt: string }>> {
+  const sql = isNeonConfigured() ? getNeonSql() : null;
+  if (!sql) return [];
+  const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
+  const rows = await sql`
+    SELECT keyword, category, discovered_at AS "discoveredAt"
+    FROM pipeline_keywords
+    WHERE source ILIKE '%Google Trends Korea RSS%'
+    ORDER BY discovered_at DESC
+    LIMIT ${safeLimit}
+  `;
+  return rows.map((row) => ({
+    keyword: String(row.keyword),
+    category: String(row.category || ""),
+    discoveredAt: String(row.discoveredAt),
+  }));
 }
 
 /**
@@ -787,6 +792,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
         const limit = Math.max(1, options.limit || 10);
         const offset = (page - 1) * limit;
         const category = options.category;
+        const searchPattern = options.search?.trim() ? `%${options.search.trim()}%` : null;
 
         let total = 0;
         let rows: unknown[] = [];
@@ -799,6 +805,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
             WHERE status = 'PUBLISHED'
               AND LENGTH(content) >= 1500
               AND category = ANY(${aliases})
+              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
           `;
           total = countRes[0]?.count || 0;
           rows = await sql`
@@ -813,6 +820,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
             WHERE status = 'PUBLISHED'
               AND LENGTH(content) >= 1500
               AND category = ANY(${aliases})
+              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
             ORDER BY id DESC 
             LIMIT ${limit} OFFSET ${offset}
           `;
@@ -822,6 +830,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
             FROM articles 
             WHERE status = 'PUBLISHED'
               AND LENGTH(content) >= 1500
+              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
           `;
           total = countRes[0]?.count || 0;
           rows = await sql`
@@ -835,6 +844,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
             FROM articles 
             WHERE status = 'PUBLISHED'
               AND LENGTH(content) >= 1500
+              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
             ORDER BY id DESC 
             LIMIT ${limit} OFFSET ${offset}
           `;

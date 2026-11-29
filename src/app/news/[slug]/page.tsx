@@ -296,7 +296,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const sourceName = getSourceDisplayName(article.sourceUrl, article.title, article.category);
 
   return (
-    <article className="mx-auto max-w-2xl px-0 space-y-4 sm:space-y-6">
+    <article className="article-page-shell space-y-4 sm:space-y-6">
       {/* 독서 진행률 표시 바 (체류시간 극대화 부스터) */}
       <ReadingProgressBar />
 
@@ -313,37 +313,29 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
       )}
 
       {/* 상단 네비게이션 & 카테고리 태그 */}
-      <div className="flex items-center justify-between pt-0 pb-0.5">
+      <div className="article-header-meta pt-0 pb-0.5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
+          className="font-semibold text-zinc-600 hover:text-zinc-950 transition-colors"
         >
           <span className="text-sm">←</span> 피드로 돌아가기
         </Link>
         <Link
           href={`/?category=${encodeURIComponent(article.category)}`}
-          className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 border border-blue-200/80 hover:bg-blue-100 transition-colors"
+          className="text-blue-700 font-bold hover:underline"
         >
           {article.category}
         </Link>
       </div>
 
       {/* 기사 헤더 (H1 제목, 작성일, 출처 링크) */}
-      <header className="space-y-2 sm:space-y-3">
-        <h1 className="text-[20px] sm:text-2xl md:text-3xl font-extrabold tracking-tight text-zinc-950 leading-[1.3] sm:leading-[1.25]">
+      <header className="article-header">
+        <h1 className="article-header-title">
           {article.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-[13px] text-slate-500 border-b border-zinc-200/80 pb-2 sm:pb-3">
-          <span className="font-semibold text-zinc-800">
-            {article.category.includes("정책") || article.category.includes("지원금")
-              ? "김민준 정책분석관"
-              : article.category.includes("금융") || article.category.includes("경제")
-              ? "정서연 금융에디터"
-              : article.category.includes("테크") || article.category.includes("IT")
-              ? "박현우 IT에디터"
-              : "이지훈 에디터"}
-          </span>
+        <div className="article-header-meta border-b border-zinc-200/80 pb-3">
+          <span className="font-semibold text-zinc-800">Brief Post 편집팀</span>
           <span className="text-slate-300">·</span>
           <time dateTime={article.createdAt} className="font-medium">
             발행: {formattedDate}
@@ -354,10 +346,6 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               <span>출처: {sourceName}</span>
             </>
           )}
-          <span className="text-slate-300">·</span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-            ✓ 팩트체크 검증
-          </span>
         </div>
       </header>
 
@@ -455,6 +443,8 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
       )}
 
       {/* 글 상단 목차(TOC) 네비게이션: 5대 핵심 소제목으로 원클릭 스크롤 점프 (체류시간 증대) */}
+      <div className="article-content-layout">
+      <div className="article-main-column">
       <TableOfContents content={cleanMarkdown} />
 
       {/* 본문 텍스트 영역 (react-markdown + remark-gfm 기반 전문 미디어 표준 렌더러) */}
@@ -522,6 +512,26 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           articles={relatedArticles}
           currentCategory={article.category}
         />
+      </div>
+      </div>
+      <aside className="article-sidebar" aria-label="기사 참고 정보">
+        {article.sourceUrl && (
+          <section className="sidebar-card">
+            <h2>공식 자료</h2>
+            <p>{sourceName || "기사에 연결된 원문 자료"}</p>
+            <a className="read-link" href={article.sourceUrl} target="_blank" rel="noopener noreferrer">원문 확인 ↗</a>
+          </section>
+        )}
+        {relatedArticles.length > 0 && (
+          <section className="sidebar-card">
+            <h2>함께 읽기</h2>
+            <nav className="sidebar-links" aria-label="관련 기사">
+              {relatedArticles.map((related) => <Link key={related.id} href={`/news/${related.slug}`}>{related.title}</Link>)}
+            </nav>
+          </section>
+        )}
+        {isAdsEnabled && <AdUnit slotId="ad-article-sidebar" format="rectangle" label="광고" />}
+      </aside>
       </div>
     </article>
   );

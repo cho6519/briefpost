@@ -12,10 +12,12 @@ const inter = Inter({
 });
 
 const siteUrl = getSiteUrl();
-const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-5916106612077152";
+const adClient = process.env.NEXT_PUBLIC_ENABLE_ADS === "true"
+  ? process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID
+  : undefined;
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#101828",
   width: "device-width",
   initialScale: 1,
 };
@@ -23,10 +25,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Brief Post - 소상공인 정책·지원금 실전 가이드 전문 브리핑",
-    template: "%s | Brief Post",
+    default: "BRIEFPOST — 소상공인 정책 브리핑",
+    template: "%s | BRIEFPOST",
   },
-  description: "소상공인 정책자금, 정부지원금, 세무·절세, 인건비·4대보험, 폐업·재기지원 실전 가이드 전문 브리핑",
+  description: "소상공인 정책자금, 지원 제도, 세금, 고용 정보를 공식 안내와 함께 실무 중심으로 정리합니다.",
   robots: {
     index: true,
     follow: true,
@@ -38,8 +40,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Brief Post - 소상공인 정책·지원금 실전 가이드 전문 브리핑",
-    description: "소상공인 정책자금, 정부지원금, 세무·절세, 인건비·4대보험, 폐업·재기지원 실전 가이드 전문 브리핑",
+    title: "BRIEFPOST — 소상공인 정책 브리핑",
+    description: "소상공인 정책과 지원 제도를 실무 관점으로 정리합니다.",
     url: siteUrl,
     siteName: "Brief Post",
     locale: "ko_KR",
@@ -47,8 +49,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brief Post - 소상공인 정책·지원금 실전 가이드 전문 브리핑",
-    description: "소상공인 정책자금, 정부지원금, 세무·절세, 인건비·4대보험, 폐업·재기지원 실전 가이드 전문 브리핑",
+    title: "BRIEFPOST — 소상공인 정책 브리핑",
+    description: "소상공인 정책과 지원 제도를 실무 관점으로 정리합니다.",
   },
   verification: {
     google: "kQuFAyO0YE_YE_v2Hn2MPjHdG6HkXW_lAGPs-E2g0So",
@@ -77,9 +79,9 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className={`${inter.className} min-h-screen flex flex-col bg-[#f8f9fa] text-zinc-900 selection:bg-blue-600 selection:text-white`}>
+      <body className={`${inter.className} site-body min-h-screen flex flex-col selection:bg-blue-600 selection:text-white`}>
         <Header />
-        <main className="flex-1 w-full mx-auto max-w-3xl px-4 sm:px-6 pt-6 pb-12">
+        <main className="site-main">
           {children}
         </main>
         <Footer />

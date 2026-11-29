@@ -1,38 +1,45 @@
 import Link from "next/link";
 import { getAllCategories } from "@/lib/articles";
-import CategoryNav from "./CategoryNav";
 
 export default function Header() {
   const categories = getAllCategories();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-200/90 bg-white/95 backdrop-blur-md shadow-2xs transition-colors">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        {/* 상단 1단: 로고 & 사이트 타이틀 */}
-        <div className="flex items-center justify-between pt-3 sm:pt-4 pb-2">
-          <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-            <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-serif font-black text-base sm:text-lg shadow-sm shadow-blue-500/25 transition-transform group-hover:scale-105">
-              B
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 group-hover:text-blue-600 transition-colors">
-                  Brief Post
-                </span>
-                <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[9.5px] font-bold text-blue-700 border border-blue-200/80 tracking-wide">
-                  DAILY BRIEF
-                </span>
-              </div>
-              <span className="text-[10.5px] text-zinc-500 font-medium tracking-normal">
-                소상공인 정책·지원금 실전 브리핑
-              </span>
-            </div>
+    <header className="site-header">
+      <div className="site-header-inner">
+        <div className="header-main-row">
+          <Link href="/" className="brand-lockup" aria-label="Brief Post 홈">
+            <span className="brand-mark" aria-hidden="true">B</span>
+            <span className="brand-copy"><strong>BRIEFPOST</strong><small>소상공인 정책 브리핑</small></span>
           </Link>
+          <form action="/" role="search" className="header-search">
+            <label htmlFor="site-search" className="sr-only">기사 검색</label>
+            <input id="site-search" type="search" name="q" placeholder="정책·지원 정보 검색" />
+            <button type="submit" aria-label="검색"><span aria-hidden="true">⌕</span></button>
+          </form>
+          <details className="mobile-menu">
+            <summary aria-label="메뉴 열기"><span></span><span></span><span></span></summary>
+            <div className="mobile-menu-panel">
+              <form action="/" role="search" className="mobile-search">
+                <label htmlFor="mobile-site-search" className="sr-only">기사 검색</label>
+                <input id="mobile-site-search" type="search" name="q" placeholder="정책·지원 정보 검색" />
+                <button type="submit">검색</button>
+              </form>
+              <nav aria-label="모바일 카테고리">
+                <Link href="/">전체 브리핑</Link>
+                {categories.map((category) => <Link key={category} href={`/?category=${encodeURIComponent(category)}`}>{category}</Link>)}
+                <Link href="/about">매체 소개</Link>
+                <Link href="/contact">문의하기</Link>
+              </nav>
+            </div>
+          </details>
         </div>
-
-        {/* 하단 2단: 제목 바로 아래에 배치되는 전폭 카테고리 메뉴바 */}
-        <div className="border-t border-zinc-100/90 py-1.5 sm:py-2">
-          <CategoryNav categories={categories} />
+        <div className="header-nav-row">
+          <nav aria-label="주요 카테고리">
+            <Link href="/" className="nav-home">전체</Link>
+            {categories.map((category) => <Link key={category} href={`/?category=${encodeURIComponent(category)}`}>{category}</Link>)}
+          </nav>
+          <span className="header-desk-label">INDEPENDENT POLICY DESK</span>
         </div>
       </div>
     </header>

@@ -377,7 +377,7 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-16 font-sans">
+    <div className="admin-shell min-h-screen bg-slate-950 text-slate-100 pb-16 font-sans">
       {/* 상단 네비게이션 헤더 */}
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30 px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -579,8 +579,20 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* 12대 핵심 관리자 지표 카드 섹션 */}
-      <main className="max-w-7xl mx-auto px-6 pt-6">
-        <section className="mb-6 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+      <main className="admin-layout">
+        <aside className="admin-sidebar" aria-label="관리자 메뉴">
+          <h2>운영 메뉴</h2>
+          <nav>
+            <a href="#dashboard" className="is-active">운영 현황</a>
+            <a href="#automation-settings">자동화 설정</a>
+            <button type="button" onClick={() => setActiveTab("queue")}>발행 대기열</button>
+            <button type="button" onClick={() => setActiveTab("keywords")}>키워드</button>
+            <button type="button" onClick={() => setActiveTab("logs")}>실행 기록</button>
+            <button type="button" onClick={() => setActiveTab("errors")}>오류 기록</button>
+          </nav>
+        </aside>
+        <div className="admin-content" id="dashboard">
+        <section id="automation-settings" className="mb-6 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white">자동화 운영 설정</h2>
@@ -1258,6 +1270,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+        </div>
       </main>
 
       {/* 기사 미리보기 모달 */}
