@@ -70,6 +70,7 @@ export default function AdminDashboardPage() {
   const [publishingEnabled, setPublishingEnabled] = useState<boolean>(false);
   const [publishingFlagEnabled, setPublishingFlagEnabled] = useState<boolean | null>(null);
   const [databaseConfigured, setDatabaseConfigured] = useState<boolean | null>(null);
+  const [databaseDiagnostic, setDatabaseDiagnostic] = useState<{ code: string; detail: string } | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [automationSettings, setAutomationSettings] = useState({ enabled: true, dailyPublishLimit: 3, dailyApiCallLimit: 30 });
   const isReadOnly = !publishingEnabled;
@@ -176,6 +177,7 @@ export default function AdminDashboardPage() {
       const settingsJson = await settingsRes.json();
       if (typeof json.publishingFlagEnabled === "boolean") setPublishingFlagEnabled(json.publishingFlagEnabled);
       if (typeof json.databaseConfigured === "boolean") setDatabaseConfigured(json.databaseConfigured);
+      if (json.databaseDiagnostic) setDatabaseDiagnostic(json.databaseDiagnostic);
       if (settingsJson.success && settingsJson.settings) setAutomationSettings(settingsJson.settings);
       if (json.success) {
         setPublishingEnabled(json.publishingEnabled === true);
@@ -488,7 +490,11 @@ export default function AdminDashboardPage() {
           <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-amber-100">
             <strong className="text-sm">읽기 전용 운영 모드</strong>
             <p className="mt-1 text-xs text-amber-200/80">
-              PUBLISHING_ENABLED가 true로 설정되지 않아 파이프라인 실행, 발행, 반려 및 상태 변경이 비활성화되어 있습니다. 조회 기능은 계속 사용할 수 있습니다.
+              {statsError
+                ? `PostgreSQL 연결 오류(${statsError})로 파이프라인 실행·발행·상태 변경이 일시 차단되었습니다.`
+                : publishingFlagEnabled && databaseConfigured === false
+                ? `PUBLISHING_ENABLED=true는 활성화되었으나 DB 연결 문자열 문제로 읽기 전용 모드입니다. (${databaseDiagnostic?.code || "INVALID"}: ${databaseDiagnostic?.detail || "DATABASE_URL을 확인해 주세요."})`
+                : "PUBLISHING_ENABLED가 true로 설정되지 않아 파이프라인 실행, 발행, 반려 및 상태 변경이 비활성화되어 있습니다. 조회 기능은 계속 사용할 수 있습니다."}
             </p>
           </div>
         </div>
@@ -540,7 +546,7 @@ export default function AdminDashboardPage() {
                     {statsError ? (
                       <><strong>PostgreSQL 연결 중 오류가 발생했습니다:</strong> {statsError}</>
                     ) : publishingFlagEnabled && databaseConfigured === false ? (
-                      <><strong>PUBLISHING_ENABLED=true는 활성화되었으나 DATABASE_URL 형식(PostgreSQL 연결 문자열)을 인식하지 못해 읽기 전용 모드입니다.</strong></>
+                      <><strong>PUBLISHING_ENABLED=true는 활성화되었으나 DATABASE_URL 확인이 필요합니다:</strong> {databaseDiagnostic?.detail || "PostgreSQL 연결 문자열을 인식하지 못했습니다."} ({databaseDiagnostic?.code || "UNKNOWN"})</>
                     ) : (
                       <><strong>환경변수 PUBLISHING_ENABLED가 true가 아니므로 모든 쓰기 작업이 차단되었습니다.</strong> 기사와 대기열 조회는 읽기 전용으로 제공됩니다.</>
                     )}

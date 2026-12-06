@@ -22,7 +22,8 @@ export function normalizeNeonDatabaseUrl(raw?: string): string | null {
   let url = raw?.trim();
   if (!url) return null;
 
-  // 앞뒤 따옴표 및 복사 실수로 붙은 psql 접두사 정제
+  // .env 줄 전체(KEY=VALUE)나 앞뒤 따옴표·psql 접두사 복사 실수 정제
+  url = url.replace(/^(?:DATABASE_URL|POSTGRES_URL|POSTGRES_PRISMA_URL)\s*=\s*/i, "").trim();
   url = url.replace(/^['"]+|['"]+$/g, "").trim();
   if (/^psql\s+/i.test(url)) {
     url = url.replace(/^psql\s+/i, "").replace(/^['"]+|['"]+$/g, "").trim();
@@ -93,23 +94,79 @@ function createPgSqlWrapper(pool: PgPool): NeonQueryFunction<false, false> {
   return tagFn as unknown as NeonQueryFunction<false, false>;
 }
 
-export function isNeonConfigured(): boolean {
-  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL);
-  if (!url) return false;
+export interface PostgresConfigDiagnostic {
+  configured: boolean;
+  code:
+    | "OK"
+    | "EMPTY"
+    | "URL_PARSE_ERROR"
+    | "UNSUPPORTED_PROTOCOL"
+    | "MISSING_HOSTNAME"
+    | "PLACEHOLDER_HOST"
+    | "MISSING_CREDENTIALS"
+    | "MISSING_DATABASE_NAME";
+  detail: string;
+}
 
-  try {
-    const parsed = new URL(url);
-    return (
-      (parsed.protocol === "postgres:" || parsed.protocol === "postgresql:") &&
-      Boolean(parsed.hostname) &&
-      !isPlaceholderHostname(parsed.hostname) &&
-      Boolean(parsed.username) &&
-      Boolean(parsed.password) &&
-      parsed.pathname.length > 1
-    );
-  } catch {
-    return false;
+/** 비밀정보(호스트·계정·비밀번호·전체 URL)를 노출하지 않고 형식 오류 원인만 반환 */
+export function getPostgresConfigDiagnostic(): PostgresConfigDiagnostic {
+  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL);
+  if (!url) {
+    return { configured: false, code: "EMPTY", detail: "DATABASE_URL 환경변수가 비어 있습니다." };
   }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return {
+      configured: false,
+      code: "URL_PARSE_ERROR",
+      detail: "URL 형식으로 파싱할 수 없습니다 (공백·특수문자 URL 인코딩 또는 DSN 형식 여부 확인 필요).",
+    };
+  }
+
+  if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") {
+    return {
+      configured: false,
+      code: "UNSUPPORTED_PROTOCOL",
+      detail: `프로토콜이 '${parsed.protocol}'입니다. Direct PostgreSQL 주소(postgresql:// 또는 postgres://)가 필요합니다.`,
+    };
+  }
+
+  if (!parsed.hostname) {
+    return { configured: false, code: "MISSING_HOSTNAME", detail: "DB 호스트 주소가 비어 있습니다." };
+  }
+
+  if (isPlaceholderHostname(parsed.hostname)) {
+    return {
+      configured: false,
+      code: "PLACEHOLDER_HOST",
+      detail: "로컬/예시 호스트(localhost 또는 example 도메인)는 프로덕션에서 허용되지 않습니다.",
+    };
+  }
+
+  if (!parsed.username || !parsed.password) {
+    return {
+      configured: false,
+      code: "MISSING_CREDENTIALS",
+      detail: "연결 문자열에 DB 사용자명 또는 비밀번호가 포함되어 있지 않습니다.",
+    };
+  }
+
+  if (parsed.pathname.length <= 1) {
+    return {
+      configured: false,
+      code: "MISSING_DATABASE_NAME",
+      detail: "연결 문자열 끝에 데이터베이스 이름(/postgres 등)이 빠져 있습니다.",
+    };
+  }
+
+  return { configured: true, code: "OK", detail: "정상 PostgreSQL 연결 문자열입니다." };
+}
+
+export function isNeonConfigured(): boolean {
+  return getPostgresConfigDiagnostic().configured;
 }
 
 export const isPostgresConfigured = isNeonConfigured;

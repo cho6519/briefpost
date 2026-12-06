@@ -3,7 +3,12 @@ import { pipelineStore } from "@/agents/pipelineStore";
 import { getEmergencyStopStatusAsync } from "@/lib/emergencyStop";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import { isPublishingEnabled, isPublishingFlagEnabled } from "@/lib/publishingControl";
-import { ensureNeonSchemaReady, getNeonSql, isNeonConfigured } from "@/lib/neonDb";
+import {
+  ensureNeonSchemaReady,
+  getNeonSql,
+  getPostgresConfigDiagnostic,
+  isNeonConfigured,
+} from "@/lib/neonDb";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +20,8 @@ export async function GET(req: NextRequest) {
     }
 
     const publishingFlagEnabled = isPublishingFlagEnabled();
-    const databaseConfigured = isNeonConfigured();
+    const databaseDiagnostic = getPostgresConfigDiagnostic();
+    const databaseConfigured = databaseDiagnostic.configured;
 
     if (databaseConfigured) {
       await ensureNeonSchemaReady();
@@ -56,6 +62,7 @@ export async function GET(req: NextRequest) {
       publishingEnabled: isPublishingEnabled(),
       publishingFlagEnabled,
       databaseConfigured,
+      databaseDiagnostic,
       stats,
       emergencyStop,
       queueItems,
@@ -73,6 +80,7 @@ export async function GET(req: NextRequest) {
         publishingEnabled: false,
         publishingFlagEnabled: isPublishingFlagEnabled(),
         databaseConfigured: isNeonConfigured(),
+        databaseDiagnostic: getPostgresConfigDiagnostic(),
         error: errorMsg,
       },
       { status: 500 }
