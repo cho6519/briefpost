@@ -11,8 +11,22 @@ import { neon, Pool, NeonQueryFunction } from "@neondatabase/serverless";
 let neonSql: NeonQueryFunction<false, false> | null = null;
 let neonPool: Pool | null = null;
 
+export function normalizeNeonDatabaseUrl(raw?: string): string | null {
+  let url = raw?.trim();
+  if (!url) return null;
+
+  // 앞뒤 따옴표 및 복사 실수로 붙은 psql 접두사 정제
+  url = url.replace(/^['"]+|['"]+$/g, "").trim();
+  if (/^psql\s+/i.test(url)) {
+    url = url.replace(/^psql\s+/i, "").replace(/^['"]+|['"]+$/g, "").trim();
+  }
+  // 중복 프로토콜(예: postgresql://postgresql://...) 단일화
+  url = url.replace(/^(?:postgres(?:ql)?:\/\/)+/i, "postgresql://");
+  return url;
+}
+
 export function isNeonConfigured(): boolean {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL);
   if (!url) return false;
 
   try {
@@ -32,7 +46,7 @@ export function isNeonConfigured(): boolean {
 export function getNeonSql(): NeonQueryFunction<false, false> | null {
   if (!isNeonConfigured()) return null;
   if (!neonSql) {
-    const url = process.env.DATABASE_URL!.trim();
+    const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
     neonSql = neon(url);
   }
   return neonSql;
@@ -41,7 +55,7 @@ export function getNeonSql(): NeonQueryFunction<false, false> | null {
 export function getNeonPool(): Pool | null {
   if (!isNeonConfigured()) return null;
   if (!neonPool) {
-    const connectionString = process.env.DATABASE_URL!.trim();
+    const connectionString = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
     neonPool = new Pool({ connectionString });
   }
   return neonPool;

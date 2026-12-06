@@ -94,3 +94,100 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Admin 대시보드 레이아웃 */
+.admin-shell {
+  min-height: 100vh;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1280px;
+  margin: 24px auto 0;
+  padding-inline: 24px;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  padding: 16px 12px;
+  border-radius: 14px;
+  border: 1px solid rgb(30 41 59);
+  background: rgb(15 23 42 / 0.9);
+}
+
+.admin-sidebar h2 {
+  padding: 0 10px 10px;
+  color: rgb(148 163 184);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-sidebar nav {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-sidebar a,
+.admin-sidebar button {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: rgb(203 213 225);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a.is-active,
+.admin-sidebar button:hover {
+  background: rgb(30 58 138 / 0.45);
+  color: rgb(147 197 253);
+}
+
+.admin-content {
+  min-width: 0;
+}
+
+.admin-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-stat-card {
+  min-height: 108px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgb(30 41 59);
+  background: rgb(15 23 42 / 0.85);
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+    padding-inline: 16px;
+  }
+  .admin-sidebar {
+    position: static;
+  }
+  .admin-sidebar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .admin-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
