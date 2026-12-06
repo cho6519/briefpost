@@ -1,64 +1,68 @@
-name: Auto Publish Articles
+name: Daily Morning Blog Auto Publish (5 Posts)
 
 on:
   schedule:
-    # 한국 표준시(KST) 기준 하루 3회 자동 실행:
-    # 1. 매일 08:00 (UTC 23:00) - 출근길 아침 정책/뉴스 브리핑
-    # 2. 매일 12:30 (UTC 03:30) - 점심시간 주요 이슈 브리핑
-    # 3. 매일 18:00 (UTC 09:00) - 퇴근길 저녁 경제/이슈 정리
-    - cron: '0 23 * * *'
-    - cron: '30 3 * * *'
-    - cron: '0 9 * * *'
+    # 한국 표준시(KST) 기준 매일 아침 06:30 (UTC 21:30) 실행
+    - cron: '30 21 * * *'
   workflow_dispatch:
     inputs:
-      limit:
-        description: '발행할 최대 기사 개수 (미입력 시 4대 카테고리 균등 4개 자동 발행)'
+      auto_publish:
+        description: '검증 통과 글 즉시 발행 여부 (true: 즉시 발행 / false: /admin 검수 대기열 적재)'
         required: false
-        default: ''
-
-# 저장소에 news.db 변경사항을 커밋하고 푸시하기 위한 권한 부여
-permissions:
-  contents: write
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      slots:
+        description: '실행할 슬롯 목록 (쉼표 구분, 기본 5슬롯 전체)'
+        required: false
+        default: 'tax,finance_policy,finance_trend,operations,digital-work'
 
 jobs:
-  publish:
+  morning-publish:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 저장소 체크아웃
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Node.js 22 LTS 설치
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-
-      - name: 의존성 패키지 설치
-        run: npm ci
-
-      - name: 뉴스 수집 및 AI 기사 자동 발행 파이프라인 실행
+      - name: 아침 트렌드 수집 및 일일 5건 블로그 순차 발행
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_MODEL: ${{ vars.AI_MODEL || vars.GEMINI_MODEL || 'gemini-flash-lite-latest' }}
-          PUBLISH_LIMIT: ${{ github.event.inputs.limit }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://www.briefpost.kr' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
+          SLOTS: ${{ github.event.inputs.slots || 'tax,finance_policy,finance_trend,operations,digital-work' }}
         run: |
-          npm run publish:cron
-
-      - name: 변경된 news.db 데이터베이스 자동 커밋 및 푸시
-        run: |
-          git status
-          if [ -n "$(git status --porcelain data/news.db)" ]; then
-            echo "새로 적재된 기사 데이터 감지 - Git Push 진행"
-            git config --local user.email "github-actions[bot]@users.noreply.github.com"
-            git config --local user.name "github-actions[bot]"
-            git add data/news.db
-            git commit -m "chore(auto-publish): publish fresh articles [$(date '+%Y-%m-%d %H:%M')]"
-            git pull --rebase origin main || true
-            git push origin main
-            echo "Vercel 배포 트리거 및 기사 반영 완료!"
-          else
-            echo "새로 발행된 기사가 없거나 DB 변경사항이 없습니다."
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::GitHub Secrets에 CRON_SECRET이 설정되어 있지 않습니다."
+            exit 1
           fi
+
+          IFS=',' read -ra SLOT_LIST <<< "$SLOTS"
+          SUCCESS_COUNT=0
+
+          for SLOT in "${SLOT_LIST[@]}"; do
+            SLOT_TRIMMED=$(echo "$SLOT" | xargs)
+            echo "================================================"
+            echo "[Morning Slot] ${SLOT_TRIMMED} 실행 시작 (autoPublish=${AUTO_PUBLISH})"
+
+            RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST \
+              "${SITE_URL%/}/api/cron/publish-articles?slot=${SLOT_TRIMMED}&autoPublish=${AUTO_PUBLISH}" \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              -H "Content-Type: application/json" \
+              --max-time 90 || true)
+
+            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+            BODY=$(echo "$RESPONSE" | sed '$d')
+
+            echo "HTTP ${HTTP_CODE}"
+            echo "${BODY}"
+
+            if [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"success":true'; then
+              SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+            fi
+
+            # 동시 실행 락 경합 및 API 과부하 방지를 위한 5초 대기
+            sleep 5
+          done
+
+          echo "================================================"
+          echo "아침 자동 발행 완료: 총 ${SUCCESS_COUNT}/${#SLOT_LIST[@]} 슬롯 정상 처리"

@@ -44,14 +44,24 @@ export class KeywordHunterAgent {
     };
 
     const policyFeed = RSS_FEEDS.find((feed) => feed.id === "policy-korea-kr-briefing");
+    const financeFeed = RSS_FEEDS.find((feed) => feed.id === "finance-fsc-fss-official");
+    const taxFeed = RSS_FEEDS.find((feed) => feed.id === "policy-bizinfo-welfare");
     const feedsToCollect = [
       {
         url: "https://trends.google.com/trending/rss?geo=KR",
-        source: "Google Trends Korea RSS (관측 신호, 검색량 미제공)",
+        source: "Google Trends Korea RSS (아침 실시간 트렌드)",
       },
       ...(policyFeed ? [{
         url: policyFeed.url,
-        source: "Google News RSS (korea.kr 공식 도메인 검색, 검색량 미제공)",
+        source: "Google News RSS (korea.kr 공식 도메인 검색)",
+      }] : []),
+      ...(financeFeed ? [{
+        url: financeFeed.url,
+        source: "Google News RSS (금융위·금감원 공식 발표)",
+      }] : []),
+      ...(taxFeed ? [{
+        url: taxFeed.url,
+        source: "Google News RSS (정부지원·바우처 공고)",
       }] : []),
     ];
     const feeds = await Promise.allSettled(feedsToCollect.map(({ url }) => parser.parseURL(url)));
@@ -73,26 +83,33 @@ export class KeywordHunterAgent {
     const { fetchGoogleSuggestions } = await import("./dataSources/googleSuggest");
     const evergreenSeeds = [
       "소상공인 지원금 신청 방법",
-      "소상공인 정책자금 자격 조건",
+      "소상공인 정책자금 탈락 사유",
       "소상공인 대환대출 금리 비교",
       "개인사업자 부가가치세 신고 방법",
+      "간이과세자 부가세 면제 기준",
       "종합소득세 필요경비 절세 방법",
+      "노란우산공제 소득공제 한도",
       "두루누리 4대보험 지원 신청 조건",
       "알바 주휴수당 계산 기준",
       "소상공인 폐업 점포철거비 지원 신청",
       "소상공인 스마트상점 기술보급 신청",
-      "자영업자 네이버 스마트플레이스 운영 방법",
+      "자영업자 네이버 스마트플레이스 상위 노출",
+      "1인 사업자 AI 업무 자동화 활용법",
     ];
     const suggestSeeds = seeds.length
-      ? seeds
+      ? [
+          ...seeds,
+          ...seeds.slice(0, 2).map((s) => `${s} 신청 방법`),
+          ...seeds.slice(0, 1).map((s) => `${s} 탈락`),
+        ]
       : [
           ...Array.from(candidates.values()).filter((item) => item.source.startsWith("Google News RSS")),
           ...Array.from(candidates.values()).filter((item) => item.source.startsWith("Google Trends Korea RSS")),
         ]
           .map((item) => item.keyword)
-          .slice(0, 3)
+          .slice(0, 4)
           .concat(evergreenSeeds);
-    const evergreenSeedStart = seeds.length ? suggestSeeds.length : Math.max(0, suggestSeeds.length - evergreenSeeds.length);
+    const evergreenSeedStart = seeds.length ? seeds.length : Math.max(0, suggestSeeds.length - evergreenSeeds.length);
     const suggestions = await Promise.allSettled(suggestSeeds.map((seed) => fetchGoogleSuggestions(seed)));
     for (let index = 0; index < suggestions.length; index++) {
       const result = suggestions[index];
@@ -126,10 +143,10 @@ export class KeywordHunterAgent {
 }
 
 function classify(keyword: string): string | null {
-  if (/세금|세제|절세|부가세|부가가치세|종합소득|소득세|노란우산|공제|환급|세무/.test(keyword)) return "세무·절세 가이드";
-  if (/스마트상점|키오스크|스마트플레이스|AI|디지털|자동화|온라인|ICT/i.test(keyword)) return "디지털·AI 장사 실무";
-  if (/폐업|폐점|재기|철거|희망리턴|사업정리|고용|보험|인건비|근로자|4대보험|주휴수당|일자리|최저임금|노동/.test(keyword)) return "노무·매장운영 실무";
-  if (/대출|정책자금|융자|보증|금리|금융지원|자금|지원|바우처|보조금|전기요금|장려금|수당|급여|정책|소상공인|중소기업/.test(keyword)) return "정책자금·사업자금융";
+  if (/세금|세제|절세|부가세|부가가치세|종합소득|소득세|연말정산|노란우산|공제|환급|세무|간이과세/.test(keyword)) return "세무·절세 가이드";
+  if (/스마트상점|키오스크|스마트플레이스|스마트스토어|배달앱|AI|디지털|자동화|온라인|마케팅|ICT/i.test(keyword)) return "디지털·AI 장사 실무";
+  if (/폐업|폐점|재기|철거|희망리턴|사업정리|고용|보험|인건비|근로자|4대보험|주휴수당|일자리|최저임금|노동|임대료|임대차|권리금/.test(keyword)) return "노무·매장운영 실무";
+  if (/대출|정책자금|융자|보증|금리|금융지원|자금|지원|바우처|보조금|전기요금|난방비|장려금|수당|급여|정책|소상공인|자영업자|중소기업|창업/.test(keyword)) return "정책자금·사업자금융";
   return null;
 }
 

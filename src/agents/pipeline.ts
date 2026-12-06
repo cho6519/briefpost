@@ -10,6 +10,7 @@ import { officialSourceEvidenceEngine } from "./officialSourceEvidenceEngine";
 import { pipelineStore } from "./pipelineStore";
 import { isPublishingEnabled } from "../lib/publishingControl";
 import { hasDailyPublishCapacity } from "../lib/automationSettings";
+import { verifyAndSanitizeArticle } from "../lib/articleValidator";
 import {
   KeywordHunterInput,
   PipelineExecutionResult,
@@ -498,9 +499,59 @@ export class AgentPipeline {
       });
 
       // ========================================================
-      // STEP 11: 검수 결과를 큐에 적재하고, 자동 실행이면 즉시 발행
+      // STEP 11: 발행 전 하드 게이트 검증 후 큐 적재 및 자동 발행
       // ========================================================
       const article = editorOutput.article;
+      const sanitizedGate = verifyAndSanitizeArticle({
+        title: article.headline,
+        slug: article.slug,
+        summary: article.metaDescription,
+        content: article.finalMarkdownContent,
+        category: article.category,
+        metaTitle: article.headline,
+        metaDescription: article.metaDescription,
+      });
+
+      if (
+        !sanitizedGate.isValid ||
+        sanitizedGate.sanitized.content.replace(/\s+/g, "").length < 1500
+      ) {
+        const rejectionReason =
+          sanitizedGate.rejectionReason ||
+          "발행 전 하드 게이트 미달 (분량 부족 또는 서식/링크 무결성 오류)";
+        const rejectedRecord = {
+          id: `rej_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          keyword: selectedKeyword.keyword,
+          category: selectedKeyword.category,
+          reason: rejectionReason,
+          feedback: sanitizedGate.warnings,
+          score: editorOutput.reviewScore,
+          rejectedAt: new Date().toISOString(),
+        };
+        pipelineStore.saveRejectedArticle(rejectedRecord, runId);
+        await pipelineStore.flushPersistence();
+        return {
+          runId,
+          success: true,
+          step1Hunter: hunterOutput,
+          step2Deduplication: deduplicationOutput,
+          step3Evaluator: evaluatorOutput,
+          step4SelectedKeyword: selectedKeyword,
+          step4_5PolicySourcePack: policySourcePack,
+          step5Writer: writerOutput,
+          step6SeoEditor: editorOutput,
+          step8RevisionLoops: factCheckLoops + editorRevisionLoops,
+          step9Rejected: rejectedRecord,
+          step10InternalLinks: [],
+          executionDurationMs: Date.now() - startTime,
+          logs,
+        };
+      }
+
+      article.headline = sanitizedGate.sanitized.title;
+      article.finalMarkdownContent = sanitizedGate.sanitized.content;
+      article.metaDescription = sanitizedGate.sanitized.metaDescription || article.metaDescription;
+
       const queueItem: PublishQueueItem = {
         id: `queue_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         status: "PENDING",

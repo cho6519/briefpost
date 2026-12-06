@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AgentPipeline } from "@/agents/pipeline";
-import { pipelineStore } from "@/agents/pipelineStore";
 import { verifyCronAuth } from "@/lib/cronAuth";
 import { isPublishingPausedAsync } from "@/lib/emergencyStop";
 import { isNeonConfigured, getNeonSql } from "@/lib/neonDb";
@@ -9,10 +8,15 @@ import { isPublishingEnabled } from "@/lib/publishingControl";
 import { getAutomationSettings } from "@/lib/automationSettings";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60; // Vercel 서버리스 함수 최대 실행 시간 허용
+export const maxDuration = 60;
 
 /**
- * 5대 핵심 카테고리 쿼터제 정의
+ * 일일 5건 블로그 자동 발행을 위한 5개 전략 슬롯 (4대 고CPC 카테고리 기반)
+ * 1. tax: 세무·절세 (에버그린 + 시즌 세무)
+ * 2. finance_policy: 정책자금·사업자금융 (대출/자금 공고 해부)
+ * 3. finance_trend: 정책자금·사업자금융 (아침 트렌드/지원금·바우처 실수요)
+ * 4. operations: 노무·매장운영 (4대보험·주휴수당·임대차·재기)
+ * 5. digital-work: 디지털·AI 실무 (스마트상점·AI 자동화·마케팅)
  */
 export interface CategoryQuotaSpec {
   id: string;
@@ -24,94 +28,93 @@ export interface CategoryQuotaSpec {
 
 export const QUOTA_CATEGORIES: CategoryQuotaSpec[] = [
   {
-    id: "loan",
-    name: "정책자금·대출",
-    aliases: ["정책자금·대출", "정책자금/대출", "정책자금", "대출", "정책·지원금", "금융", "소상공인대출"],
-    seedKeywords: [
-      "2026 소상공인 정책자금 직접대출 신청 자격",
-      "2026 소상공인 저금리 대환대출 조건 및 한도",
-      "2026 소상공인 일반경영안정자금 신청 방법",
-    ],
-    targetAudience: "긴급 유동성 자금 및 저금리 대환이 필요한 소상공인 대표님",
-  },
-  {
-    id: "subsidy",
-    name: "정부지원금·바우처",
-    aliases: ["정부지원금·바우처", "지원금/바우처", "지원금·바우처", "지원금", "바우처", "보조금", "전기요금"],
-    seedKeywords: [
-      "2026 소상공인 전기요금 특별지원 신청 방법 및 환급",
-      "2026 소상공인 스마트상점 기술보급 바우처 지원",
-      "2026 영세 소상공인 난방비 및 에너지바우처 신청",
-    ],
-    targetAudience: "고정비 감면 및 공공 보조금 수혜를 원하는 영세 자영업자",
-  },
-  {
     id: "tax",
-    name: "세금·절세",
-    aliases: ["세금·절세", "세금/절세", "세무·절세", "세금", "절세", "노란우산", "부가세", "종합소득세"],
+    name: "세무·절세 가이드",
+    aliases: ["세무·절세 가이드", "세무·절세", "세금·절세", "세금/절세", "세무", "부가세", "종합소득세", "노란우산"],
     seedKeywords: [
-      "2026 소상공인 노란우산공제 소득공제 한도 및 복리이자",
-      "2026 자영업자 부가가치세 매입세액공제 절세 전략",
-      "2026 개인사업자 종합소득세 필요경비 인정 항목 총정리",
+      "간이과세자 부가가치세 면제 기준 및 신고 주의사항",
+      "개인사업자 종합소득세 필요경비 인정 항목 절세 방법",
+      "노란우산공제 소득공제 한도와 중도해지 불이익 비교",
+      "사업용 신용카드 홈택스 등록과 매입세액공제 누락 방지",
     ],
-    targetAudience: "합법적 절세와 사업소득 공제를 극대화하려는 개인·법인 사업주",
+    targetAudience: "합법적 절세와 세무 실수를 줄이려는 개인사업자·프리랜서",
   },
   {
-    id: "labor",
-    name: "인건비·4대보험",
-    aliases: ["인건비·4대보험", "인건비/4대보험", "인건비", "4대보험", "두루누리", "고용보험", "일자리"],
+    id: "finance_policy",
+    name: "정책자금·사업자금융",
+    aliases: ["정책자금·사업자금융", "정책자금·대출", "정책자금", "대출", "대환대출", "금융·경제"],
     seedKeywords: [
-      "2026 두루누리 사회보험료 80% 지원 신청 자격 및 방법",
-      "2026 1인 자영업자 고용보험 및 산재보험료 환급 지원",
-      "2026 청년일자리도약장려금 소상공인 채용 인건비 지원",
+      "소상공인 정책자금 직접대출 자격 조건과 부결 사유",
+      "소상공인 저금리 대환대출 갈아타기 조건 및 이자 절감 비교",
+      "소상공인 일반경영안정자금 신청 서류 및 심사 통과 기준",
     ],
-    targetAudience: "직원 채용 부담과 4대보험료 경감을 원하는 고용 사업주 및 1인 자영업자",
+    targetAudience: "저금리 운전자금 확보와 고금리 대환이 필요한 소상공인",
   },
   {
-    id: "restart",
-    name: "폐업·재기지원",
-    aliases: ["폐업·재기지원", "폐업/재기지원", "폐업", "재기지원", "희망리턴패키지", "점포철거비", "철거비"],
+    id: "finance_trend",
+    name: "정책자금·사업자금융",
+    aliases: ["정부지원금·바우처", "지원금·바우처", "지원금", "바우처", "전기요금", "에너지바우처"],
     seedKeywords: [
-      "2026 희망리턴패키지 점포철거비 평당 지원금 신청 방법",
-      "2026 폐업 소상공인 브릿지보증 및 채무조정 재기지원",
-      "2026 소상공인 전업 재취업 전직장려수당 신청 가이드",
+      "소상공인 전기요금 특별지원 신청 자격 및 탈락 시 재신청",
+      "소상공인 공과금·고정비 지원 바우처 신청 방법",
+      "지자체 소상공인 이차보전·경영안정 지원금 확인 방법",
     ],
-    targetAudience: "한계 사업장 폐업 원상복구 및 안전한 재기를 준비하는 소상공인",
+    targetAudience: "고정비 절감과 최신 정부·지자체 지원금을 찾는 자영업자",
+  },
+  {
+    id: "operations",
+    name: "노무·매장운영 실무",
+    aliases: ["노무·매장운영 실무", "인건비·4대보험", "폐업·재기지원", "주휴수당", "두루누리", "폐업"],
+    seedKeywords: [
+      "두루누리 사회보험료 80% 지원 신규 요건과 신청 방법",
+      "5인 미만 사업장 알바 주휴수당 계산법과 근로계약서 주의사항",
+      "희망리턴패키지 점포철거비 지원금 신청 서류 및 반려 사유",
+      "상가 임대차 계약갱신청구권과 권리금 회수 주의사항",
+    ],
+    targetAudience: "직원 관리·4대보험 절감·매장 운영 및 재기를 준비하는 사장님",
+  },
+  {
+    id: "digital-work",
+    name: "디지털·AI 장사 실무",
+    aliases: ["디지털·AI 장사 실무", "디지털·AI 실무", "테크·IT", "스마트상점", "AI", "스마트플레이스"],
+    seedKeywords: [
+      "소상공인 스마트상점 기술보급 키오스크·테이블오더 지원 신청",
+      "자영업자 네이버 스마트플레이스 상위 노출 실전 세팅 방법",
+      "1인 사업자 AI 활용 블로그·SNS 홍보 자동화 실무 가이드",
+      "소상공인 온라인 판로 지원 및 스마트스토어 초기 정산 관리",
+    ],
+    targetAudience: "디지털 전환과 AI·온라인 마케팅으로 매출을 늘리려는 소상공인",
   },
 ];
 
-/**
- * DB 및 대기열의 카테고리별 현황을 집계하여 가장 적게 발행된 카테고리를 우선 선정 (Balanced Quota)
- */
-async function selectQuotaCategory(requestedCategoryId?: string | null): Promise<{
+async function selectQuotaCategory(requestedSlotOrCategory?: string | null): Promise<{
   selected: CategoryQuotaSpec;
   counts: Record<string, number>;
   reason: string;
 }> {
-  // 1. 요청 파라미터로 특정 카테고리가 강제 지정된 경우
-  if (requestedCategoryId) {
+  if (requestedSlotOrCategory) {
+    const req = requestedSlotOrCategory.trim().toLowerCase();
     const matched = QUOTA_CATEGORIES.find(
       (c) =>
-        c.id === requestedCategoryId.toLowerCase() ||
-        c.name === requestedCategoryId ||
-        c.aliases.some((a) => requestedCategoryId.includes(a))
+        c.id.toLowerCase() === req ||
+        c.name === requestedSlotOrCategory ||
+        c.aliases.some((a) => requestedSlotOrCategory.includes(a))
     );
     if (matched) {
       return {
         selected: matched,
         counts: {},
-        reason: `사용자 지정 카테고리 강제 실행: '${matched.name}'`,
+        reason: `지정 슬롯/카테고리 실행: '${matched.id}' (${matched.name})`,
       };
     }
   }
 
-  // 2. Neon DB 및 SQLite에서 최근 발행 기사들의 카테고리 분포 집계
   const counts: Record<string, number> = {
-    loan: 0,
-    subsidy: 0,
     tax: 0,
-    labor: 0,
-    restart: 0,
+    finance_policy: 0,
+    finance_trend: 0,
+    operations: 0,
+    "digital-work": 0,
   };
 
   try {
@@ -119,44 +122,27 @@ async function selectQuotaCategory(requestedCategoryId?: string | null): Promise
       const sql = getNeonSql();
       if (sql) {
         const rows = await sql`
-          SELECT category, title FROM articles ORDER BY id DESC LIMIT 50
+          SELECT category, title FROM articles WHERE status = 'PUBLISHED' ORDER BY id DESC LIMIT 60
         `;
         for (const row of rows) {
-          const cat = String(row.category || "");
-          const title = String(row.title || "");
-          classifyItem(cat, title, counts);
+          classifyItem(String(row.category || ""), String(row.title || ""), counts);
         }
       }
     } else {
       const db = getDatabase;
-      const rows = db.prepare("SELECT category, title FROM articles ORDER BY id DESC LIMIT 50").all() as Array<{
-        category: string;
-        title: string;
-      }>;
+      const rows = db
+        .prepare("SELECT category, title FROM articles WHERE status = 'PUBLISHED' ORDER BY id DESC LIMIT 60")
+        .all() as Array<{ category: string; title: string }>;
       for (const row of rows) {
         classifyItem(row.category, row.title, counts);
       }
     }
   } catch (e) {
-    console.warn("[Quota Selector] 카테고리 집계 조회 중 경고, 기본 분배 적용:", e);
+    console.warn("[Quota Selector] 카테고리 집계 조회 경고, 기본 순환 적용:", e);
   }
 
-  // 3. 대기열(PublishQueue)에 대기 중인 항목들도 카운트에 반영
-  try {
-    const queueItems = await pipelineStore.getQueueItemsAsync();
-    for (const item of queueItems) {
-      if (item.status === "PENDING" || item.status === "PROCESSING") {
-        classifyItem(item.payload.category, item.payload.headline, counts);
-      }
-    }
-  } catch {
-    // 무시
-  }
-
-  // 4. 가장 발행 건수가 적은 카테고리를 1순위로 선정 (동률 시 랜덤 순환)
   let minCount = Infinity;
   let candidates: CategoryQuotaSpec[] = [];
-
   for (const cat of QUOTA_CATEGORIES) {
     const count = counts[cat.id] || 0;
     if (count < minCount) {
@@ -168,55 +154,39 @@ async function selectQuotaCategory(requestedCategoryId?: string | null): Promise
   }
 
   const selected = candidates[Math.floor(Math.random() * candidates.length)] || QUOTA_CATEGORIES[0];
-
   return {
     selected,
     counts,
-    reason: `5대 카테고리 쿼터제 균등 배정: '${selected.name}' (현재 누적 ${minCount}건으로 최소 배정군)`,
+    reason: `4대 블로그 카테고리 균등 쿼터 배정: '${selected.id}' (${selected.name}, 최근 ${minCount}건)`,
   };
 }
 
-/**
- * 텍스트 기반 카테고리 분류 헬퍼
- */
 function classifyItem(category: string, title: string, counts: Record<string, number>): void {
   const combined = `${category} ${title}`.toLowerCase();
-  if (combined.includes("대출") || combined.includes("경영안정") || combined.includes("정책자금")) {
-    counts.loan = (counts.loan || 0) + 1;
-  } else if (combined.includes("전기요금") || combined.includes("바우처") || combined.includes("지원금") || combined.includes("보조금")) {
-    counts.subsidy = (counts.subsidy || 0) + 1;
-  } else if (combined.includes("노란우산") || combined.includes("세금") || combined.includes("절세") || combined.includes("소득공제")) {
+  if (/세금|세제|절세|부가세|부가가치세|종합소득|노란우산/.test(combined)) {
     counts.tax = (counts.tax || 0) + 1;
-  } else if (combined.includes("두루누리") || combined.includes("4대보험") || combined.includes("인건비") || combined.includes("고용보험")) {
-    counts.labor = (counts.labor || 0) + 1;
-  } else if (combined.includes("희망리턴") || combined.includes("철거비") || combined.includes("폐업") || combined.includes("재기")) {
-    counts.restart = (counts.restart || 0) + 1;
+  } else if (/스마트상점|키오스크|ai|디지털|스마트플레이스|ict/.test(combined)) {
+    counts["digital-work"] = (counts["digital-work"] || 0) + 1;
+  } else if (/두루누리|4대보험|인건비|주휴수당|폐업|철거|희망리턴|재기|노무/.test(combined)) {
+    counts.operations = (counts.operations || 0) + 1;
+  } else if (/바우처|전기요금|지원금|보조금/.test(combined)) {
+    counts.finance_trend = (counts.finance_trend || 0) + 1;
   } else {
-    counts.loan = (counts.loan || 0) + 1;
+    counts.finance_policy = (counts.finance_policy || 0) + 1;
   }
 }
 
-/**
- * Vercel Cron 엔드포인트 핸들러
- */
 async function handlePublishCron(request: NextRequest) {
   const startTime = Date.now();
-
-  console.log("\n========================================================");
-  console.log("⏰ [VERCEL CRON] 5대 카테고리 균등 쿼터제 파이프라인 트리거");
-  console.log(`- 실행 일시: ${new Date().toISOString()}`);
-  console.log("========================================================");
+  console.log(`\n⏰ [CRON /api/cron/publish-articles] 실행 (${new Date().toISOString()})`);
 
   try {
-    // 1. Vercel Cron 인증 토큰 검증
     const auth = verifyCronAuth(request);
     if (!auth.authorized) {
-      console.warn("[VERCEL CRON] 인증 실패 - 요청 거부");
       return auth.response!;
     }
 
     if (!isPublishingEnabled()) {
-      console.info("[VERCEL CRON] PUBLISHING_DISABLED 설정으로 파이프라인 실행을 생략합니다.");
       return NextResponse.json({
         success: true,
         skipped: true,
@@ -231,18 +201,22 @@ async function handlePublishCron(request: NextRequest) {
 
     const sql = getNeonSql();
     if (!sql) return NextResponse.json({ success: false, error: "NEON_REQUIRED" }, { status: 503 });
+
     const dailyCountRows = await sql`
       SELECT COUNT(*)::integer AS count FROM articles
       WHERE status = 'PUBLISHED'
         AND created_at >= (date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
     `;
     if (Number(dailyCountRows[0]?.count || 0) >= automationSettings.dailyPublishLimit) {
-      return NextResponse.json({ success: true, skipped: true, reason: "DAILY_PUBLISH_LIMIT", limit: automationSettings.dailyPublishLimit });
+      return NextResponse.json({
+        success: true,
+        skipped: true,
+        reason: "DAILY_PUBLISH_LIMIT",
+        limit: automationSettings.dailyPublishLimit,
+      });
     }
 
-    // 2. 전역 긴급 중지 검사 (Neon / SQLite 듀얼 비동기)
     if (await isPublishingPausedAsync()) {
-      console.warn("[VERCEL CRON] 전역 긴급 중지 상태로 실행 중단");
       return NextResponse.json(
         {
           success: false,
@@ -253,51 +227,42 @@ async function handlePublishCron(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const requestedCategory = searchParams.get("category");
-    // autoPublish: 쿼리 파라미터가 없으면 기본 true (검증 통과본 즉시 발행), 'false' 명시 시 대기열만 적재
+    const requestedSlot = searchParams.get("slot") || searchParams.get("category");
     const autoPublish = searchParams.get("autoPublish") !== "false";
 
-    // 3. 5대 카테고리 균등 쿼터제 엔진 구동 -> 1순위 카테고리 자동 선정
-    const quotaResult = await selectQuotaCategory(requestedCategory);
+    const quotaResult = await selectQuotaCategory(requestedSlot);
     const target = quotaResult.selected;
-
-    // 카테고리별 시드 키워드 중 1개 선택
     const seedKeyword = target.seedKeywords[Math.floor(Math.random() * target.seedKeywords.length)];
 
-    console.log(`[QUOTA SELECTION] ${quotaResult.reason}`);
-    console.log(`- 선정 카테고리: [${target.name}]`);
-    console.log(`- 시드 키워드: "${seedKeyword}"`);
+    console.log(`[QUOTA SELECTION] ${quotaResult.reason} | seed="${seedKeyword}"`);
 
-    // 4. 9단계 무결성 에이전트 파이프라인 가동
     const pipeline = new AgentPipeline();
     const pipelineResult = await pipeline.run({
       domain: target.name,
       seedKeywords: [seedKeyword],
-      hunterCount: 2,
+      hunterCount: 6,
       targetAudience: target.targetAudience,
       autoPublish,
     });
 
     if (!pipelineResult.success || !pipelineResult.step7QueueItem) {
-      console.warn("[VERCEL CRON] 파이프라인 검증 반려 또는 팩트체크 미달:", pipelineResult.step9Rejected);
       return NextResponse.json({
         success: false,
+        slot: target.id,
         category: target.name,
         seedKeyword,
         rejection: pipelineResult.step9Rejected,
         durationMs: Date.now() - startTime,
-        message: "팩트체크 또는 SEO 검수 미달로 대기열 적재 제외됨 (품질 안전장치 정상 작동)",
+        message: "팩트체크 또는 SEO/하드게이트 미달로 대기열 적재 제외됨",
       });
     }
 
     const queueItem = pipelineResult.step7QueueItem;
-    console.log(`✅ [대기열 적재 성공] Queue ID: ${queueItem.id}`);
-    console.log(`- 기사 제목: "${queueItem.payload.headline}"`);
-    console.log(`- 슬러그: /news/${queueItem.payload.slug}`);
-
     const durationMs = Date.now() - startTime;
+
     return NextResponse.json({
       success: true,
+      slot: target.id,
       category: target.name,
       seedKeyword,
       quotaDistribution: quotaResult.counts,
@@ -307,16 +272,17 @@ async function handlePublishCron(request: NextRequest) {
         slug: queueItem.payload.slug,
         status: queueItem.status,
       },
-      url: `/news/${queueItem.payload.slug}`,
+      url: `/blog/${queueItem.payload.slug}`,
       durationMs,
       timestamp: new Date().toISOString(),
-      message: queueItem.status === "PUBLISHED"
-        ? "5대 카테고리 균등 쿼터제 파이프라인 가동 및 정식 발행이 완벽히 완료되었습니다."
-        : "5대 카테고리 균등 쿼터제 파이프라인 가동 및 발행 대기열 적재가 완료되었습니다.",
+      message:
+        queueItem.status === "PUBLISHED"
+          ? "블로그 포스트 자동 생성 및 정식 발행 완료"
+          : "블로그 포스트 생성 및 관리자 대기열 적재 완료",
     });
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
-    console.error("[VERCEL CRON FATAL ERROR]:", error);
+    console.error("[CRON FATAL ERROR]:", error);
     return NextResponse.json(
       {
         success: false,

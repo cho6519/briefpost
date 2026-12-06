@@ -8,8 +8,8 @@ export interface AutomationSettings {
 
 export const DEFAULT_AUTOMATION_SETTINGS: AutomationSettings = {
   enabled: true,
-  dailyPublishLimit: 3,
-  dailyApiCallLimit: 30,
+  dailyPublishLimit: 5,
+  dailyApiCallLimit: 60,
 };
 
 export async function getAutomationSettings(): Promise<AutomationSettings> {
@@ -20,8 +20,8 @@ export async function getAutomationSettings(): Promise<AutomationSettings> {
   const value = (typeof rows[0].value === "string" ? JSON.parse(rows[0].value) : rows[0].value) as Partial<AutomationSettings>;
   return {
     enabled: value.enabled !== false,
-    dailyPublishLimit: clampInteger(value.dailyPublishLimit, 3, 1, 20),
-    dailyApiCallLimit: clampInteger(value.dailyApiCallLimit, 30, 1, 500),
+    dailyPublishLimit: clampInteger(value.dailyPublishLimit, 5, 1, 20),
+    dailyApiCallLimit: clampInteger(value.dailyApiCallLimit, 60, 1, 500),
   };
 }
 
@@ -30,8 +30,8 @@ export async function updateAutomationSettings(settings: AutomationSettings, upd
   if (!sql) throw new Error("NEON_REQUIRED: automation settings require Neon.");
   const safe = {
     enabled: settings.enabled === true,
-    dailyPublishLimit: clampInteger(settings.dailyPublishLimit, 3, 1, 20),
-    dailyApiCallLimit: clampInteger(settings.dailyApiCallLimit, 30, 1, 500),
+    dailyPublishLimit: clampInteger(settings.dailyPublishLimit, 5, 1, 20),
+    dailyApiCallLimit: clampInteger(settings.dailyApiCallLimit, 60, 1, 500),
   };
   await sql`INSERT INTO pipeline_settings (key, value, updated_at) VALUES ('automation_config', ${JSON.stringify({ ...safe, updatedBy })}, CURRENT_TIMESTAMP) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP`;
 }

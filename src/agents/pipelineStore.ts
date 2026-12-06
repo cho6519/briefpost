@@ -14,6 +14,7 @@ import {
 import { createArticleAsync } from "../lib/articles";
 import { isPublishingPaused, isPublishingPausedAsync } from "../lib/emergencyStop";
 import { getStockImage } from "../utils/imageMapper";
+import { getCategoryCoverImage } from "../config/categories";
 import { isNeonConfigured, getNeonSql } from "../lib/neonDb";
 import { isPublishingEnabled } from "../lib/publishingControl";
 import { reserveDailyPublishSlot, releaseDailyPublishSlot } from "../lib/automationSettings";
@@ -539,7 +540,7 @@ export class PipelineStore {
         };
       }
 
-      // 7. 정식 기사 생성 (고화질 실사 스톡 이미지 배정, SQLite & Neon 듀얼 저장)
+      const coverImage = getCategoryCoverImage(article.category, article.slug, article.headline);
       const stock = getStockImage(
         undefined,
         article.headline,
@@ -555,9 +556,9 @@ export class PipelineStore {
         content: article.finalMarkdownContent,
         summary: article.metaDescription,
         category: article.category,
-        metaTitle: `${article.headline} | 브리프포스트`,
+        metaTitle: article.headline,
         metaDescription: article.metaDescription,
-        thumbnailUrl: stock.url,
+        thumbnailUrl: coverImage,
         sourceUrl: null,
         ctaType: "general",
         highlightBadge: article.canonicalKeyword,
@@ -658,12 +659,13 @@ export class PipelineStore {
         await sql`UPDATE publish_queue SET status = 'PENDING', processing_started_at = NULL, last_error = 'DAILY_PUBLISH_LIMIT_REACHED' WHERE id = ${queueId}`;
         return { success: false, error: "DAILY_PUBLISH_LIMIT_REACHED" };
       }
+      const coverImage = getCategoryCoverImage(payload.category, payload.slug, payload.headline);
       const stock = getStockImage(undefined, payload.headline, payload.category, payload.finalMarkdownContent, undefined, payload.slug);
       const created = await createArticleAsync({
         title: payload.headline, slug: payload.slug, content: payload.finalMarkdownContent,
         summary: payload.metaDescription, category: payload.category,
-        metaTitle: `${payload.headline} | 브리프포스트`, metaDescription: payload.metaDescription,
-        thumbnailUrl: stock.url, sourceUrl: null, ctaType: "general",
+        metaTitle: payload.headline, metaDescription: payload.metaDescription,
+        thumbnailUrl: coverImage, sourceUrl: null, ctaType: "general",
         highlightBadge: payload.canonicalKeyword, card_title: payload.headline, imageTheme: stock.theme,
       });
       articleCreated = true;
