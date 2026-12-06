@@ -8,7 +8,7 @@ interface RelatedArticlesProps {
 }
 
 /**
- * 하단 '관련 정책 및 추천 브리핑' 3선 카드 섹션
+ * 본문 하단 관련 정보 3선 카드 섹션
  * - 본문을 다 읽은 독자의 이탈 방지(Bounce Rate 감소) 및 추가 페이지뷰/체류 시간 유도
  */
 export default function RelatedArticles({
@@ -21,7 +21,7 @@ export default function RelatedArticles({
 
   return (
     <section
-      aria-label="관련 정책 및 추천 브리핑"
+      aria-label="함께 읽을 정보 가이드"
       className="border-t border-zinc-200 pt-8 mt-10"
     >
       <div className="flex items-center justify-between mb-5">
@@ -29,11 +29,11 @@ export default function RelatedArticles({
           <div className="flex items-center gap-2">
             <span className="text-amber-500 text-base">🔥</span>
             <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">
-              함께 보면 돈이 되는 맞춤 추천 글
+              이어서 읽기 좋은 정보 가이드
             </h3>
           </div>
           <p className="text-xs text-zinc-500 mt-1">
-            ‘{currentCategory}’ 분야에서 놓치면 손해보는 실전 혜택 필독 가이드입니다.
+            ‘{currentCategory}’ 분야에서 함께 알아두면 좋은 내용을 모았습니다.
           </p>
         </div>
 

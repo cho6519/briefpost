@@ -373,7 +373,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           />
         </div>
         <p className="mt-1 text-right text-[11px] text-zinc-400 tracking-tight font-normal">
-          Brief Post 맞춤형 카드뉴스 브리핑
+          Brief Post 콘텐츠 대표 이미지
         </p>
       </div>
 
@@ -514,18 +514,18 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         />
       </div>
       </div>
-      <aside className="article-sidebar" aria-label="기사 참고 정보">
+      <aside className="article-sidebar" aria-label="콘텐츠 참고 정보">
         {article.sourceUrl && (
           <section className="sidebar-card">
             <h2>공식 자료</h2>
-            <p>{sourceName || "기사에 연결된 원문 자료"}</p>
+            <p>{sourceName || "콘텐츠에 연결된 원문 자료"}</p>
             <a className="read-link" href={article.sourceUrl} target="_blank" rel="noopener noreferrer">원문 확인 ↗</a>
           </section>
         )}
         {relatedArticles.length > 0 && (
           <section className="sidebar-card">
             <h2>함께 읽기</h2>
-            <nav className="sidebar-links" aria-label="관련 기사">
+            <nav className="sidebar-links" aria-label="관련 정보 가이드">
               {relatedArticles.map((related) => <Link key={related.id} href={`/news/${related.slug}`}>{related.title}</Link>)}
             </nav>
           </section>

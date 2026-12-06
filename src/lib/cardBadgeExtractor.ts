@@ -90,8 +90,8 @@ export function extractCardBadge(
   // 3. 카테고리별 특화 시사/분석 배지
   if (cat.includes("정치") || cat.includes("사회")) {
     return {
-      badgeText: "⚡ Brief Post 핵심 쟁점 심층 브리핑",
-      subText: "주요 배경 및 각계 반응 총정리",
+      badgeText: "📌 핵심 내용과 확인 사항",
+      subText: "주제별 핵심 정보 및 공식 기준 안내",
       isSubsidy: false,
     };
   }
@@ -121,8 +121,8 @@ export function extractCardBadge(
   }
 
   return {
-    badgeText: "📌 Brief Post 공공.경제 정책 전문 브리핑",
-    subText: "3줄 핵심 요약 & 심층 배경 브리핑",
+    badgeText: "📌 소상공인 실전 정보 가이드",
+    subText: "핵심 내용과 활용 방법을 정리했습니다",
     isSubsidy: false,
   };
 }

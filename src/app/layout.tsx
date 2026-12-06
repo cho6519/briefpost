@@ -25,10 +25,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "BRIEFPOST — 소상공인 정책 브리핑",
+    default: "BRIEFPOST — 소상공인 실전 정보 가이드",
     template: "%s | BRIEFPOST",
   },
-  description: "소상공인 정책자금, 지원 제도, 세금, 고용 정보를 공식 안내와 함께 실무 중심으로 정리합니다.",
+  description: "소상공인 정책 신청 방법부터 세금·고용·사업 운영까지, 필요한 정보를 공식 자료와 함께 알기 쉽게 안내합니다.",
   robots: {
     index: true,
     follow: true,
@@ -40,8 +40,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "BRIEFPOST — 소상공인 정책 브리핑",
-    description: "소상공인 정책과 지원 제도를 실무 관점으로 정리합니다.",
+    title: "BRIEFPOST — 소상공인 실전 정보 가이드",
+    description: "소상공인 정책과 사업 운영에 필요한 정보를 공식 자료와 함께 정리합니다.",
     url: siteUrl,
     siteName: "Brief Post",
     locale: "ko_KR",
@@ -49,8 +49,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BRIEFPOST — 소상공인 정책 브리핑",
-    description: "소상공인 정책과 지원 제도를 실무 관점으로 정리합니다.",
+    title: "BRIEFPOST — 소상공인 실전 정보 가이드",
+    description: "소상공인 정책과 사업 운영에 필요한 정보를 공식 자료와 함께 정리합니다.",
   },
   verification: {
     google: "kQuFAyO0YE_YE_v2Hn2MPjHdG6HkXW_lAGPs-E2g0So",

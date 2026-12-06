@@ -25,19 +25,19 @@ export class KeywordEvaluatorAgent {
       throw new Error("KEYWORD_EVALUATOR_ERROR: 평가할 유효한 키워드 후보가 없습니다.");
     }
 
-    const targetAudience = input.targetAudience || "IT 업계 실무자, 개발자, 비즈니스 리더, 테크 관심 일반 독자";
+    const targetAudience = input.targetAudience || "대한민국 소상공인, 예비 창업자, 사업 운영 실무자";
     const candidatesStr = JSON.stringify(candidates, null, 2);
 
     const prompt = `
 당신은 냉철한 미디어 전략가이자 "KEYWORD EVALUATOR" 에이전트입니다.
-제공된 키워드 후보군을 다음 6대 필수 기준에 따라 1~100점으로 정량 평가하고,
-등급(S / A / TREND / B / C)을 산정하여 이번 파이프라인에서 기사화할 단 1개의 최우선 키워드를 선정하십시오.
+제공된 키워드 후보군을 다음 6대 기준으로 평가하고,
+등급(S / A / TREND / B / C)을 산정하여 이번 파이프라인에서 정보 콘텐츠로 다룰 최우선 키워드를 선정하십시오.
 
 [6대 평가 기준]
-1. searchDemand (1~100): 독자들의 지속적인 검색 및 정보 탐색 수요 잠재력
-2. competition (1~100): 경쟁 강도 (대형 매체 대비 차별화 용이성, 낮을수록 진입 유리)
+1. searchDemand (1~100): 제공된 관측 신호와 검색 자료에 근거한 정보 탐색 수요. 확인되지 않은 검색량을 숫자로 만들지 마십시오.
+2. competition (1~100): 경쟁 강도와 기존 정보의 답변 품질 (공식적이고 실용적인 차별화 여지가 클수록 유리)
 3. searchIntentFit (1~100): 독자가 원하는 검색의도(정보/비교/해결)와 본 웹사이트 성격의 부합도
-4. monetizationPotential (1~100): 광고 단가, 솔루션 연계, 제휴 마케팅 등 비즈니스 수익 잠재력
+4. monetizationPotential (1~100): 독자의 문제 해결 가치와 지속 가능한 수익 적합성. 광고 수익만을 위해 얕은 콘텐츠를 우선하지 마십시오.
 5. topicScalability (1~100): 단발성 이슈에 그치지 않고 시리즈/토픽 클러스터로 확장 가능한지
 6. sustainability (1~100): 6개월~1년 뒤에도 유효한 에버그린(지속성) 생명력
 

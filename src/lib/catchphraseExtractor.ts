@@ -36,54 +36,54 @@ export function determineSubCatchphrase(title: string, category: string): string
   // 1. 소상공인 / 정책자금 / 정부 보조금
   if (/소상공인|자영업|소진공/.test(t)) {
     if (/긴급|경영애로|안정|위기|재기/.test(t)) {
-      return "소상공인 정책자금 긴급 브리핑";
+      return "신청 조건과 단계별 방법";
     }
-    return "2026년 정부 지원 사업 안내";
+    return "정부 지원 자격과 활용 방법";
   }
 
   if (/지원금|보조금|바우처|환급|장려금|지원 사업|지원사업/.test(t)) {
-    return "2026년 정부 지원 사업 안내";
+    return "정부 지원 자격과 활용 방법";
   }
 
   // 2. 청년 / 주거 / 복지
   if (/청년|신혼|주택드림|월세|주거|청약|전세/.test(t)) {
-    return "청년·서민 주거 정책 종합 가이드";
+    return "청년·주거 정보 실전 가이드";
   }
 
   if (/혼인|결혼|출산|육아|부모급여|아동수당/.test(t)) {
-    return "생애주기별 맞춤 복지 혜택 안내";
+    return "복지 혜택과 신청 방법 안내";
   }
 
   // 3. 테크 / AI / 반도체
   if (cat.includes("테크") || cat.includes("IT") || /AI|딥마인드|구글|애플|반도체|로봇|크롬|픽셀/.test(t)) {
     if (/AI|에이전트|LLM|모델|생성형/.test(t)) {
-      return "차세대 AI & 미래 테크 브리핑";
+      return "AI 활용 방법과 핵심 정보";
     }
     if (/반도체|공급망|웨이퍼|칩/.test(t)) {
-      return "글로벌 반도체 & 산업 동향 브리핑";
+      return "반도체·산업 핵심 정보 가이드";
     }
-    return "글로벌 IT·테크 트렌드 리포트";
+    return "IT·기술 활용 정보 가이드";
   }
 
   // 4. 금융 / 경제 / 부동산
   if (cat.includes("금융") || cat.includes("경제") || /금리|환율|물가|증시|채권|주식/.test(t)) {
-    return "금융 시장 & 거시 경제 브리핑";
+    return "금융·경제 정보와 실전 가이드";
   }
 
   if (cat.includes("부동산") || /아파트|분양|부동산|세제|취득세|종부세/.test(t)) {
-    return "부동산 시장 동향 & 세제 가이드";
+    return "부동산·세금 확인 가이드";
   }
 
   // 5. 사회 / 문화 / 시사
   if (cat.includes("사회") || cat.includes("문화")) {
-    return "사회·문화 주요 현안 심층 브리핑";
+    return "생활에 필요한 사회·문화 정보";
   }
 
   if (cat.includes("정치") || /정부|부처|국회|법무부/.test(t)) {
-    return "주요 제도 & 정책 변화 브리핑";
+    return "주요 제도와 활용 방법";
   }
 
-  return "Brief Post 핵심 정책 브리핑";
+  return "소상공인 실전 정보 가이드";
 }
 
 /**

@@ -46,10 +46,10 @@ export const RSS_FEEDS: RssFeedConfig[] = [
     id: "policy-korea-kr-briefing",
     name: "대한민국 정책브리핑 정책지원금·민생회복 공식 발표",
     category: "정책·지원금",
-    url: `https://news.google.com/rss/search?q=${encodeURIComponent("(민생지원금 OR 정책지원금 OR 소상공인지원 OR 보조금 OR 정부지원금) (기획재정부 OR 중소벤처기업부 OR 보건복지부 OR 행정안전부)")}&hl=ko&gl=KR&ceid=KR:ko`,
+    url: `https://news.google.com/rss/search?q=${encodeURIComponent("site:korea.kr (민생지원금 OR 정책지원금 OR 소상공인지원 OR 보조금 OR 정부지원금) (기획재정부 OR 중소벤처기업부 OR 보건복지부 OR 행정안전부)")}&hl=ko&gl=KR&ceid=KR:ko`,
     enabled: true,
     officialDomain: "korea.kr",
-    description: "대한민국 공식 정책브리핑(korea.kr) 범정부 정책지원금 및 민생회복 지원 프로젝트",
+    description: "정책브리핑 RSS 제공 중단 이후 Google News RSS에서 korea.kr 공식 도메인만 검색하는 범정부 정책지원 피드",
   },
 
   // ===========================================================================

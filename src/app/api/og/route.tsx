@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
 
     // 기본 제목 폴백 및 절삭 기호(...) 완벽 정제
     if (!title) {
-      title = "Brief Post - 핵심만 빠르게 전달하는 공공·경제 브리핑";
+      title = "Brief Post - 소상공인 실전 정보 가이드";
     }
 
     // 제목 앞뒤 따옴표 및 불완전한 말줄임표/절삭 꼬리 제거
@@ -542,7 +542,7 @@ export async function GET(req: NextRequest) {
                     marginTop: "-2px",
                   }}
                 >
-                  공공·경제 정책 전문 브리핑
+                  소상공인 실전 정보 가이드
                 </span>
               </div>
             </div>
@@ -582,7 +582,7 @@ export async function GET(req: NextRequest) {
                   boxShadow: "0 4px 14px rgba(250, 204, 21, 0.45)",
                 }}
               >
-                HOT ISSUE
+                핵심 정보
               </div>
 
               <div
@@ -690,7 +690,7 @@ export async function GET(req: NextRequest) {
                   letterSpacing: "0.5px",
                 }}
               >
-                OFFICIAL BRIEFING
+                PRACTICAL GUIDE
               </span>
               <span
                 style={{

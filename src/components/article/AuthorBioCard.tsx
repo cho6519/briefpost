@@ -21,7 +21,7 @@ export default function AuthorBioCard({ category, sourceName, createdAt }: Autho
           <h3>Brief Post 편집팀</h3>
           <span>{category}</span>
         </div>
-        <p>기사에 연결된 자료와 발행 정보를 바탕으로 정책·지원 정보를 정리합니다. 신청 조건과 최신 내용은 공식 안내에서 다시 확인해 주세요.</p>
+        <p>공식 자료와 확인 가능한 근거를 바탕으로 정책·지원 정보를 이해하기 쉽게 정리합니다. 신청 조건과 최신 내용은 공식 안내에서 다시 확인해 주세요.</p>
         <div className="editorial-meta">
           <span>발행일: {formattedDate}</span>
           {sourceName && <span>참고 자료: {sourceName}</span>}
