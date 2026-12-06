@@ -29,8 +29,8 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     badgeBg: "bg-emerald-50 dark:bg-emerald-950/50",
     badgeText: "text-emerald-700 dark:text-emerald-300",
     coverImages: [
-      "/images/covers/tax-guide.svg",
-      "/images/covers/tax-calc.svg",
+      "/images/posts/tax-vat.jpg",
+      "/images/posts/tax-income.jpg",
     ],
     recommendedToolSlug: "vat-estimator",
     recommendedToolLabel: "부가가치세 간이 예상 계산기",
@@ -60,8 +60,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     badgeBg: "bg-blue-50 dark:bg-blue-950/50",
     badgeText: "text-blue-700 dark:text-blue-300",
     coverImages: [
-      "/images/covers/finance-fund.svg",
-      "/images/covers/finance-loan.svg",
+      "/images/posts/finance-policy.jpg",
+      "/images/posts/loan-refinance.jpg",
+      "/images/posts/finance-voucher.jpg",
+      "/images/posts/energy-utility.jpg",
     ],
     recommendedToolSlug: "loan-calculator",
     recommendedToolLabel: "대환대출 이자 절감 계산기",
@@ -98,8 +100,8 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     badgeBg: "bg-amber-50 dark:bg-amber-950/50",
     badgeText: "text-amber-700 dark:text-amber-300",
     coverImages: [
-      "/images/covers/operations-labor.svg",
-      "/images/covers/operations-store.svg",
+      "/images/posts/operations-labor.jpg",
+      "/images/posts/operations-restart.jpg",
     ],
     recommendedToolSlug: "weekly-holiday-pay",
     recommendedToolLabel: "알바 주휴수당·인건비 계산기",
@@ -130,8 +132,9 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     badgeBg: "bg-violet-50 dark:bg-violet-950/50",
     badgeText: "text-violet-700 dark:text-violet-300",
     coverImages: [
-      "/images/covers/digital-ai.svg",
-      "/images/covers/digital-store.svg",
+      "/images/posts/digital-smartstore.jpg",
+      "/images/posts/digital-marketing.jpg",
+      "/images/posts/digital-local.jpg",
     ],
     recommendedToolSlug: "durunuri-calculator",
     recommendedToolLabel: "두루누리 4대보험 지원금 계산기",
@@ -206,6 +209,40 @@ export function getAllLegacyCategoryAliases(): string[] {
 }
 
 export function getCategoryCoverImage(category: string, slug: string, title = ""): string {
+  const lower = `${title} ${slug}`.toLowerCase();
+
+  // 주제별 맞춤 생성 이미지 우선 매칭
+  if (/부가가치세|부가세|간이과세|매입세액|신용카드|vat/i.test(lower)) {
+    return "/images/posts/tax-vat.jpg";
+  }
+  if (/종합소득세|소득세|노란우산|필요경비|절세/i.test(lower)) {
+    return "/images/posts/tax-income.jpg";
+  }
+  if (/대환|금리|이차보전|융자|포용금융|refinanc/i.test(lower)) {
+    return "/images/posts/loan-refinance.jpg";
+  }
+  if (/에너지바우처|전기요금|난방비|고유가|energy|utility/i.test(lower)) {
+    return "/images/posts/energy-utility.jpg";
+  }
+  if (/바우처|민생|지원금|장려금|보조금|수당/i.test(lower) && !/주휴수당|일자리/.test(lower)) {
+    return "/images/posts/finance-voucher.jpg";
+  }
+  if (/폐업|철거|재기|희망리턴|새출발기금|채무조정|closure|demolition/i.test(lower)) {
+    return "/images/posts/operations-restart.jpg";
+  }
+  if (/주휴수당|근로기준|4대보험|두루누리|고용|일자리|인건비/i.test(lower)) {
+    return "/images/posts/operations-labor.jpg";
+  }
+  if (/스마트상점|키오스크|스마트오더|kiosk/i.test(lower)) {
+    return "/images/posts/digital-smartstore.jpg";
+  }
+  if (/글로컬|로컬|수출|스마트플레이스|시장|상권/i.test(lower)) {
+    return "/images/posts/digital-local.jpg";
+  }
+  if (/ai|ict|자동화|디지털|r&d/i.test(lower)) {
+    return "/images/posts/digital-marketing.jpg";
+  }
+
   const resolved = resolveBlogCategory(category, title);
   const pool = resolved.coverImages;
   let hash = 0;
@@ -213,4 +250,16 @@ export function getCategoryCoverImage(category: string, slug: string, title = ""
     hash = (hash * 31 + slug.charCodeAt(i)) | 0;
   }
   return pool[Math.abs(hash) % pool.length];
+}
+
+export function getArticleSecondaryImage(category: string, slug: string, title = ""): string {
+  const primary = getCategoryCoverImage(category, slug, title);
+  const resolved = resolveBlogCategory(category, title);
+  const alternatives = resolved.coverImages.filter((img) => img !== primary);
+  if (alternatives.length > 0) {
+    return alternatives[0];
+  }
+  return primary === "/images/posts/finance-policy.jpg"
+    ? "/images/posts/loan-refinance.jpg"
+    : "/images/posts/finance-policy.jpg";
 }

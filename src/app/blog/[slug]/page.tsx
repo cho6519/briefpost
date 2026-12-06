@@ -19,7 +19,7 @@ import {
   getArticleBySlugAsync,
   getRelatedArticlesAsync,
 } from "@/lib/articles";
-import { getCategoryCoverImage, resolveBlogCategory } from "@/config/categories";
+import { getArticleSecondaryImage, getCategoryCoverImage, resolveBlogCategory } from "@/config/categories";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { getSourceDisplayName } from "@/lib/sourceHelper";
 import { normalizeArticleContent } from "@/lib/articleValidator";
@@ -176,6 +176,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   const readMinutes = estimateReadingMinutes(cleanMarkdown);
   const tags = extractArticleTags(article);
   const coverSrc = getCategoryCoverImage(article.category, article.slug, article.title);
+  const secondaryImageSrc = getArticleSecondaryImage(article.category, article.slug, article.title);
   const canonicalUrl = `${siteUrl}/blog/${article.slug}`;
 
   let faqList: ArticleFaqItem[] = [];
@@ -350,6 +351,20 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           <div className="article-content text-[16px] sm:text-[17px] leading-relaxed text-slate-800 dark:text-slate-200 break-keep">
             <MarkdownRenderer content={mdPart1} />
+            <figure className="my-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={secondaryImageSrc}
+                  alt={`${resolvedCategory.name} 실무 참고 이미지`}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <figcaption className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+                {resolvedCategory.name} 실무 점검 포인트 · BriefPost 에디토리얼 일러스트
+              </figcaption>
+            </figure>
             <AdUnit placement="mid" format="fluid" className="my-8" />
             {mdPart2 && <MarkdownRenderer content={mdPart2} />}
             <AdUnit placement="bottom" format="rectangle" className="my-8" />
