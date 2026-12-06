@@ -625,7 +625,11 @@ export class AgentPipeline {
         durationMs: Date.now() - startTime,
         error: errorMsg,
       });
-      await pipelineStore.flushPersistence();
+      try {
+        await pipelineStore.flushPersistence();
+      } catch (flushErr) {
+        console.warn("[Pipeline] 오류 로그 저장 중 경고:", flushErr);
+      }
 
       throw err;
     } finally {

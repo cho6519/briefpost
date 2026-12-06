@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import getDatabase from "../lib/db";
@@ -71,11 +72,11 @@ export class PipelineStore {
   // 1. 로그 저장
   // ==========================================
   public addLog(log: Omit<PipelineExecutionLog, "id">): void {
-    const id = `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const id = `log_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     if (isNeonConfigured()) {
       const sql = getNeonSql();
       if (!sql) throw new Error("NEON_REQUIRED");
-      this.trackWrite(sql`INSERT INTO pipeline_logs (id, run_id, step, step_name, level, message, details, created_at) VALUES (${id}, ${log.runId}, ${log.step}, ${log.stepName}, ${log.level}, ${log.message}, ${log.details ? JSON.stringify(log.details) : null}, ${log.timestamp || new Date().toISOString()})`);
+      this.trackWrite(sql`INSERT INTO pipeline_logs (id, run_id, step, step_name, level, message, details, created_at) VALUES (${id}, ${log.runId}, ${log.step}, ${log.stepName}, ${log.level}, ${log.message}, ${log.details ? JSON.stringify(log.details) : null}, ${log.timestamp || new Date().toISOString()}) ON CONFLICT (id) DO NOTHING`);
       return;
     }
     const db = getDatabase;
@@ -277,7 +278,7 @@ export class PipelineStore {
     if (isNeonConfigured()) {
       const sql = getNeonSql();
       if (!sql) throw new Error("NEON_REQUIRED");
-      this.trackWrite(sql`INSERT INTO pipeline_rejected (id, run_id, keyword, category, reason, feedback_json, score, rejected_at) VALUES (${record.id}, ${runId || null}, ${record.keyword}, ${record.category}, ${record.reason}, ${JSON.stringify(record.feedback)}, ${record.score}, ${record.rejectedAt || new Date().toISOString()})`);
+      this.trackWrite(sql`INSERT INTO pipeline_rejected (id, run_id, keyword, category, reason, feedback_json, score, rejected_at) VALUES (${record.id}, ${runId || null}, ${record.keyword}, ${record.category}, ${record.reason}, ${JSON.stringify(record.feedback)}, ${record.score}, ${record.rejectedAt || new Date().toISOString()}) ON CONFLICT (id) DO NOTHING`);
       this.updateContentTask(record.keyword, "REJECTED", record.feedback);
       return;
     }
@@ -301,11 +302,11 @@ export class PipelineStore {
   }
 
   public recordApiError(endpoint: string, errorMessage: string, runId?: string, requestData?: unknown): void {
-    const id = `err_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const id = `err_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
     if (isNeonConfigured()) {
       const sql = getNeonSql();
       if (!sql) throw new Error("NEON_REQUIRED");
-      this.trackWrite(sql`INSERT INTO pipeline_api_errors (id, run_id, endpoint, error_message, request_data, created_at) VALUES (${id}, ${runId || null}, ${endpoint}, ${errorMessage}, ${requestData ? JSON.stringify(requestData) : null}, CURRENT_TIMESTAMP)`);
+      this.trackWrite(sql`INSERT INTO pipeline_api_errors (id, run_id, endpoint, error_message, request_data, created_at) VALUES (${id}, ${runId || null}, ${endpoint}, ${errorMessage}, ${requestData ? JSON.stringify(requestData) : null}, CURRENT_TIMESTAMP) ON CONFLICT (id) DO NOTHING`);
       return;
     }
     const db = getDatabase;
