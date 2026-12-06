@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { getArticleBySlug } from "@/lib/articles";
+import { getArticleBySlugAsync } from "@/lib/articles";
 import { extractCardBadge } from "@/lib/cardBadgeExtractor";
 import { generateCardCatchphrase } from "@/lib/catchphraseExtractor";
 
@@ -39,9 +39,9 @@ export async function GET(req: NextRequest) {
     let content = "";
     let highlightBadge = queryHighlight || "";
 
-    // 1. Slug가 주어진 경우 DB에서 기사 정보 조회 (소급 연동)
+    // 1. Slug가 주어진 경우 DB에서 기사 정보 조회 (Neon / SQLite 듀얼 지원)
     if (slug) {
-      const article = getArticleBySlug(slug);
+      const article = await getArticleBySlugAsync(slug);
       if (article) {
         title = article.title;
         cardTitleFromDb = article.card_title || "";
@@ -104,7 +104,7 @@ export async function GET(req: NextRequest) {
       .replace(/\s*-\s*(?:연합뉴스|뉴시스|머니투데이|한국경제|매일경제|조선일보|동아일보|중앙일보|YTN|전자신문|아시아경제|이데일리)\s*$/i, "")
       .replace(/\.{2,}[^\n]*$/g, "")
       .replace(/…\s*[0-9가-힣\s]{1,10}\.{2,}$/g, "")
-      .replace(/[^\w\sㄱ-ㅎ가-힣·%,~!?()]/g, " ")
+      .replace(/[^\w\sㄱ-ㅎ가-힣·%,.~!?()]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
 

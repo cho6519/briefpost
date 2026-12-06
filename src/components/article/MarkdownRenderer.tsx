@@ -421,43 +421,60 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
               </h3>
             );
           },
-          // 링크(a): 외부 공식 링크는 새 탭(target="_blank", rel="noopener noreferrer") 및 직관적인 블루 버튼/하이라이트 스타일
+          // 링크(a): 유효하지 않은 빈 URL(https://) 차단 및 중복 ↗ 제거
           a: ({ node, href, children, ...props }) => {
-            if (!href) return <span>{children}</span>;
-            const isExternal = href.startsWith("http://") || href.startsWith("https://");
-            const childText = String(children);
+            const rawHref = href?.trim() || "";
+            let isValidUrl = false;
+            let isExternal = false;
+            if (rawHref.startsWith("/")) {
+              isValidUrl = true;
+            } else if (/^https?:\/\/[^/\s]+\.[^/\s]+/i.test(rawHref)) {
+              try {
+                const parsed = new URL(rawHref);
+                isValidUrl = Boolean(parsed.hostname && parsed.hostname.includes("."));
+                isExternal = true;
+              } catch {
+                isValidUrl = false;
+              }
+            }
+
+            const cleanLinkText = extractNodeText(children).replace(/\s*↗+\s*$/g, "").trim();
+            if (!isValidUrl) {
+              return <span className="font-semibold text-slate-700 dark:text-slate-300">{cleanLinkText || children}</span>;
+            }
+
             const isActionLink =
-              childText.includes("바로가기") ||
-              childText.includes("수강") ||
-              childText.includes("신청") ||
-              childText.includes("조회") ||
-              childText.includes("누리집") ||
-              childText.includes("배움터");
+              cleanLinkText.includes("바로가기") ||
+              cleanLinkText.includes("수강") ||
+              cleanLinkText.includes("신청") ||
+              cleanLinkText.includes("조회") ||
+              cleanLinkText.includes("누리집") ||
+              cleanLinkText.includes("배움터");
 
             if (isActionLink) {
               return (
                 <a
-                  href={href}
+                  href={rawHref}
                   target={isExternal ? "_blank" : undefined}
                   rel={isExternal ? "noopener noreferrer" : undefined}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 my-1 text-[13.5px] sm:text-[14.5px] font-bold text-blue-700 bg-blue-50/90 hover:bg-blue-100 hover:text-blue-900 border border-blue-200/90 rounded-lg shadow-2xs hover:shadow-xs transition-all no-underline cursor-pointer align-middle"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 my-1 text-[13.5px] sm:text-[14.5px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50/90 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/70 hover:text-blue-900 border border-blue-200/90 dark:border-blue-800 rounded-lg shadow-2xs transition-all no-underline cursor-pointer align-middle"
                   {...props}
                 >
-                  <span>{children}</span>
-                  <span className="text-xs font-bold text-blue-600">↗</span>
+                  <span>{cleanLinkText}</span>
+                  {isExternal && <span className="text-xs font-bold text-blue-600 dark:text-blue-400">↗</span>}
                 </a>
               );
             }
 
             return (
               <a
-                href={href}
+                href={rawHref}
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}
-                className="font-semibold text-blue-600 hover:text-blue-800 underline underline-offset-4 decoration-blue-300 hover:decoration-blue-600 transition-colors inline-flex items-center gap-0.5"
+                className="font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline underline-offset-4 decoration-blue-300 dark:decoration-blue-700 hover:decoration-blue-600 transition-colors inline-flex items-center gap-0.5"
                 {...props}
               >
-                <span>{children}</span>
+                <span>{cleanLinkText}</span>
                 {isExternal && <span className="text-xs opacity-75">↗</span>}
               </a>
             );
@@ -467,7 +484,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             if (!children || (typeof children === "string" && !children.trim())) return null;
             return (
               <p
-                className="text-slate-800 leading-relaxed font-normal mb-5 text-[16px] sm:text-[17px] break-keep"
+                className="text-slate-800 dark:text-slate-200 leading-relaxed font-normal mb-5 text-[16px] sm:text-[17px] break-keep"
                 {...props}
               >
                 {children}

@@ -1,6 +1,11 @@
 import db from "./db";
 import { isNeonConfigured, getNeonSql } from "./neonDb";
 import { isPublishingEnabled } from "./publishingControl";
+import {
+  BLOG_CATEGORIES,
+  getAllLegacyCategoryAliases,
+  getBlogCategoryBySlug,
+} from "@/config/categories";
 
 export interface Article {
   id: number;
@@ -32,6 +37,7 @@ export interface GetArticlesOptions {
   limit?: number;
   category?: string;
   search?: string;
+  blogOnly?: boolean;
 }
 
 export interface PaginatedArticles {
@@ -43,31 +49,30 @@ export interface PaginatedArticles {
 }
 
 /**
- * 5대 핵심 소상공인 전문 카테고리
+ * 4대 고수익 블로그 카테고리(표준) + 레거시 호환
  */
-export const PRIMARY_CATEGORIES = [
-  "정책자금·대출",
-  "정부지원금·바우처",
-  "세금·절세",
-  "인건비·4대보험",
-  "폐업·재기지원",
-] as const;
+export const PRIMARY_CATEGORIES = BLOG_CATEGORIES.map((c) => c.name);
 
 /**
  * GNB 탭 클릭 및 URL 쿼리 파라미터 호환용 스마트 카테고리 매칭
  */
 export function getCategoryAliases(category: string): string[] {
+  const bySlug = getBlogCategoryBySlug(category);
+  if (bySlug) {
+    return Array.from(new Set([bySlug.name, bySlug.shortName, ...bySlug.aliases]));
+  }
   const norm = category.trim().replace(/\s+/g, "");
+  for (const cat of BLOG_CATEGORIES) {
+    if (
+      cat.name.replace(/\s+/g, "") === norm ||
+      cat.shortName.replace(/\s+/g, "") === norm ||
+      cat.aliases.some((a) => a.replace(/\s+/g, "") === norm)
+    ) {
+      return Array.from(new Set([cat.name, cat.shortName, ...cat.aliases]));
+    }
+  }
   if (norm.includes("정책자금") || norm.includes("대출") || norm === "정책·지원금") {
-    return [
-      "정책자금·대출",
-      "정책자금/대출",
-      "정책자금",
-      "소상공인 정책자금",
-      "소상공인 정책자금·직접/대리 대출",
-      "소상공인 대출",
-      "정책·지원금",
-    ];
+    return getBlogCategoryBySlug("finance")!.aliases;
   }
   if (norm.includes("지원금") || norm.includes("바우처")) {
     return [
@@ -79,29 +84,48 @@ export function getCategoryAliases(category: string): string[] {
     ];
   }
   if (norm.includes("세금") || norm.includes("절세") || norm.includes("세무")) {
-    return [
-      "세금·절세",
-      "세금/절세",
-      "세무·절세",
-      "세무/절세",
-    ];
+    return getBlogCategoryBySlug("tax")!.aliases;
   }
-  if (norm.includes("인건비") || norm.includes("4대보험") || norm.includes("보험료")) {
-    return [
-      "인건비·4대보험",
-      "인건비/4대보험",
-      "고용·인건비",
-    ];
+  if (norm.includes("인건비") || norm.includes("4대보험") || norm.includes("보험료") || norm.includes("폐업") || norm.includes("재기") || norm.includes("노무")) {
+    return getBlogCategoryBySlug("operations")!.aliases;
   }
-  if (norm.includes("폐업") || norm.includes("재기")) {
-    return [
-      "폐업·재기지원",
-      "폐업/재기지원",
-      "재기지원",
-      "폐업지원",
-    ];
+  if (norm.includes("테크") || norm.includes("IT") || norm.includes("디지털") || norm.includes("AI")) {
+    return getBlogCategoryBySlug("digital-work")!.aliases;
   }
   return [category];
+}
+
+export function estimateReadingMinutes(content: string): number {
+  const plain = (content || "").replace(/\s+/g, "");
+  return Math.max(2, Math.round(plain.length / 450));
+}
+
+const BLOG_TAG_DICTIONARY: Array<{ tag: string; slug: string; patterns: RegExp[] }> = [
+  { tag: "정책자금", slug: "policy-fund", patterns: [/정책자금/, /경영안정자금/, /소진공/] },
+  { tag: "대환대출", slug: "refinance-loan", patterns: [/대환대출/, /저금리/, /이차보전/] },
+  { tag: "정부지원금", slug: "gov-subsidy", patterns: [/지원금/, /보조금/, /바우처/] },
+  { tag: "에너지바우처", slug: "energy-voucher", patterns: [/에너지바우처/, /전기요금/, /난방비/] },
+  { tag: "부가가치세", slug: "vat", patterns: [/부가가치세/, /부가세/, /간이과세/, /매입세액/] },
+  { tag: "종합소득세", slug: "income-tax", patterns: [/종합소득세/, /필요경비/, /절세/] },
+  { tag: "노란우산공제", slug: "yellow-umbrella", patterns: [/노란우산/] },
+  { tag: "4대보험·인건비", slug: "labor-insurance", patterns: [/4대보험/, /두루누리/, /주휴수당/, /고용보험/, /일자리도약/] },
+  { tag: "폐업·재기지원", slug: "restart-support", patterns: [/폐업/, /점포\s*철거/, /희망리턴/, /새출발기금/, /재기/] },
+  { tag: "스마트상점·AI", slug: "smart-store-ai", patterns: [/스마트상점/, /키오스크/, /AI/i, /ICT/i, /디지털/] },
+];
+
+export function extractArticleTags(article: Pick<Article, "title" | "category" | "summary">): Array<{ tag: string; slug: string }> {
+  const haystack = `${article.title} ${article.category} ${article.summary || ""}`;
+  const matched = BLOG_TAG_DICTIONARY.filter((item) => item.patterns.some((rx) => rx.test(haystack))).map(
+    ({ tag, slug }) => ({ tag, slug })
+  );
+  if (matched.length === 0) {
+    return [{ tag: "소상공인 실무", slug: "small-business" }];
+  }
+  return matched.slice(0, 4);
+}
+
+export function getTagDictionary() {
+  return BLOG_TAG_DICTIONARY;
 }
 
 /**
@@ -120,8 +144,19 @@ export function getArticles(options: GetArticlesOptions = {}): PaginatedArticles
   const params: Array<string | number> = [];
   if (category && category !== "all") {
     const aliases = getCategoryAliases(category);
-    clauses.push(`category IN (${aliases.map(() => "?").join(",")})`);
+    const isDigital = category === "digital-work" || category.includes("디지털");
+    if (isDigital) {
+      clauses.push(
+        `(category IN (${aliases.map(() => "?").join(",")}) OR title LIKE '%스마트상점%' OR title LIKE '%키오스크%' OR title LIKE '%AI%' OR title LIKE '%ICT%' OR title LIKE '%디지털%')`
+      );
+    } else {
+      clauses.push(`category IN (${aliases.map(() => "?").join(",")})`);
+    }
     params.push(...aliases);
+  } else if (options.blogOnly) {
+    const allowed = getAllLegacyCategoryAliases();
+    clauses.push(`category IN (${allowed.map(() => "?").join(",")})`);
+    params.push(...allowed);
   }
   const query = options.search?.trim().toLocaleLowerCase("ko-KR");
   if (query) {
@@ -759,7 +794,7 @@ export async function getArticleBySlugAsync(slug: string): Promise<Article | nul
 
         const rows = await sql`
           SELECT 
-            id, title, slug, content, summary, category,
+            id, title, slug, content, summary, category, status,
             meta_title as "metaTitle", meta_description as "metaDescription",
             thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
             cta_type as "ctaType", image_theme as "imageTheme",
@@ -799,55 +834,109 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
 
         if (category && category !== "all") {
           const aliases = getCategoryAliases(category);
-          const countRes = await sql`
-            SELECT COUNT(*)::int as count 
-            FROM articles 
-            WHERE status = 'PUBLISHED'
-              AND LENGTH(content) >= 1500
-              AND category = ANY(${aliases})
-              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-          `;
+          const isDigital = category === "digital-work" || category.includes("디지털");
+          const countRes = isDigital
+            ? await sql`
+                SELECT COUNT(*)::int as count 
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+              `
+            : await sql`
+                SELECT COUNT(*)::int as count 
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND category = ANY(${aliases})
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+              `;
           total = countRes[0]?.count || 0;
-          rows = await sql`
-            SELECT 
-              id, title, slug, content, summary, category, status,
-              meta_title as "metaTitle", meta_description as "metaDescription",
-              thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
-              cta_type as "ctaType", image_theme as "imageTheme",
-              highlight_badge as "highlightBadge", card_title,
-              created_at as "createdAt", updated_at as "updatedAt"
-            FROM articles 
-            WHERE status = 'PUBLISHED'
-              AND LENGTH(content) >= 1500
-              AND category = ANY(${aliases})
-              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-            ORDER BY id DESC 
-            LIMIT ${limit} OFFSET ${offset}
-          `;
+          rows = isDigital
+            ? await sql`
+                SELECT 
+                  id, title, slug, content, summary, category, status,
+                  meta_title as "metaTitle", meta_description as "metaDescription",
+                  thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
+                  cta_type as "ctaType", image_theme as "imageTheme",
+                  highlight_badge as "highlightBadge", card_title,
+                  created_at as "createdAt", updated_at as "updatedAt"
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+                ORDER BY id DESC 
+                LIMIT ${limit} OFFSET ${offset}
+              `
+            : await sql`
+                SELECT 
+                  id, title, slug, content, summary, category, status,
+                  meta_title as "metaTitle", meta_description as "metaDescription",
+                  thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
+                  cta_type as "ctaType", image_theme as "imageTheme",
+                  highlight_badge as "highlightBadge", card_title,
+                  created_at as "createdAt", updated_at as "updatedAt"
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND category = ANY(${aliases})
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+                ORDER BY id DESC 
+                LIMIT ${limit} OFFSET ${offset}
+              `;
         } else {
-          const countRes = await sql`
-            SELECT COUNT(*)::int as count 
-            FROM articles 
-            WHERE status = 'PUBLISHED'
-              AND LENGTH(content) >= 1500
-              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-          `;
+          const allowed = options.blogOnly ? getAllLegacyCategoryAliases() : null;
+          const countRes = allowed
+            ? await sql`
+                SELECT COUNT(*)::int as count 
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND category = ANY(${allowed})
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+              `
+            : await sql`
+                SELECT COUNT(*)::int as count 
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+              `;
           total = countRes[0]?.count || 0;
-          rows = await sql`
-            SELECT 
-              id, title, slug, content, summary, category, status,
-              meta_title as "metaTitle", meta_description as "metaDescription",
-              thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
-              cta_type as "ctaType", image_theme as "imageTheme",
-              highlight_badge as "highlightBadge", card_title,
-              created_at as "createdAt", updated_at as "updatedAt"
-            FROM articles 
-            WHERE status = 'PUBLISHED'
-              AND LENGTH(content) >= 1500
-              AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-            ORDER BY id DESC 
-            LIMIT ${limit} OFFSET ${offset}
-          `;
+          rows = allowed
+            ? await sql`
+                SELECT 
+                  id, title, slug, content, summary, category, status,
+                  meta_title as "metaTitle", meta_description as "metaDescription",
+                  thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
+                  cta_type as "ctaType", image_theme as "imageTheme",
+                  highlight_badge as "highlightBadge", card_title,
+                  created_at as "createdAt", updated_at as "updatedAt"
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND category = ANY(${allowed})
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+                ORDER BY id DESC 
+                LIMIT ${limit} OFFSET ${offset}
+              `
+            : await sql`
+                SELECT 
+                  id, title, slug, content, summary, category, status,
+                  meta_title as "metaTitle", meta_description as "metaDescription",
+                  thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
+                  cta_type as "ctaType", image_theme as "imageTheme",
+                  highlight_badge as "highlightBadge", card_title,
+                  created_at as "createdAt", updated_at as "updatedAt"
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+                ORDER BY id DESC 
+                LIMIT ${limit} OFFSET ${offset}
+              `;
         }
 
         return {
@@ -991,7 +1080,7 @@ export async function getArticleByIdAsync(id: number | string): Promise<Article 
       try {
         const rows = await sql`
           SELECT 
-            id, title, slug, content, summary, category,
+            id, title, slug, content, summary, category, status,
             meta_title as "metaTitle", meta_description as "metaDescription",
             thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
             cta_type as "ctaType", image_theme as "imageTheme",
@@ -1015,25 +1104,42 @@ export async function getArticleByIdAsync(id: number | string): Promise<Article 
 /**
  * Neon PostgreSQL 및 SQLite 듀얼 호환 비동기 전체 기사 슬러그 목록 조회
  */
-export async function getAllArticleSlugsAsync(): Promise<{ slug: string; updatedAt: string }[]> {
+export async function getAllArticleSlugsAsync(blogOnly = false): Promise<{ slug: string; updatedAt: string }[]> {
   if (isNeonConfigured()) {
     const sql = getNeonSql();
     if (sql) {
       try {
-        const rows = await sql`
-          SELECT slug, updated_at as "updatedAt" 
-          FROM articles 
-          WHERE status = 'PUBLISHED'
-            AND LENGTH(content) >= 1500
-            AND slug != 'subsidy-welfare' 
-            AND slug NOT LIKE '%opinion%' 
-            AND slug NOT LIKE '%column%'
-            AND title NOT LIKE '%[칼럼]%'
-            AND title NOT LIKE '%[사설]%'
-            AND title NOT LIKE '%[오피니언]%'
-            AND title NOT LIKE '%칼럼%'
-          ORDER BY created_at DESC
-        `;
+        const allowed = getAllLegacyCategoryAliases();
+        const rows = blogOnly
+          ? await sql`
+              SELECT slug, updated_at as "updatedAt" 
+              FROM articles 
+              WHERE status = 'PUBLISHED'
+                AND LENGTH(content) >= 1500
+                AND category = ANY(${allowed})
+                AND slug != 'subsidy-welfare' 
+                AND slug NOT LIKE '%opinion%' 
+                AND slug NOT LIKE '%column%'
+                AND title NOT LIKE '%[칼럼]%'
+                AND title NOT LIKE '%[사설]%'
+                AND title NOT LIKE '%[오피니언]%'
+                AND title NOT LIKE '%칼럼%'
+              ORDER BY created_at DESC
+            `
+          : await sql`
+              SELECT slug, updated_at as "updatedAt" 
+              FROM articles 
+              WHERE status = 'PUBLISHED'
+                AND LENGTH(content) >= 1500
+                AND slug != 'subsidy-welfare' 
+                AND slug NOT LIKE '%opinion%' 
+                AND slug NOT LIKE '%column%'
+                AND title NOT LIKE '%[칼럼]%'
+                AND title NOT LIKE '%[사설]%'
+                AND title NOT LIKE '%[오피니언]%'
+                AND title NOT LIKE '%칼럼%'
+              ORDER BY created_at DESC
+            `;
         if (rows && rows.length > 0) {
           return rows.map((r: Record<string, unknown>) => ({
             slug: String(r.slug),
@@ -1046,4 +1152,61 @@ export async function getAllArticleSlugsAsync(): Promise<{ slug: string; updated
     }
   }
   return getAllArticleSlugs();
+}
+
+export async function getArticlesByTagAsync(
+  tagSlug: string,
+  options: { page?: number; limit?: number } = {}
+): Promise<{ tagLabel: string; listing: PaginatedArticles }> {
+  const dictEntry = BLOG_TAG_DICTIONARY.find((t) => t.slug === tagSlug);
+  const page = Math.max(1, options.page || 1);
+  const limit = Math.max(1, options.limit || 12);
+
+  const allRes = await getArticlesAsync({ page: 1, limit: 200, blogOnly: true });
+  const matched = dictEntry
+    ? allRes.articles.filter((a) => {
+        const haystack = `${a.title} ${a.category} ${a.summary || ""}`;
+        return dictEntry.patterns.some((rx) => rx.test(haystack));
+      })
+    : allRes.articles;
+
+  const total = matched.length;
+  const totalPages = Math.ceil(total / limit) || 1;
+  const offset = (page - 1) * limit;
+
+  return {
+    tagLabel: dictEntry ? dictEntry.tag : "소상공인 실무",
+    listing: {
+      articles: matched.slice(offset, offset + limit),
+      total,
+      page,
+      limit,
+      totalPages,
+    },
+  };
+}
+
+export async function getPopularArticlesAsync(limit = 5): Promise<Article[]> {
+  const { articles } = await getArticlesAsync({ page: 1, limit: 60, blogOnly: true });
+  // 각 카테고리별로 대표 에버그린 글을 우선 균형 있게 선택
+  const picked: Article[] = [];
+  const usedIds = new Set<number>();
+  for (const cat of BLOG_CATEGORIES) {
+    const found = articles.find((a) => {
+      if (usedIds.has(a.id)) return false;
+      return cat.aliases.includes(a.category) || cat.name === a.category;
+    });
+    if (found) {
+      picked.push(found);
+      usedIds.add(found.id);
+    }
+  }
+  for (const article of articles) {
+    if (picked.length >= limit) break;
+    if (!usedIds.has(article.id)) {
+      picked.push(article);
+      usedIds.add(article.id);
+    }
+  }
+  return picked.slice(0, limit);
 }

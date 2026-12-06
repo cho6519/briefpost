@@ -435,14 +435,19 @@ export function normalizeArticleContent(raw: string): string {
   // 11. 150자 이상 긴 설명 문단을 2~3문장 단위로 자동 쪼개기
   text = breakLongParagraphs(text);
 
-  // 12. 연속 빈 줄 정리 (최대 2줄)
+  // 12. 빈 URL 마크다운 링크([텍스트](https://)) 및 깨진 화살표 정제
+  text = text.replace(/\[([^\]]+)\]\((https?:\/\/\s*|#?)\)/g, "$1");
+  text = text.replace(/↗\s*↗/g, "↗");
+
+  // 13. 하드코딩된 구형 YMYL 면책 블럭 제거 (상세 페이지에서 카테고리별 동적 고지 렌더링)
+  text = text.replace(
+    /\n*>\s*\*\*\[⚠️\s*YMYL 안내 및 법적 면책 고지\]\*\*[\s\S]*?(?=\n{2,}[^>]|\n*$)/g,
+    ""
+  );
+
+  // 14. 연속 빈 줄 정리 (최대 2줄)
   text = text.replace(/[^\S\r\n]+/g, " ");
   text = text.replace(/\n{3,}/g, "\n\n").trim();
-
-  // 13. YMYL 기준일자 및 법적 면책 조항 자동 보장
-  if (!text.includes("YMYL") && !text.includes("면책 고지") && !text.includes("법적 책임")) {
-    text += "\n\n> **[⚠️ YMYL 안내 및 법적 면책 고지]**\n> 본 글은 중소벤처기업부 및 소상공인시장진흥공단의 2026년도 최신 공식 공고를 바탕으로 정보 제공 목적으로 작성된 경영 참고 자료입니다. 정책자금의 최종 승인 여부, 세부 금리 및 지원 한도는 접수 시점의 예산 소진 상황 및 보증재단·금융기관의 개별 심사 결과에 따라 달라질 수 있으며, 본 사이트는 개별 대출 승인 및 금융 계약 결과에 대해 법적 책임을 지지 않습니다.";
-  }
 
   return text;
 }

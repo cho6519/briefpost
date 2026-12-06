@@ -13,11 +13,9 @@ export default async function LegacySlugRedirect({ params }: SlugProps) {
   } catch {}
 
   const article = (await getArticleBySlugAsync(decodedSlug)) || (await getArticleBySlugAsync(rawSlug));
-
-  // 공개 기사만 표준 경로로 이동하고 비공개/미발행 주소는 404로 처리
   if (!article || article.status === "DRAFT" || article.status !== "PUBLISHED") {
     notFound();
   }
 
-  permanentRedirect(`/news/${article.slug}`);
+  permanentRedirect(`/blog/${encodeURIComponent(article.slug)}`);
 }

@@ -67,46 +67,43 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
   return (
     <nav
       aria-label="본문 목차"
-      className="article-toc"
+      className="lg:hidden my-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between pb-2.5 border-b border-blue-200/60">
+      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 text-left group focus:outline-hidden"
+          className="flex items-center gap-2 text-left group focus:outline-hidden cursor-pointer"
           aria-expanded={isOpen}
         >
-          <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold shadow-2xs group-hover:bg-blue-700 transition-colors">
-            ☰
-          </div>
-          <span className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
-            핵심 목차 한눈에 보기
+          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 transition-colors">
+            목차 한눈에 보기
           </span>
-          <span className="text-[11px] font-semibold text-blue-600 bg-blue-100/70 px-2 py-0.5 rounded-full ml-1">
-            {tocItems.length}개 챕터
+          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full">
+            {tocItems.length}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="text-xs font-medium text-slate-500 hover:text-slate-700 px-2 py-1 rounded-md transition-colors"
+          className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 rounded-md transition-colors cursor-pointer"
         >
           {isOpen ? "접기 ▲" : "펼치기 ▼"}
         </button>
       </div>
 
       {isOpen && (
-        <ol className="mt-3.5 space-y-2.5 text-sm sm:text-[15px]">
+        <ol className="mt-3 space-y-2 text-sm">
           {tocItems.map((item, idx) => (
-          <li key={item.id} className={`flex items-start gap-2.5 ${item.level === 3 ? "ml-6" : ""}`}>
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-blue-700 border border-blue-200/80 text-[11px] font-bold shrink-0 mt-0.5 shadow-2xs">
+            <li key={item.id} className={`flex items-start gap-2.5 ${item.level === 3 ? "ml-5" : ""}`}>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shrink-0 mt-0.5">
                 {idx + 1}
               </span>
               <button
                 type="button"
                 onClick={() => scrollToHeading(item.slugId, item.id)}
-                className="text-left text-slate-700 font-medium hover:text-blue-700 hover:underline underline-offset-4 transition-colors leading-snug cursor-pointer"
+                className="text-left text-slate-700 dark:text-slate-300 font-medium hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-4 transition-colors leading-snug cursor-pointer"
               >
                 {item.title}
               </button>

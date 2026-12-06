@@ -1,16 +1,12 @@
-import React from "react";
 import Link from "next/link";
-import { Article } from "@/lib/articles";
+import { Article, estimateReadingMinutes } from "@/lib/articles";
+import { getCategoryCoverImage, resolveBlogCategory } from "@/config/categories";
 
 interface RelatedArticlesProps {
   articles: Article[];
   currentCategory: string;
 }
 
-/**
- * 본문 하단 관련 정보 3선 카드 섹션
- * - 본문을 다 읽은 독자의 이탈 방지(Bounce Rate 감소) 및 추가 페이지뷰/체류 시간 유도
- */
 export default function RelatedArticles({
   articles,
   currentCategory,
@@ -19,68 +15,72 @@ export default function RelatedArticles({
     return null;
   }
 
+  const resolvedCurrent = resolveBlogCategory(currentCategory);
+
   return (
     <section
-      aria-label="함께 읽을 정보 가이드"
-      className="border-t border-zinc-200 pt-8 mt-10"
+      aria-label="이어서 읽기 좋은 가이드"
+      className="border-t border-slate-200 dark:border-slate-800 pt-8 mt-10"
     >
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-5 gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-amber-500 text-base">🔥</span>
-            <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">
-              이어서 읽기 좋은 정보 가이드
-            </h3>
-          </div>
-          <p className="text-xs text-zinc-500 mt-1">
-            ‘{currentCategory}’ 분야에서 함께 알아두면 좋은 내용을 모았습니다.
+          <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+            이어서 읽기 좋은 실전 가이드
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            &lsquo;{resolvedCurrent.name}&rsquo; 및 연관 주제에서 함께 확인하면 좋은 글입니다.
           </p>
         </div>
 
         <Link
-          href={`/?category=${encodeURIComponent(currentCategory)}`}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors shrink-0"
+          href={`/category/${resolvedCurrent.slug}`}
+          className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0"
         >
-          더보기 →
+          카테고리 더보기 →
         </Link>
       </div>
 
-      {/* 3선 카드 그리드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {articles.slice(0, 3).map((item) => {
-          const itemDate = new Date(item.createdAt).toLocaleDateString("ko-KR", {
-            month: "numeric",
+          const itemCategory = resolveBlogCategory(item.category, item.title);
+          const coverSrc = getCategoryCoverImage(item.category, item.slug, item.title);
+          const readMin = estimateReadingMinutes(item.content);
+          const itemDate = new Date(item.updatedAt || item.createdAt).toLocaleDateString("ko-KR", {
+            month: "short",
             day: "numeric",
           });
-
-          // 요약 첫 줄 추출
-          const firstSummary =
-            item.summary?.split("\n")[0]?.replace(/^[0-9]+[.)\-]\s*/, "") ||
-            item.title;
 
           return (
             <Link
               key={item.id}
-              href={`/news/${item.slug}`}
-              className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-sm"
+              href={`/blog/${item.slug}`}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-sm"
             >
-              <div className="space-y-2">
-                <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                  {item.category}
-                </span>
-
-                <h4 className="text-[14px] font-bold text-zinc-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
-                  {item.title}
-                </h4>
-
-                <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed">
-                  {firstSummary}
-                </p>
+              <div>
+                <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverSrc}
+                    alt={item.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-4 space-y-2">
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${itemCategory.badgeBg} ${itemCategory.badgeText}`}>
+                    {itemCategory.shortName}
+                  </span>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 leading-snug break-keep">
+                    {item.title}
+                  </h4>
+                </div>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-400">
-                <time dateTime={item.createdAt}>{itemDate}</time>
-                <span className="font-semibold text-blue-600 group-hover:underline">
+              <div className="px-4 py-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+                <span>
+                  {itemDate} · 약 {readMin}분
+                </span>
+                <span className="font-semibold text-blue-600 dark:text-blue-400 group-hover:underline">
                   읽기 →
                 </span>
               </div>

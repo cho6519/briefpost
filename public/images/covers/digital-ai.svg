@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg-dig-1" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="55%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="accent-dig-1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg-dig-1)"/>
+  <circle cx="1010" cy="130" r="220" fill="#DDD6FE" fill-opacity="0.45"/>
+  <circle cx="180" cy="550" r="190" fill="#BAE6FD" fill-opacity="0.4"/>
+  <g transform="translate(235 120)">
+    <rect width="730" height="435" rx="30" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="3"/>
+    <rect x="38" y="34" width="654" height="40" rx="12" fill="#F5F3FF"/>
+    <circle cx="66" cy="54" r="8" fill="#A78BFA"/>
+    <circle cx="92" cy="54" r="8" fill="#C4B5FD"/>
+    <circle cx="118" cy="54" r="8" fill="#DDD6FE"/>
+    <rect x="44" y="106" width="380" height="284" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="74" y="138" width="140" height="18" rx="9" fill="#DDD6FE"/>
+    <rect x="74" y="178" width="300" height="14" rx="7" fill="#94A3B8"/>
+    <rect x="74" y="206" width="240" height="14" rx="7" fill="#CBD5E1"/>
+    <rect x="74" y="252" width="320" height="104" rx="16" fill="#FFFFFF" stroke="#EDE9FE" stroke-width="2"/>
+    <path d="M104 304 H280" stroke="#7C3AED" stroke-width="8" stroke-linecap="round"/>
+    <rect x="454" y="106" width="232" height="284" rx="22" fill="url(#accent-dig-1)"/>
+    <path d="M570 172 L584 212 L624 226 L584 240 L570 280 L556 240 L516 226 L556 212 Z" fill="#FFFFFF"/>
+    <rect x="498" y="314" width="144" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.9"/>
+    <rect x="518" y="342" width="104" height="12" rx="6" fill="#DDD6FE"/>
+  </g>
+</svg>
