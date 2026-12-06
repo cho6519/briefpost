@@ -18,18 +18,90 @@ let neonPool: NeonPool | null = null;
 let schemaReadyUrl: string | null = null;
 let schemaInitPromise: Promise<boolean> | null = null;
 
+function safeEncodeUserInfoPart(part: string): string {
+  try {
+    return encodeURIComponent(decodeURIComponent(part));
+  } catch {
+    return encodeURIComponent(part);
+  }
+}
+
+function tryConvertLibpqDsnToUrl(raw: string): string | null {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) return null;
+  if (!/\bhost\s*=/i.test(raw) || !/\buser\s*=/i.test(raw)) return null;
+
+  const kv: Record<string, string> = {};
+  const tokenRegex = /([a-z_][a-z0-9_]*)\s*=\s*(?:'([^']*)'|"([^"]*)"|(\S+))/gi;
+  let match: RegExpExecArray | null;
+  while ((match = tokenRegex.exec(raw)) !== null) {
+    kv[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
+  }
+
+  const host = kv.host?.trim();
+  const user = kv.user;
+  const password = kv.password ?? "";
+  const dbname = (kv.dbname ?? kv.database ?? "").trim();
+  if (!host || !user) return null;
+
+  const port = kv.port?.trim() ? `:${kv.port.trim()}` : "";
+  const dbPath = dbname ? `/${encodeURIComponent(dbname)}` : "";
+  const sslParam = kv.sslmode?.trim() ? `?sslmode=${encodeURIComponent(kv.sslmode.trim())}` : "";
+  return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}${port}${dbPath}${sslParam}`;
+}
+
 export function normalizeNeonDatabaseUrl(raw?: string): string | null {
   let url = raw?.trim();
   if (!url) return null;
 
-  // .env 줄 전체(KEY=VALUE)나 앞뒤 따옴표·psql 접두사 복사 실수 정제
-  url = url.replace(/^(?:DATABASE_URL|POSTGRES_URL|POSTGRES_PRISMA_URL)\s*=\s*/i, "").trim();
+  // .env 줄 전체(export KEY=VALUE)나 앞뒤 따옴표·psql 접두사 복사 실수 정제
+  url = url.replace(/^export\s+/i, "").trim();
+  url = url.replace(/^(?:DATABASE_URL|POSTGRES_URL|POSTGRES_PRISMA_URL|POSTGRES_URL_NON_POOLING)\s*=\s*/i, "").trim();
   url = url.replace(/^['"]+|['"]+$/g, "").trim();
   if (/^psql\s+/i.test(url)) {
     url = url.replace(/^psql\s+/i, "").replace(/^['"]+|['"]+$/g, "").trim();
   }
+
+  const dsnUrl = tryConvertLibpqDsnToUrl(url);
+  if (dsnUrl) {
+    return dsnUrl;
+  }
+
   // 중복 프로토콜(예: postgresql://postgresql://...) 단일화
   url = url.replace(/^(?:postgres(?:ql)?:\/\/)+/i, "postgresql://");
+
+  // 비밀번호에 미인코딩 특수문자(@, #, ?, [, ], /, 공백 등)가 포함된 경우 authority 재인코딩
+  if (url.startsWith("postgresql://")) {
+    const rest = url.slice("postgresql://".length);
+    const lastAt = rest.lastIndexOf("@");
+    const needsAuthorityFix = (() => {
+      try {
+        new URL(url);
+      } catch {
+        return true;
+      }
+      if (lastAt <= 0) return false;
+      const userInfo = rest.slice(0, lastAt);
+      return /[@#?\[\]\s/]/.test(userInfo);
+    })();
+
+    if (needsAuthorityFix && lastAt > 0) {
+      const userInfo = rest.slice(0, lastAt);
+      const hostAndRest = rest.slice(lastAt + 1);
+      const colonIdx = userInfo.indexOf(":");
+      if (colonIdx > 0) {
+        const user = userInfo.slice(0, colonIdx);
+        const pass = userInfo.slice(colonIdx + 1);
+        const rebuilt = `postgresql://${safeEncodeUserInfoPart(user)}:${safeEncodeUserInfoPart(pass)}@${hostAndRest}`;
+        try {
+          new URL(rebuilt);
+          return rebuilt;
+        } catch {
+          return url;
+        }
+      }
+    }
+  }
+
   return url;
 }
 
@@ -119,10 +191,14 @@ export function getPostgresConfigDiagnostic(): PostgresConfigDiagnostic {
   try {
     parsed = new URL(url);
   } catch {
+    const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(url);
+    const hasAt = url.includes("@");
+    const hasSpace = /\s/.test(url);
+    const hasDsnEquals = /\b(?:host|dbname|user)\s*=/i.test(url);
     return {
       configured: false,
       code: "URL_PARSE_ERROR",
-      detail: "URL 형식으로 파싱할 수 없습니다 (공백·특수문자 URL 인코딩 또는 DSN 형식 여부 확인 필요).",
+      detail: `URL 파싱 실패 (프로토콜(://) ${hasScheme ? "있음" : "없음"}, @ 구분자 ${hasAt ? "있음" : "없음"}, 공백 ${hasSpace ? "있음" : "없음"}, DSN ${hasDsnEquals ? "있음" : "없음"}, 길이 ${url.length}자)`,
     };
   }
 

@@ -23,6 +23,15 @@ try {
   process.env.DATABASE_URL = "postgres://test_user:test_password@db.prisma.io:5432/postgres?sslmode=require";
   assert.equal(isNeonConfigured(), true, "non-Neon PostgreSQL provider host (Prisma Postgres) is accepted");
 
+  process.env.DATABASE_URL = 'export DATABASE_URL="postgresql://test_user:p@ss#1[2]@db.supabase.co:5432/postgres?sslmode=require"';
+  assert.equal(isNeonConfigured(), true, "export KEY= prefix and unencoded password chars must be normalized");
+
+  process.env.DATABASE_URL = "host=aws-0.pooler.supabase.com port=6543 dbname=postgres user=postgres password=secret sslmode=require";
+  assert.equal(isNeonConfigured(), true, "libpq key-value DSN format must be accepted");
+
+  process.env.DATABASE_URL = "./data/news-p0.db";
+  assert.equal(isNeonConfigured(), false, "local file path must be rejected");
+
   process.env.DATABASE_URL = "postgresql://ep-test.us-east-1.aws.neon.tech/testdb?sslmode=require";
   assert.equal(isNeonConfigured(), false, "missing database credentials must be rejected");
   process.env.DATABASE_URL = "postgresql://test_user:test_password@db.example.com/testdb?sslmode=require";
@@ -30,7 +39,7 @@ try {
 
   delete process.env.PUBLISHING_ENABLED;
   assert.equal(isPublishingEnabled(), false, "an unset flag must keep writes disabled");
-  console.log("Publishing control: 7 assertions passed.");
+  console.log("Publishing control: 12 assertions passed.");
 } finally {
   if (previousPublishing === undefined) delete process.env.PUBLISHING_ENABLED;
   else process.env.PUBLISHING_ENABLED = previousPublishing;
