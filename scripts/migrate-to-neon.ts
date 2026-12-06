@@ -91,14 +91,14 @@ CREATE TABLE IF NOT EXISTS pipeline_settings (
 );
 `;
 
-const tableSpecs: Array<{ source: string; target: string; columns: Array<[string, string, boolean?]> }> = [
+const tableSpecs: Array<{ source: string; target: string; columns: Array<[string, string, ("json" | "bool")?]> }> = [
   { source: "pipeline_runs", target: "pipeline_runs", columns: [["id", "id"], ["status", "status"], ["durationMs", "duration_ms"], ["summary", "summary"], ["error", "error"], ["createdAt", "created_at"]] },
-  { source: "pipeline_logs", target: "pipeline_logs", columns: [["id", "id"], ["runId", "run_id"], ["step", "step"], ["stepName", "step_name"], ["level", "level"], ["message", "message"], ["details", "details", true], ["timestamp", "created_at"]] },
-  { source: "pipeline_keywords", target: "pipeline_keywords", columns: [["id", "id"], ["keyword", "keyword"], ["category", "category"], ["source", "source"], ["context", "context"], ["searchIntent", "search_intent"], ["trendScore", "trend_score"], ["searchVolume", "search_volume"], ["isSearchVolumeEstimate", "is_search_volume_estimate", true], ["cpc", "cpc"], ["isCpcEstimate", "is_cpc_estimate", true], ["grade", "grade"], ["score", "score"], ["status", "status"], ["criteriaJson", "criteria_json", true], ["discoveredAt", "discovered_at"], ["evaluatedAt", "evaluated_at"]] },
-  { source: "pipeline_rejected", target: "pipeline_rejected", columns: [["id", "id"], ["runId", "run_id"], ["keyword", "keyword"], ["category", "category"], ["reason", "reason"], ["feedbackJson", "feedback_json", true], ["score", "score"], ["rejectedAt", "rejected_at"]] },
-  { source: "pipeline_api_errors", target: "pipeline_api_errors", columns: [["id", "id"], ["runId", "run_id"], ["endpoint", "endpoint"], ["errorMessage", "error_message"], ["requestData", "request_data", true], ["timestamp", "created_at"]] },
-  { source: "pipeline_content_tasks", target: "pipeline_content_tasks", columns: [["id", "id"], ["keyword", "keyword"], ["status", "status"], ["feedbackJson", "feedback_json", true], ["revisionCount", "revision_count"], ["createdAt", "created_at"], ["updatedAt", "updated_at"]] },
-  { source: "pipeline_settings", target: "pipeline_settings", columns: [["key", "key"], ["value", "value", true], ["updatedAt", "updated_at"], ["updatedBy", "updated_by"]] },
+  { source: "pipeline_logs", target: "pipeline_logs", columns: [["id", "id"], ["runId", "run_id"], ["step", "step"], ["stepName", "step_name"], ["level", "level"], ["message", "message"], ["details", "details", "json"], ["timestamp", "created_at"]] },
+  { source: "pipeline_keywords", target: "pipeline_keywords", columns: [["id", "id"], ["keyword", "keyword"], ["category", "category"], ["source", "source"], ["context", "context"], ["searchIntent", "search_intent"], ["trendScore", "trend_score"], ["searchVolume", "search_volume"], ["isSearchVolumeEstimate", "is_search_volume_estimate", "bool"], ["cpc", "cpc"], ["isCpcEstimate", "is_cpc_estimate", "bool"], ["grade", "grade"], ["score", "score"], ["status", "status"], ["criteriaJson", "criteria_json", "json"], ["discoveredAt", "discovered_at"], ["evaluatedAt", "evaluated_at"]] },
+  { source: "pipeline_rejected", target: "pipeline_rejected", columns: [["id", "id"], ["runId", "run_id"], ["keyword", "keyword"], ["category", "category"], ["reason", "reason"], ["feedbackJson", "feedback_json", "json"], ["score", "score"], ["rejectedAt", "rejected_at"]] },
+  { source: "pipeline_api_errors", target: "pipeline_api_errors", columns: [["id", "id"], ["runId", "run_id"], ["endpoint", "endpoint"], ["errorMessage", "error_message"], ["requestData", "request_data", "json"], ["timestamp", "created_at"]] },
+  { source: "pipeline_content_tasks", target: "pipeline_content_tasks", columns: [["id", "id"], ["keyword", "keyword"], ["status", "status"], ["feedbackJson", "feedback_json", "json"], ["revisionCount", "revision_count"], ["createdAt", "created_at"], ["updatedAt", "updated_at"]] },
+  { source: "pipeline_settings", target: "pipeline_settings", columns: [["key", "key"], ["value", "value", "json"], ["updatedAt", "updated_at"], ["updatedBy", "updated_by"]] },
 ];
 
 function asJsonValue(value: unknown): unknown {
@@ -175,17 +175,23 @@ function logSourceReport(source: ReturnType<typeof readSource>): void {
 async function insertRows(
   client: PoolClient,
   table: string,
-  columns: Array<[string, string, boolean?]>,
+  columns: Array<[string, string, ("json" | "bool")?]>,
   rows: Row[]
 ): Promise<void> {
   if (rows.length === 0) return;
   const targetColumns = columns.map(([, target]) => target);
-  const placeholders = columns.map(([, , json], index) => `$${index + 1}${json ? "::jsonb" : ""}`);
+  const placeholders = columns.map(([, , kind], index) => `$${index + 1}${kind === "json" ? "::jsonb" : ""}`);
   const statement = `INSERT INTO ${table} (${targetColumns.join(", ")}) VALUES (${placeholders.join(", ")}) ON CONFLICT DO NOTHING`;
   for (const row of rows) {
-    const values = columns.map(([source, , json]) => {
+    const values = columns.map(([source, , kind]) => {
       const value = row[source];
-      return json ? (value === null || value === undefined ? null : JSON.stringify(asJsonValue(value))) : value ?? null;
+      if (kind === "json") {
+        return value === null || value === undefined ? null : JSON.stringify(asJsonValue(value));
+      }
+      if (kind === "bool") {
+        return value === null || value === undefined ? null : Boolean(value);
+      }
+      return value ?? null;
     });
     await client.query(statement, values);
   }
@@ -234,7 +240,7 @@ async function applySnapshot(source: ReturnType<typeof readSource>): Promise<voi
       }
     }
 
-    const articleColumns: Array<[string, string, boolean?]> = [
+    const articleColumns: Array<[string, string, ("json" | "bool")?]> = [
       ["id", "id"], ["title", "title"], ["slug", "slug"], ["content", "content"],
       ["summary", "summary"], ["category", "category"], ["metaTitle", "meta_title"],
       ["metaDescription", "meta_description"], ["thumbnailUrl", "thumbnail_url"],
@@ -250,7 +256,7 @@ async function applySnapshot(source: ReturnType<typeof readSource>): Promise<voi
     await insertRows(
       client,
       "publish_queue",
-      [["id", "id"], ["status", "status"], ["payload", "payload", true], ["searchIntent", "search_intent"], ["attempts", "attempts"], ["error", "last_error"], ["processingStartedAt", "processing_started_at"], ["queuedAt", "queued_at"], ["scheduledAt", "scheduled_at"], ["publishedAt", "published_at"], ["rejectedAt", "rejected_at"], ["rejectionReason", "rejection_reason"]],
+      [["id", "id"], ["status", "status"], ["payload", "payload", "json"], ["searchIntent", "search_intent"], ["attempts", "attempts"], ["error", "last_error"], ["processingStartedAt", "processing_started_at"], ["queuedAt", "queued_at"], ["scheduledAt", "scheduled_at"], ["publishedAt", "published_at"], ["rejectedAt", "rejected_at"], ["rejectionReason", "rejection_reason"]],
       source.queue
     );
 
