@@ -45,7 +45,7 @@ export class PipelineStore {
     if (!sql) throw new Error("NEON_REQUIRED: automation lock requires the durable Neon settings table.");
     const rows = await sql`
       INSERT INTO pipeline_settings (key, value, updated_at)
-      VALUES ('automation_lock', jsonb_build_object('token', ${token}, 'expiresAt', (CURRENT_TIMESTAMP + (${leaseSeconds} * INTERVAL '1 second'))::text), CURRENT_TIMESTAMP)
+      VALUES ('automation_lock', jsonb_build_object('token', ${token}::text, 'expiresAt', (CURRENT_TIMESTAMP + (${leaseSeconds}::integer * INTERVAL '1 second'))::text), CURRENT_TIMESTAMP)
       ON CONFLICT (key) DO UPDATE SET
         value = EXCLUDED.value, updated_at = CURRENT_TIMESTAMP
       WHERE COALESCE((pipeline_settings.value->>'expiresAt')::timestamptz, '-infinity'::timestamptz) < CURRENT_TIMESTAMP
