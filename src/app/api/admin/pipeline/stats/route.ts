@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { pipelineStore } from "@/agents/pipelineStore";
 import { getEmergencyStopStatusAsync } from "@/lib/emergencyStop";
 import { verifyAdminAuth } from "@/lib/adminAuth";
-import { isPublishingEnabled } from "@/lib/publishingControl";
-import { getNeonSql, isNeonConfigured } from "@/lib/neonDb";
+import { isPublishingEnabled, isPublishingFlagEnabled } from "@/lib/publishingControl";
+import { ensureNeonSchemaReady, getNeonSql, isNeonConfigured } from "@/lib/neonDb";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,13 @@ export async function GET(req: NextRequest) {
     const auth = verifyAdminAuth(req);
     if (!auth.authorized) {
       return auth.response!;
+    }
+
+    const publishingFlagEnabled = isPublishingFlagEnabled();
+    const databaseConfigured = isNeonConfigured();
+
+    if (databaseConfigured) {
+      await ensureNeonSchemaReady();
     }
 
     const stats = await pipelineStore.getDashboardStatsAsync();
@@ -47,6 +54,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       publishingEnabled: isPublishingEnabled(),
+      publishingFlagEnabled,
+      databaseConfigured,
       stats,
       emergencyStop,
       queueItems,
@@ -59,7 +68,13 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     return NextResponse.json(
-      { success: false, error: errorMsg },
+      {
+        success: false,
+        publishingEnabled: false,
+        publishingFlagEnabled: isPublishingFlagEnabled(),
+        databaseConfigured: isNeonConfigured(),
+        error: errorMsg,
+      },
       { status: 500 }
     );
   }

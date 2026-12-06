@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { isNeonConfigured } from "./neonDb";
 
+/** Publishing flag check independent of database connectivity. */
+export function isPublishingFlagEnabled(): boolean {
+  return process.env.PUBLISHING_ENABLED?.trim().toLowerCase() === "true";
+}
+
 /** Publishing is opt-in. An unset or unrecognized value keeps production read-only. */
 export function isPublishingEnabled(): boolean {
-  return (
-    process.env.PUBLISHING_ENABLED?.trim().toLowerCase() === "true" &&
-    isNeonConfigured()
-  );
+  return isPublishingFlagEnabled() && isNeonConfigured();
 }
 
 export function publishingDisabledResponse() {

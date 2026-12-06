@@ -68,6 +68,9 @@ export default function AdminDashboardPage() {
     updatedBy: string;
   } | null>(null);
   const [publishingEnabled, setPublishingEnabled] = useState<boolean>(false);
+  const [publishingFlagEnabled, setPublishingFlagEnabled] = useState<boolean | null>(null);
+  const [databaseConfigured, setDatabaseConfigured] = useState<boolean | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
   const [automationSettings, setAutomationSettings] = useState({ enabled: true, dailyPublishLimit: 3, dailyApiCallLimit: 30 });
   const isReadOnly = !publishingEnabled;
 
@@ -171,9 +174,12 @@ export default function AdminDashboardPage() {
       const json = await res.json();
       const settingsRes = await adminFetch("/api/admin/pipeline/settings");
       const settingsJson = await settingsRes.json();
+      if (typeof json.publishingFlagEnabled === "boolean") setPublishingFlagEnabled(json.publishingFlagEnabled);
+      if (typeof json.databaseConfigured === "boolean") setDatabaseConfigured(json.databaseConfigured);
       if (settingsJson.success && settingsJson.settings) setAutomationSettings(settingsJson.settings);
       if (json.success) {
         setPublishingEnabled(json.publishingEnabled === true);
+        setStatsError(null);
         setStats(json.stats);
         setEmergencyStop(json.emergencyStop || null);
         setQueueItems(json.queueItems || []);
@@ -184,7 +190,9 @@ export default function AdminDashboardPage() {
         setRecentLogs(json.recentLogs || []);
         setAuthError(null);
       } else {
+        setPublishingEnabled(false);
         if (json.error) {
+          setStatsError(String(json.error));
           console.warn("대시보드 데이터 로드 경고:", json.error);
         }
       }
@@ -205,7 +213,7 @@ export default function AdminDashboardPage() {
       const result = await response.json();
       if (!result.success) throw new Error(result.error || "자동화 설정 저장 실패");
       setAutomationSettings(result.settings);
-      setPipelineMessage("자동화 설정을 Neon에 저장했습니다.");
+      setPipelineMessage("자동화 설정을 PostgreSQL DB에 저장했습니다.");
     } catch (error) {
       setPipelineMessage(error instanceof Error ? error.message : "자동화 설정 저장 실패");
     }
@@ -516,7 +524,11 @@ export default function AdminDashboardPage() {
                   }`}
                 >
                   {isReadOnly
-                    ? "🔒 자동 발행 비활성화 (PUBLISHING_ENABLED=false)"
+                    ? statsError
+                      ? "⚠️ DB 연결 오류 (READ ONLY)"
+                      : publishingFlagEnabled && databaseConfigured === false
+                      ? "🔒 DB 연결 미완료 (DATABASE_URL 확인)"
+                      : "🔒 자동 발행 비활성화 (PUBLISHING_ENABLED=false)"
                     : emergencyStop?.isPaused
                     ? "🚨 전역 발행 긴급 중지 (KILL SWITCH ACTIVATED)"
                     : "✅ 자동 발행 활성 (ACTIVE)"}
@@ -525,7 +537,13 @@ export default function AdminDashboardPage() {
               <p className="text-xs text-slate-300 mt-1">
                 {isReadOnly ? (
                   <span className="text-amber-200">
-                    <strong>환경변수 PUBLISHING_ENABLED가 true가 아니므로 모든 쓰기 작업이 차단되었습니다.</strong> 기사와 대기열 조회는 읽기 전용으로 제공됩니다.
+                    {statsError ? (
+                      <><strong>PostgreSQL 연결 중 오류가 발생했습니다:</strong> {statsError}</>
+                    ) : publishingFlagEnabled && databaseConfigured === false ? (
+                      <><strong>PUBLISHING_ENABLED=true는 활성화되었으나 DATABASE_URL 형식(PostgreSQL 연결 문자열)을 인식하지 못해 읽기 전용 모드입니다.</strong></>
+                    ) : (
+                      <><strong>환경변수 PUBLISHING_ENABLED가 true가 아니므로 모든 쓰기 작업이 차단되었습니다.</strong> 기사와 대기열 조회는 읽기 전용으로 제공됩니다.</>
+                    )}
                   </span>
                 ) : emergencyStop?.isPaused ? (
                   <span className="text-rose-200">

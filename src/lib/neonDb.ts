@@ -1,15 +1,22 @@
-import { neon, Pool, NeonQueryFunction } from "@neondatabase/serverless";
+import { neon, Pool as NeonPool, NeonQueryFunction } from "@neondatabase/serverless";
+import { Pool as PgPool } from "pg";
 
 /**
- * Neon PostgreSQL 서버리스 데이터베이스 커넥터
- * 
- * Vercel Serverless / Edge 및 로컬 환경에서 안전하게 동작하며:
- * - process.env.DATABASE_URL이 설정된 경우 Neon PostgreSQL 풀 연결 제공
+ * PostgreSQL / Neon 데이터베이스 커넥터
+ *
+ * Vercel Serverless 및 로컬 환경에서 동작하며:
+ * - *.neon.tech 호스트: @neondatabase/serverless (HTTP + WebSocket) 사용
+ * - 기타 PostgreSQL 호스트 (Supabase, Vercel Postgres, Prisma Direct, RDS 등): pg Pool 사용
  * - 미설정 시 null 반환 (SQLite Fallback 유지)
  */
 
+export type SqlQueryFunction = NeonQueryFunction<false, false>;
+
+let cachedUrl: string | null = null;
 let neonSql: NeonQueryFunction<false, false> | null = null;
-let neonPool: Pool | null = null;
+let neonPool: NeonPool | null = null;
+let schemaReadyUrl: string | null = null;
+let schemaInitPromise: Promise<boolean> | null = null;
 
 export function normalizeNeonDatabaseUrl(raw?: string): string | null {
   let url = raw?.trim();
@@ -25,6 +32,67 @@ export function normalizeNeonDatabaseUrl(raw?: string): string | null {
   return url;
 }
 
+function isPlaceholderHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  if (!lower.includes(".")) return true;
+  return (
+    lower === "example.com" ||
+    lower === "example.org" ||
+    lower === "example.net" ||
+    lower.endsWith(".example.com") ||
+    lower.endsWith(".example.org") ||
+    lower.endsWith(".example.net") ||
+    lower.endsWith(".invalid") ||
+    lower.endsWith(".test") ||
+    lower.endsWith(".localhost")
+  );
+}
+
+function isNeonTechHost(url: string): boolean {
+  try {
+    return new URL(url).hostname.toLowerCase().endsWith(".neon.tech");
+  } catch {
+    return false;
+  }
+}
+
+function createPgPool(connectionString: string): PgPool {
+  const parsed = new URL(connectionString);
+  const sslMode = parsed.searchParams.get("sslmode")?.toLowerCase();
+  let ssl: boolean | { rejectUnauthorized: boolean } = { rejectUnauthorized: false };
+  if (sslMode === "disable") {
+    ssl = false;
+  } else if (sslMode === "verify-full" || sslMode === "verify-ca") {
+    ssl = { rejectUnauthorized: true };
+  }
+  if (sslMode && sslMode !== "verify-full" && sslMode !== "verify-ca") {
+    parsed.searchParams.delete("sslmode");
+  }
+
+  return new PgPool({
+    connectionString: parsed.toString(),
+    ssl,
+    max: 5,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+  });
+}
+
+function createPgSqlWrapper(pool: PgPool): NeonQueryFunction<false, false> {
+  const tagFn = async (
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ): Promise<Record<string, unknown>[]> => {
+    let text = strings[0] ?? "";
+    for (let i = 0; i < values.length; i++) {
+      text += `$${i + 1}${strings[i + 1] ?? ""}`;
+    }
+    const res = await pool.query(text, values);
+    return res.rows as Record<string, unknown>[];
+  };
+  return tagFn as unknown as NeonQueryFunction<false, false>;
+}
+
 export function isNeonConfigured(): boolean {
   const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL);
   if (!url) return false;
@@ -33,7 +101,8 @@ export function isNeonConfigured(): boolean {
     const parsed = new URL(url);
     return (
       (parsed.protocol === "postgres:" || parsed.protocol === "postgresql:") &&
-      parsed.hostname.endsWith(".neon.tech") &&
+      Boolean(parsed.hostname) &&
+      !isPlaceholderHostname(parsed.hostname) &&
       Boolean(parsed.username) &&
       Boolean(parsed.password) &&
       parsed.pathname.length > 1
@@ -43,20 +112,44 @@ export function isNeonConfigured(): boolean {
   }
 }
 
+export const isPostgresConfigured = isNeonConfigured;
+
+function resetCacheIfUrlChanged(url: string): void {
+  if (cachedUrl !== url) {
+    cachedUrl = url;
+    neonSql = null;
+    neonPool = null;
+    schemaReadyUrl = null;
+    schemaInitPromise = null;
+  }
+}
+
 export function getNeonSql(): NeonQueryFunction<false, false> | null {
   if (!isNeonConfigured()) return null;
+  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
+  resetCacheIfUrlChanged(url);
+
   if (!neonSql) {
-    const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
-    neonSql = neon(url);
+    if (isNeonTechHost(url)) {
+      neonSql = neon(url);
+    } else {
+      const pool = getNeonPool() as unknown as PgPool | null;
+      if (!pool) return null;
+      neonSql = createPgSqlWrapper(pool);
+    }
   }
   return neonSql;
 }
 
-export function getNeonPool(): Pool | null {
+export function getNeonPool(): NeonPool | null {
   if (!isNeonConfigured()) return null;
+  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
+  resetCacheIfUrlChanged(url);
+
   if (!neonPool) {
-    const connectionString = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
-    neonPool = new Pool({ connectionString });
+    neonPool = isNeonTechHost(url)
+      ? new NeonPool({ connectionString: url })
+      : (createPgPool(url) as unknown as NeonPool);
   }
   return neonPool;
 }
@@ -76,6 +169,7 @@ CREATE TABLE IF NOT EXISTS articles (
   meta_description TEXT,
   thumbnail_url TEXT,
   source_url TEXT,
+  faq TEXT,
   cta_type TEXT DEFAULT 'general',
   image_theme TEXT,
   highlight_badge TEXT,
@@ -99,6 +193,7 @@ CREATE TABLE IF NOT EXISTS publish_queue (
   last_error TEXT,
   processing_started_at TIMESTAMPTZ,
   queued_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  scheduled_at TIMESTAMPTZ,
   published_at TIMESTAMPTZ,
   rejected_at TIMESTAMPTZ,
   rejection_reason TEXT
@@ -146,15 +241,55 @@ CREATE TABLE IF NOT EXISTS pipeline_keywords (
   evaluated_at TIMESTAMPTZ
 );
 
+CREATE TABLE IF NOT EXISTS pipeline_rejected (
+  id TEXT PRIMARY KEY,
+  run_id TEXT,
+  keyword TEXT NOT NULL,
+  category TEXT,
+  reason TEXT,
+  feedback_json JSONB,
+  score NUMERIC,
+  rejected_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pipeline_api_errors (
+  id TEXT PRIMARY KEY,
+  run_id TEXT,
+  endpoint TEXT,
+  error_message TEXT,
+  request_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pipeline_content_tasks (
+  id TEXT PRIMARY KEY,
+  keyword TEXT NOT NULL,
+  status TEXT NOT NULL,
+  feedback_json JSONB,
+  revision_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS pipeline_settings (
   key TEXT PRIMARY KEY,
   value JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+  updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  updated_by TEXT
 );
+
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS faq TEXT;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS cta_type TEXT DEFAULT 'general';
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS image_theme TEXT;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS highlight_badge TEXT;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS card_title TEXT;
+ALTER TABLE articles ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'PUBLISHED';
+ALTER TABLE publish_queue ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMPTZ;
+ALTER TABLE pipeline_settings ADD COLUMN IF NOT EXISTS updated_by TEXT;
 `;
 
 /**
- * Neon PostgreSQL 데이터베이스 스키마 초기화 함수
+ * PostgreSQL 데이터베이스 스키마 초기화 함수
  */
 export async function initializeNeonSchema(): Promise<boolean> {
   const pool = getNeonPool();
@@ -172,7 +307,27 @@ export async function initializeNeonSchema(): Promise<boolean> {
     }
     return true;
   } catch (err) {
-    console.error("[Neon DB] 스키마 초기화 실패:", err);
+    console.error("[Postgres DB] 스키마 초기화 실패:", err);
     throw err;
   }
+}
+
+export async function ensureNeonSchemaReady(): Promise<boolean> {
+  if (!isNeonConfigured()) return false;
+  const url = normalizeNeonDatabaseUrl(process.env.DATABASE_URL)!;
+  resetCacheIfUrlChanged(url);
+
+  if (schemaReadyUrl === url) return true;
+  if (!schemaInitPromise) {
+    schemaInitPromise = initializeNeonSchema()
+      .then((ok) => {
+        if (ok) schemaReadyUrl = url;
+        return ok;
+      })
+      .catch((err) => {
+        schemaInitPromise = null;
+        throw err;
+      });
+  }
+  return schemaInitPromise;
 }

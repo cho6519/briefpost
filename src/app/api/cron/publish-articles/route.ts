@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { AgentPipeline } from "@/agents/pipeline";
 import { verifyCronAuth } from "@/lib/cronAuth";
 import { isPublishingPausedAsync } from "@/lib/emergencyStop";
-import { isNeonConfigured, getNeonSql } from "@/lib/neonDb";
+import { ensureNeonSchemaReady, isNeonConfigured, getNeonSql } from "@/lib/neonDb";
 import getDatabase from "@/lib/db";
 import { isPublishingEnabled } from "@/lib/publishingControl";
 import { getAutomationSettings } from "@/lib/automationSettings";
@@ -194,6 +194,7 @@ async function handlePublishCron(request: NextRequest) {
       });
     }
 
+    await ensureNeonSchemaReady();
     const automationSettings = await getAutomationSettings();
     if (!automationSettings.enabled) {
       return NextResponse.json({ success: true, skipped: true, reason: "AUTOMATION_DISABLED" });
