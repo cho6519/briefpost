@@ -31,8 +31,12 @@ jobs:
           AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
           SLOTS: ${{ github.event.inputs.slots || 'tax,finance_policy,finance_trend,operations,digital-work' }}
         run: |
+          RESULTS_FILE="/tmp/slot-results.jsonl"
+          : > "$RESULTS_FILE"
+
           if [ -z "$CRON_SECRET" ]; then
             echo "::error::GitHub Secrets에 CRON_SECRET이 설정되어 있지 않습니다."
+            echo "REPORT_ABORT_REASON=CRON_SECRET_MISSING" >> "$GITHUB_ENV"
             exit 1
           fi
 
@@ -58,6 +62,7 @@ jobs:
             echo "HTTP ${HTTP_CODE}"
             echo "${BODY}"
 
+            SLOT_STATUS="error"
             if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "403" ]; then
               echo "::error::크론 인증 실패 (HTTP ${HTTP_CODE}). Vercel과 GitHub의 CRON_SECRET 일치 여부 및 Vercel 재배포 여부를 확인하세요."
               ERROR_COUNT=$((ERROR_COUNT + 1))
@@ -66,19 +71,36 @@ jobs:
               ERROR_COUNT=$((ERROR_COUNT + 1))
             elif echo "$BODY" | grep -q '"reason":"DAILY_PUBLISH_LIMIT"'; then
               LIMIT_SKIPPED_COUNT=$((LIMIT_SKIPPED_COUNT + 1))
+              SLOT_STATUS="limit_skipped"
             elif echo "$BODY" | grep -q '"skipped":true'; then
               echo "::warning::슬롯 ${SLOT_TRIMMED} 스킵됨: ${BODY}"
               ERROR_COUNT=$((ERROR_COUNT + 1))
+              SLOT_STATUS="skipped"
             elif echo "$BODY" | grep -q '"success":true'; then
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+              SLOT_STATUS="success"
             else
               echo "::warning::슬롯 ${SLOT_TRIMMED} 발행 실패: ${BODY}"
               ERROR_COUNT=$((ERROR_COUNT + 1))
             fi
 
+            jq -nc \
+              --arg slot "$SLOT_TRIMMED" \
+              --arg httpCode "$HTTP_CODE" \
+              --arg status "$SLOT_STATUS" \
+              --arg rawBody "$BODY" \
+              '{slot: $slot, httpCode: $httpCode, status: $status, rawBody: $rawBody}' >> "$RESULTS_FILE"
+
             # 동시 실행 락 경합 및 API 과부하 방지를 위한 5초 대기
             sleep 5
           done
+
+          {
+            echo "REPORT_TOTAL_SLOTS=${#SLOT_LIST[@]}"
+            echo "REPORT_SUCCESS_COUNT=${SUCCESS_COUNT}"
+            echo "REPORT_LIMIT_SKIPPED_COUNT=${LIMIT_SKIPPED_COUNT}"
+            echo "REPORT_ERROR_COUNT=${ERROR_COUNT}"
+          } >> "$GITHUB_ENV"
 
           echo "================================================"
           echo "아침 자동 발행 완료: 총 ${SUCCESS_COUNT}/${#SLOT_LIST[@]} 슬롯 정상 처리 (한도 스킵: ${LIMIT_SKIPPED_COUNT}, 오류/미달: ${ERROR_COUNT})"
@@ -87,3 +109,129 @@ jobs:
             echo "::error::정상 처리된 슬롯이 0건입니다. 위 HTTP 응답과 서버 로그를 확인하세요."
             exit 1
           fi
+
+      - name: 텔레그램 발행 리포트 전송
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://briefpost.kr' }}
+          AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID 시크릿이 설정되지 않아 텔레그램 리포트를 건너뜁니다."
+            exit 0
+          fi
+
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import urllib.request
+          from datetime import datetime, timezone, timedelta
+
+          token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+          chat_id = os.environ["TELEGRAM_CHAT_ID"].strip()
+          site_url = os.environ.get("SITE_URL", "https://briefpost.kr").rstrip("/")
+          run_url = os.environ.get("RUN_URL", "")
+          event_name = os.environ.get("EVENT_NAME", "")
+          auto_publish = os.environ.get("AUTO_PUBLISH", "true")
+          abort_reason = os.environ.get("REPORT_ABORT_REASON", "")
+
+          kst_now = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M KST")
+          total = int(os.environ.get("REPORT_TOTAL_SLOTS", "0") or 0)
+          success_cnt = int(os.environ.get("REPORT_SUCCESS_COUNT", "0") or 0)
+          limit_cnt = int(os.environ.get("REPORT_LIMIT_SKIPPED_COUNT", "0") or 0)
+          err_cnt = int(os.environ.get("REPORT_ERROR_COUNT", "0") or 0)
+
+          if abort_reason:
+            header = "🚨 <b>BriefPost 자동 발행 중단</b>"
+          elif err_cnt > 0 and success_cnt == 0 and limit_cnt == 0:
+            header = "❌ <b>BriefPost 자동 발행 실패 리포트</b>"
+          elif err_cnt > 0:
+            header = "⚠️ <b>BriefPost 자동 발행 부분 완료</b>"
+          else:
+            header = "📰 <b>BriefPost 자동 발행 리포트</b>"
+
+          lines = [
+            header,
+            f"🕒 {html.escape(kst_now)} ({html.escape(event_name)} · autoPublish={html.escape(auto_publish)})",
+          ]
+
+          if abort_reason:
+            lines.append(f"사유: <code>{html.escape(abort_reason)}</code>")
+          else:
+            lines.append(f"요약: 성공 <b>{success_cnt}/{total}</b> · 한도스킵 {limit_cnt} · 실패 {err_cnt}")
+
+          results_path = "/tmp/slot-results.jsonl"
+          if os.path.exists(results_path):
+            lines.append("")
+            with open(results_path, "r", encoding="utf-8") as f:
+              for raw_line in f:
+                raw_line = raw_line.strip()
+                if not raw_line:
+                  continue
+                rec = json.loads(raw_line)
+                slot = rec.get("slot", "")
+                status = rec.get("status", "error")
+                http_code = rec.get("httpCode", "")
+                body_obj = {}
+                try:
+                  body_obj = json.loads(rec.get("rawBody") or "{}")
+                except Exception:
+                  body_obj = {}
+
+                if status == "success":
+                  q = body_obj.get("queueItem") or {}
+                  headline = q.get("headline") or body_obj.get("seedKeyword") or "제목 없음"
+                  rel_url = body_obj.get("url") or ""
+                  cat = body_obj.get("category") or ""
+                  dur_ms = body_obj.get("durationMs")
+                  dur_txt = f"{dur_ms / 1000:.1f}s" if isinstance(dur_ms, (int, float)) else ""
+                  meta = ", ".join(x for x in [cat, dur_txt] if x)
+                  if rel_url:
+                    full_url = f"{site_url}{rel_url}" if rel_url.startswith("/") else rel_url
+                    title_part = f'<a href="{html.escape(full_url)}">{html.escape(str(headline))}</a>'
+                  else:
+                    title_part = html.escape(str(headline))
+                  lines.append(f"✅ <b>[{html.escape(slot)}]</b> {title_part}" + (f" ({html.escape(meta)})" if meta else ""))
+                elif status == "limit_skipped":
+                  limit_val = body_obj.get("limit", 5)
+                  lines.append(f"⏭️ <b>[{html.escape(slot)}]</b> 일일 발행 한도({html.escape(str(limit_val))}건) 도달 스킵")
+                elif status == "skipped":
+                  reason = body_obj.get("reason") or "SKIPPED"
+                  lines.append(f"⏸️ <b>[{html.escape(slot)}]</b> 스킵 (<code>{html.escape(str(reason))}</code>)")
+                else:
+                  rej = (body_obj.get("rejection") or {}).get("reason")
+                  err_msg = body_obj.get("error") or body_obj.get("message") or rej or (rec.get("rawBody") or "")[:120]
+                  lines.append(f"❌ <b>[{html.escape(slot)}]</b> HTTP {html.escape(str(http_code))} · {html.escape(str(err_msg)[:140])}")
+
+          if run_url:
+            lines.append("")
+            lines.append(f'🔎 <a href="{html.escape(run_url)}">GitHub Actions 실행 로그</a>')
+
+          message = "\n".join(lines)
+          if len(message) > 3950:
+            message = message[:3900] + "\n...(일부 생략)"
+
+          payload = json.dumps({
+            "chat_id": chat_id,
+            "text": message,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+          )
+          try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+              print(f"Telegram API HTTP {resp.status}")
+          except Exception as exc:
+            print(f"::warning::텔레그램 리포트 전송 실패: {type(exc).__name__}")
+          PY
