@@ -233,8 +233,9 @@ export function getAllLegacyCategoryAliases(): string[] {
 
 /**
  * 글별 고유 썸네일/커버 이미지 해석기:
- * 1) DB의 thumbnailUrl이 로컬 에디토리얼 경로(/images/...)이면 우선 사용
- * 2) 주제/슬러그 해시 기반으로 필러별 커스텀 PNG/SVG 에디토리얼 일러스트 풀에서 분산 매칭
+ * 1) DB의 thumbnailUrl이 사전 생성된 개별 썸네일(/images/thumbs/...) 또는 동적 생성 경로(/api/thumb...)이면 우선 사용
+ * 2) 신규 발행 글이나 미지정 글은 네이버 블로그형 실사+KPI 동적 생성 엔드포인트(/api/thumb?slug=...)로 자동 연결
+ * 3) 슬러그가 없을 때만 필러별 정적 배경 풀로 폴백
  */
 export function getCategoryCoverImage(
   category: string,
@@ -242,8 +243,15 @@ export function getCategoryCoverImage(
   title = "",
   dbThumbnailUrl?: string | null
 ): string {
-  if (dbThumbnailUrl && dbThumbnailUrl.startsWith("/images/")) {
+  if (
+    dbThumbnailUrl &&
+    (dbThumbnailUrl.startsWith("/images/thumbs/") || dbThumbnailUrl.startsWith("/api/thumb"))
+  ) {
     return dbThumbnailUrl;
+  }
+
+  if (slug && slug.trim().length > 0) {
+    return `/api/thumb?slug=${encodeURIComponent(slug.trim())}`;
   }
 
   const lower = `${title} ${slug}`.toLowerCase();

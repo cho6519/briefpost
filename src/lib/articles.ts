@@ -972,7 +972,7 @@ export async function createArticleAsync(input: CreateArticleInput): Promise<Art
       ) VALUES (
         ${input.title}, ${input.slug}, ${input.content}, ${input.summary || null},
         ${input.category}, ${input.metaTitle || input.title},
-        ${input.metaDescription || input.summary || null}, ${input.thumbnailUrl || null},
+        ${input.metaDescription || input.summary || null}, ${input.thumbnailUrl || `/api/thumb?slug=${encodeURIComponent(input.slug)}`},
         ${input.sourceUrl || null}, ${input.faq || null}, ${input.ctaType || "general"},
         ${input.imageTheme || null}, ${input.highlightBadge || null},
         ${input.card_title || null}, 'PUBLISHED', ${input.createdAt || new Date().toISOString()}
