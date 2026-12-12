@@ -101,16 +101,13 @@ export function estimateReadingMinutes(content: string): number {
 }
 
 const BLOG_TAG_DICTIONARY: Array<{ tag: string; slug: string; patterns: RegExp[] }> = [
-  { tag: "정책자금", slug: "policy-fund", patterns: [/정책자금/, /경영안정자금/, /소진공/] },
-  { tag: "대환대출", slug: "refinance-loan", patterns: [/대환대출/, /저금리/, /이차보전/] },
-  { tag: "정부지원금", slug: "gov-subsidy", patterns: [/지원금/, /보조금/, /바우처/] },
-  { tag: "에너지바우처", slug: "energy-voucher", patterns: [/에너지바우처/, /전기요금/, /난방비/] },
-  { tag: "부가가치세", slug: "vat", patterns: [/부가가치세/, /부가세/, /간이과세/, /매입세액/] },
-  { tag: "종합소득세", slug: "income-tax", patterns: [/종합소득세/, /필요경비/, /절세/] },
+  { tag: "부가가치세", slug: "vat", patterns: [/부가가치세/, /부가세/, /간이과세/, /매입세액/, /세금계산서/] },
+  { tag: "종합소득세·법인", slug: "income-tax", patterns: [/종합소득세/, /필요경비/, /1인\s*법인/, /프리랜서/, /절세/] },
   { tag: "노란우산공제", slug: "yellow-umbrella", patterns: [/노란우산/] },
-  { tag: "4대보험·인건비", slug: "labor-insurance", patterns: [/4대보험/, /두루누리/, /주휴수당/, /고용보험/, /일자리도약/] },
-  { tag: "폐업·재기지원", slug: "restart-support", patterns: [/폐업/, /점포\s*철거/, /희망리턴/, /새출발기금/, /재기/] },
-  { tag: "스마트상점·AI", slug: "smart-store-ai", patterns: [/스마트상점/, /키오스크/, /AI/i, /ICT/i, /디지털/] },
+  { tag: "정책자금·대출", slug: "policy-fund", patterns: [/정책자금/, /경영안정자금/, /소진공/, /대환대출/, /저금리/] },
+  { tag: "1인사업자·4대보험", slug: "labor-insurance", patterns: [/4대보험/, /두루누리/, /주휴수당/, /고용보험/, /건강보험/, /산재보험/] },
+  { tag: "폐업·임대차", slug: "restart-support", patterns: [/폐업/, /점포\s*철거/, /희망리턴/, /새출발기금/, /임대차/] },
+  { tag: "AI·경영자동화", slug: "smart-store-ai", patterns: [/스마트상점/, /키오스크/, /AI/i, /자동화/, /소상공인365/, /ERP/i, /스마트플레이스/] },
 ];
 
 export function extractArticleTags(article: Pick<Article, "title" | "category" | "summary">): Array<{ tag: string; slug: string }> {

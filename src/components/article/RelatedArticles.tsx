@@ -43,7 +43,7 @@ export default function RelatedArticles({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {articles.slice(0, 3).map((item) => {
           const itemCategory = resolveBlogCategory(item.category, item.title);
-          const coverSrc = getCategoryCoverImage(item.category, item.slug, item.title);
+          const coverSrc = getCategoryCoverImage(item.category, item.slug, item.title, item.thumbnailUrl);
           const readMin = estimateReadingMinutes(item.content);
           const itemDate = new Date(item.updatedAt || item.createdAt).toLocaleDateString("ko-KR", {
             month: "short",

@@ -15,10 +15,15 @@ export async function generateMetadata({ params }: TagPageProps): Promise<Metada
   const { slug } = await params;
   const entry = getTagDictionary().find((t) => t.slug === slug);
   const tagLabel = entry ? entry.tag : "소상공인 실무";
+  const { listing } = await getArticlesByTagAsync(slug, { page: 1, limit: 3 });
 
   return {
     title: `#${tagLabel} 관련 가이드 모아보기`,
     description: `${tagLabel} 관련 실전 신청 방법, 자격 요건, 계산 및 절세 가이드를 모아 확인하세요.`,
+    robots:
+      listing.total < 3
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     alternates: {
       canonical: `${getSiteUrl()}/tag/${slug}`,
     },

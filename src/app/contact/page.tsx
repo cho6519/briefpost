@@ -12,7 +12,7 @@ export default function ContactPage() {
     <article className="mx-auto max-w-2xl py-6 sm:py-10 space-y-8">
       <header className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-6">
         <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
-          CONTACT DESK
+          CONTACT BRIEFPOST
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
           독자 피드백 및 문의하기

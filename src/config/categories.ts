@@ -19,23 +19,30 @@ export interface BlogCategoryConfig {
 export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
   {
     slug: "tax",
-    name: "세무·절세 가이드",
+    name: "세무·절세 실무",
     shortName: "세무·절세",
     eyebrow: "TAX & ACCOUNTING",
-    description: "부가가치세, 종합소득세, 노란우산공제, 적격증빙 등 사업자가 꼭 챙겨야 할 합법적 절세 실무를 정리합니다.",
-    seoTitle: "세무·절세 가이드 — 부가세·종소세·노란우산 실무",
-    seoDescription: "소상공인·개인사업자 부가가치세, 종합소득세 신고 방법과 경비처리·세액공제 실전 가이드를 확인하세요.",
-    accentColor: "#059669",
+    description:
+      "부가가치세, 종합소득세, 1인 법인 전환 손익, 적격증빙과 매입세액 불공제 기준 등 사업자 세무 실무를 다룹니다.",
+    seoTitle: "세무·절세 실무 — 부가세·종소세·법인전환 가이드",
+    seoDescription:
+      "개인사업자·프리랜서·소상공인을 위한 부가가치세 신고, 종합소득세 경비처리, 노란우산공제 및 가산세 예방 실무 가이드를 제공합니다.",
+    accentColor: "#047857",
     badgeBg: "bg-emerald-50 dark:bg-emerald-950/50",
-    badgeText: "text-emerald-700 dark:text-emerald-300",
+    badgeText: "text-emerald-800 dark:text-emerald-300",
     coverImages: [
+      "/images/editorial/pillar-tax.jpg",
+      "/images/covers/tax-calc.svg",
+      "/images/covers/tax-guide.svg",
       "/images/posts/tax-vat.jpg",
       "/images/posts/tax-income.jpg",
     ],
     recommendedToolSlug: "vat-estimator",
     recommendedToolLabel: "부가가치세 간이 예상 계산기",
-    ymylNotice: "본 세무 가이드는 국세청 및 관련 법령 안내를 바탕으로 작성된 일반 정보입니다. 업종, 과세유형, 사업장 현황에 따라 세액이 달라지므로 신고 전 홈택스 또는 세무 전문가의 확인을 권장합니다.",
+    ymylNotice:
+      "본 세무 콘텐츠는 국세청 안내 및 현행 세법 기준을 토대로 정리한 일반 실무 정보입니다. 과세유형, 업종코드, 공제 요건에 따라 실제 세액이 달라질 수 있으므로 신고 전 홈택스 또는 세무 대리인의 최종 확인을 권장합니다.",
     aliases: [
+      "세무·절세 실무",
       "세무·절세 가이드",
       "세무·절세",
       "세금·절세",
@@ -50,32 +57,36 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
   },
   {
     slug: "finance",
-    name: "정책자금·사업자금융",
+    name: "사업자 금융·정책자금",
     shortName: "정책자금·금융",
     eyebrow: "FINANCE & FUNDING",
-    description: "소상공인 정책자금, 저금리 대환대출, 정부지원 바우처, 신용보증 조건과 서류 준비 전략을 비교합니다.",
-    seoTitle: "정책자금·사업자금융 — 대출 금리 비교 및 지원금 가이드",
-    seoDescription: "소상공인시장진흥공단 정책자금, 대환대출, 정부지원금·바우처 자격 요건과 신청 절차를 알기 쉽게 안내합니다.",
-    accentColor: "#2563EB",
-    badgeBg: "bg-blue-50 dark:bg-blue-950/50",
-    badgeText: "text-blue-700 dark:text-blue-300",
+    description:
+      "소상공인 정책자금 직접대출, 정책우선도평가 대비, 저금리 대환대출, 새출발기금과 신용보증 심사 구조를 비교 분석합니다.",
+    seoTitle: "사업자 금융·정책자금 — 대출 금리 비교 및 지원제도 가이드",
+    seoDescription:
+      "소상공인시장진흥공단 정책자금, 대환대출, 신용보증, 채무조정 제도의 자격 조건과 심사 탈락 예방 기준을 상세히 정리합니다.",
+    accentColor: "#0F2942",
+    badgeBg: "bg-slate-100 dark:bg-slate-800",
+    badgeText: "text-[#0F2942] dark:text-sky-300",
     coverImages: [
+      "/images/editorial/pillar-finance.jpg",
+      "/images/covers/finance-fund.svg",
+      "/images/covers/finance-loan.svg",
       "/images/posts/finance-policy.jpg",
       "/images/posts/loan-refinance.jpg",
-      "/images/posts/finance-voucher.jpg",
-      "/images/posts/energy-utility.jpg",
     ],
     recommendedToolSlug: "loan-calculator",
     recommendedToolLabel: "대환대출 이자 절감 계산기",
-    ymylNotice: "금융·정책자금 조건(금리, 한도, 예산 소진 여부)은 공고 시점과 신용 상태에 따라 수시로 변동됩니다. 신청 전 소상공인정책자금 공식 누리집 또는 취급 금융기관 공고를 반드시 확인하세요.",
+    ymylNotice:
+      "정책자금 및 사업자 금융 조건(금리, 한도, 예산 소진 여부)은 분기별 공고와 신용등급에 따라 수시로 변경됩니다. 신청 전 소상공인24 및 소상공인정책자금 공식 공고를 반드시 확인하시기 바랍니다.",
     aliases: [
+      "사업자 금융·정책자금",
       "정책자금·사업자금융",
       "정책자금·금융",
       "정책자금·대출",
       "정책자금/대출",
       "정책자금",
       "소상공인 정책자금",
-      "소상공인 정책자금·직접/대리 대출",
       "소상공인 대출",
       "대출",
       "정책·지원금",
@@ -90,23 +101,30 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
   },
   {
     slug: "operations",
-    name: "노무·매장운영 실무",
-    shortName: "노무·매장운영",
-    eyebrow: "LABOR & OPERATIONS",
-    description: "4대보험·두루누리 지원, 주휴수당·근로계약, 매장 고정비 절감부터 폐업·재기지원까지 매장 실무를 다룹니다.",
-    seoTitle: "노무·매장운영 실무 — 인건비·4대보험·재기지원 가이드",
-    seoDescription: "소상공인 4대보험 지원, 알바 주휴수당 계산, 근로계약, 폐업 점포철거비·희망리턴패키지 실무 정보를 확인하세요.",
-    accentColor: "#D97706",
+    name: "노무·1인사업자 운영",
+    shortName: "노무·운영",
+    eyebrow: "LABOR & SOLO BIZ",
+    description:
+      "2026년 최저임금 10,320원 기준 주휴수당, 1인 사업자 건강보험·산재·고용보험, 상가임대차보호법, 폐업·재기 절차를 다룹니다.",
+    seoTitle: "노무·1인사업자 운영 — 인건비·4대보험·임대차 실무 가이드",
+    seoDescription:
+      "5인 미만 사업장 근로계약, 주휴수당, 1인 사업자 건보료·산재보험, 두루누리 80% 지원 및 폐업 점포철거 실무를 제공합니다.",
+    accentColor: "#B45309",
     badgeBg: "bg-amber-50 dark:bg-amber-950/50",
-    badgeText: "text-amber-700 dark:text-amber-300",
+    badgeText: "text-amber-800 dark:text-amber-300",
     coverImages: [
+      "/images/editorial/pillar-operations.svg",
+      "/images/covers/operations-labor.svg",
+      "/images/covers/operations-store.svg",
       "/images/posts/operations-labor.jpg",
       "/images/posts/operations-restart.jpg",
     ],
     recommendedToolSlug: "weekly-holiday-pay",
-    recommendedToolLabel: "알바 주휴수당·인건비 계산기",
-    ymylNotice: "근로기준법·4대보험 및 재기지원 제도는 상시근로자 수와 가입 이력에 따라 적용 기준이 다릅니다. 최종 노무·지원금 판단 전 고용노동부(고용24) 또는 소진공 공식 안내를 확인하시기 바랍니다.",
+    recommendedToolLabel: "주휴수당·실질 시급 계산기",
+    ymylNotice:
+      "근로기준법·4대보험 및 임대차·재기지원 규정은 상시근로자 수, 가입 이력, 환산보증금에 따라 적용이 달라집니다. 개별 노무·법률 판단은 고용노동부(1350) 및 노무사 상담을 우선하시기 바랍니다.",
     aliases: [
+      "노무·1인사업자 운영",
       "노무·매장운영 실무",
       "노무·매장운영",
       "인건비·4대보험",
@@ -122,24 +140,30 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
   },
   {
     slug: "digital-work",
-    name: "디지털·AI 장사 실무",
-    shortName: "디지털·AI 실무",
-    eyebrow: "DIGITAL & AI WORKFLOW",
-    description: "스마트상점 바우처, 네이버 스마트플레이스 운영, 소상공인을 위한 AI 업무 자동화와 온라인 판로 확장을 안내합니다.",
-    seoTitle: "디지털·AI 장사 실무 — 스마트상점·업무 자동화 가이드",
-    seoDescription: "1인 사업자와 소상공인을 위한 스마트상점 지원사업, AI 도구 활용법, 온라인 마케팅 실무 가이드를 제공합니다.",
-    accentColor: "#7C3AED",
-    badgeBg: "bg-violet-50 dark:bg-violet-950/50",
-    badgeText: "text-violet-700 dark:text-violet-300",
+    name: "AI·디지털 경영 자동화",
+    shortName: "AI·디지털 경영",
+    eyebrow: "AX & AUTOMATION",
+    description:
+      "소상공인365 AI 활용, 영수증·세무 정리 자동화, 클라우드 ERP·POS 비용 비교, 스마트플레이스 및 키오스크 도입 실무를 안내합니다.",
+    seoTitle: "AI·디지털 경영 자동화 — 1인기업·소상공인 AX 실전 가이드",
+    seoDescription:
+      "소상공인과 1인 사업자를 위한 AI 업무 자동화, 클라우드 ERP 비교, 스마트상점 국비지원 및 온라인 채널 운영 실무를 다룹니다.",
+    accentColor: "#4338CA",
+    badgeBg: "bg-indigo-50 dark:bg-indigo-950/50",
+    badgeText: "text-indigo-800 dark:text-indigo-300",
     coverImages: [
+      "/images/editorial/pillar-digital.svg",
+      "/images/covers/digital-ai.svg",
+      "/images/covers/digital-store.svg",
       "/images/posts/digital-smartstore.jpg",
       "/images/posts/digital-marketing.jpg",
-      "/images/posts/digital-local.jpg",
     ],
-    recommendedToolSlug: "durunuri-calculator",
-    recommendedToolLabel: "두루누리 4대보험 지원금 계산기",
-    ymylNotice: "디지털 도구 요금제와 정부 스마트상점 지원 조건은 공급사 및 연도별 모집 공고에 따라 변경될 수 있습니다. 도입 전 공식 안내 페이지를 통해 최신 조건을 확인해 주세요.",
+    recommendedToolSlug: "ai-roi-calculator",
+    recommendedToolLabel: "AI 업무 자동화 절감액 계산기",
+    ymylNotice:
+      "클라우드 소프트웨어 요금제, 플랫폼 수수료 및 정부 디지털 바우처 지원 비율은 공급사 정책과 연도별 공고에 따라 변동됩니다. 도입 전 공식 홈페이지의 최신 약관과 단가를 확인해 주세요.",
     aliases: [
+      "AI·디지털 경영 자동화",
       "디지털·AI 장사 실무",
       "디지털·AI 실무",
       "테크·IT",
@@ -168,12 +192,11 @@ export function getBlogCategoryBySlug(slug: string): BlogCategoryConfig | undefi
 }
 
 /**
- * DB에 저장된 다양한 레거시 카테고리 문자열을 4대 핵심 블로그 카테고리로 정규화합니다.
+ * DB에 저장된 레거시/현재 카테고리 문자열을 4대 핵심 블로그 카테고리로 정규화합니다.
  */
 export function resolveBlogCategory(rawCategory?: string | null, title = ""): BlogCategoryConfig {
   const normalizedTitle = title.toLowerCase();
-  // 스마트상점·AI·디지털 실무 주제는 디지털 카테고리로 우선 분류
-  if (/스마트상점|키오스크|ai\s*도우미|디지털|자동화|스마트스토어|ict/i.test(normalizedTitle)) {
+  if (/스마트상점|키오스크|테이블오더|ai\s*도우미|ai\s*자동화|소상공인365|디지털|자동화|스마트플레이스|스마트스토어|배달앱|클라우드\s*erp|crm|saas/i.test(normalizedTitle)) {
     return SLUG_MAP.get("digital-work")!;
   }
 
@@ -185,10 +208,10 @@ export function resolveBlogCategory(rawCategory?: string | null, title = ""): Bl
     if (key.includes("세금") || key.includes("절세") || key.includes("세무") || key.includes("부가세")) {
       return SLUG_MAP.get("tax")!;
     }
-    if (key.includes("인건비") || key.includes("보험") || key.includes("폐업") || key.includes("재기") || key.includes("고용")) {
+    if (key.includes("인건비") || key.includes("보험") || key.includes("폐업") || key.includes("재기") || key.includes("고용") || key.includes("노무") || key.includes("임대차")) {
       return SLUG_MAP.get("operations")!;
     }
-    if (key.includes("테크") || key.includes("IT") || key.includes("디지털") || key.includes("AI")) {
+    if (key.includes("테크") || key.includes("IT") || key.includes("디지털") || key.includes("AI") || key.includes("자동화")) {
       return SLUG_MAP.get("digital-work")!;
     }
   }
@@ -208,58 +231,50 @@ export function getAllLegacyCategoryAliases(): string[] {
   return Array.from(set);
 }
 
-export function getCategoryCoverImage(category: string, slug: string, title = ""): string {
+/**
+ * 글별 고유 썸네일/커버 이미지 해석기:
+ * 1) DB의 thumbnailUrl이 로컬 에디토리얼 경로(/images/...)이면 우선 사용
+ * 2) 주제/슬러그 해시 기반으로 필러별 커스텀 PNG/SVG 에디토리얼 일러스트 풀에서 분산 매칭
+ */
+export function getCategoryCoverImage(
+  category: string,
+  slug: string,
+  title = "",
+  dbThumbnailUrl?: string | null
+): string {
+  if (dbThumbnailUrl && dbThumbnailUrl.startsWith("/images/")) {
+    return dbThumbnailUrl;
+  }
+
   const lower = `${title} ${slug}`.toLowerCase();
-
-  // 주제별 맞춤 생성 이미지 우선 매칭
-  if (/부가가치세|부가세|간이과세|매입세액|신용카드|vat/i.test(lower)) {
-    return "/images/posts/tax-vat.jpg";
-  }
-  if (/종합소득세|소득세|노란우산|필요경비|절세/i.test(lower)) {
-    return "/images/posts/tax-income.jpg";
-  }
-  if (/대환|금리|이차보전|융자|포용금융|refinanc/i.test(lower)) {
-    return "/images/posts/loan-refinance.jpg";
-  }
-  if (/에너지바우처|전기요금|난방비|고유가|energy|utility/i.test(lower)) {
-    return "/images/posts/energy-utility.jpg";
-  }
-  if (/바우처|민생|지원금|장려금|보조금|수당/i.test(lower) && !/주휴수당|일자리/.test(lower)) {
-    return "/images/posts/finance-voucher.jpg";
-  }
-  if (/폐업|철거|재기|희망리턴|새출발기금|채무조정|closure|demolition/i.test(lower)) {
-    return "/images/posts/operations-restart.jpg";
-  }
-  if (/주휴수당|근로기준|4대보험|두루누리|고용|일자리|인건비/i.test(lower)) {
-    return "/images/posts/operations-labor.jpg";
-  }
-  if (/스마트상점|키오스크|스마트오더|kiosk/i.test(lower)) {
-    return "/images/posts/digital-smartstore.jpg";
-  }
-  if (/글로컬|로컬|수출|스마트플레이스|시장|상권/i.test(lower)) {
-    return "/images/posts/digital-local.jpg";
-  }
-  if (/ai|ict|자동화|디지털|r&d/i.test(lower)) {
-    return "/images/posts/digital-marketing.jpg";
-  }
-
   const resolved = resolveBlogCategory(category, title);
-  const pool = resolved.coverImages;
+
   let hash = 0;
   for (let i = 0; i < slug.length; i++) {
     hash = (hash * 31 + slug.charCodeAt(i)) | 0;
   }
-  return pool[Math.abs(hash) % pool.length];
-}
+  const idx = Math.abs(hash);
 
-export function getArticleSecondaryImage(category: string, slug: string, title = ""): string {
-  const primary = getCategoryCoverImage(category, slug, title);
-  const resolved = resolveBlogCategory(category, title);
-  const alternatives = resolved.coverImages.filter((img) => img !== primary);
-  if (alternatives.length > 0) {
-    return alternatives[0];
+  if (/부가가치세|부가세|간이과세|매입세액|세금계산서|vat/i.test(lower)) {
+    const pool = ["/images/editorial/pillar-tax.jpg", "/images/covers/tax-calc.svg", "/images/posts/tax-vat.jpg"];
+    return pool[idx % pool.length];
   }
-  return primary === "/images/posts/finance-policy.jpg"
-    ? "/images/posts/loan-refinance.jpg"
-    : "/images/posts/finance-policy.jpg";
+  if (/종합소득세|소득세|법인|노란우산|필요경비|프리랜서|3\.3%|절세/i.test(lower)) {
+    const pool = ["/images/editorial/pillar-tax.jpg", "/images/covers/tax-guide.svg", "/images/posts/tax-income.jpg"];
+    return pool[idx % pool.length];
+  }
+  if (/대환|금리|이차보전|융자|포용금융|정책자금|refinanc/i.test(lower)) {
+    const pool = ["/images/editorial/pillar-finance.jpg", "/images/covers/finance-loan.svg", "/images/covers/finance-fund.svg", "/images/posts/loan-refinance.jpg"];
+    return pool[idx % pool.length];
+  }
+  if (/스마트상점|키오스크|테이블오더|스마트플레이스|erp|pos|crm|ai|자동화|디지털|소상공인365/i.test(lower)) {
+    const pool = ["/images/editorial/pillar-digital.svg", "/images/covers/digital-ai.svg", "/images/covers/digital-store.svg", "/images/posts/digital-smartstore.jpg"];
+    return pool[idx % pool.length];
+  }
+  if (/주휴수당|근로계약|4대보험|건강보험|산재보험|두루누리|고용|인건비|임대차|폐업|철거|재기|희망리턴|새출발기금/i.test(lower)) {
+    const pool = ["/images/editorial/pillar-operations.svg", "/images/covers/operations-labor.svg", "/images/covers/operations-store.svg", "/images/posts/operations-labor.jpg"];
+    return pool[idx % pool.length];
+  }
+
+  return resolved.coverImages[idx % resolved.coverImages.length];
 }

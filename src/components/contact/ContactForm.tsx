@@ -117,7 +117,7 @@ export default function ContactForm() {
             maxLength={300}
             value={relatedUrl}
             onChange={(e) => setRelatedUrl(e.target.value)}
-            placeholder="https://www.briefpost.kr/blog/..."
+            placeholder="https://briefpost.kr/blog/..."
             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden"
           />
         </label>

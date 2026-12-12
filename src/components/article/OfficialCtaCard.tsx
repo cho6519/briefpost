@@ -221,56 +221,39 @@ export default function OfficialCtaCard({
   return (
     <aside
       aria-label="공식 신청 및 접수 안내 바로가기"
-      className="my-8 overflow-hidden rounded-2xl border-2 border-blue-400/80 bg-gradient-to-br from-blue-50/90 via-indigo-50/50 to-white p-5 sm:p-6 shadow-md shadow-blue-500/10 transition-all hover:border-blue-500 hover:shadow-lg"
+      className="my-8 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        {/* 좌측 안내 카피 */}
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white shadow-2xs">
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-300 animate-ping" />
-            <span>공식 접수처 안내</span>
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-stone-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-[#0F2942] dark:text-sky-300">
+            <span>공식 기관 안내</span>
           </div>
 
-          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-            {officialTarget.agencyName} 공식 접수 및 지원 신청
+          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+            {officialTarget.agencyName}
           </h3>
 
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-lg font-medium">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg">
             {officialTarget.description}
           </p>
         </div>
 
-        {/* 우측 High-CTR 강조 CTA 액션 버튼: 외부 정규 URL 새 창 열기 */}
         <div className="shrink-0 pt-1 sm:pt-0">
           <a
             href={officialTarget.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-indigo-500/30 hover:shadow-lg hover:shadow-indigo-500/40 hover:brightness-110 transition-all active:scale-[0.98]"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#0F2942] dark:bg-sky-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#193b5c] dark:hover:bg-sky-500 transition-colors"
           >
-            <span className="text-base">👉</span>
-            <span>{officialTarget.buttonText}</span>
+            <span>공식 누리집 이동</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
 
-      {/* 하단 신뢰 및 보안 안내 라인 */}
-      <div className="mt-4 pt-3 border-t border-blue-200/60 flex items-center gap-2 text-[11px] text-slate-600 font-medium">
-        <svg
-          className="w-4 h-4 text-blue-600 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
-          />
-        </svg>
+      <div className="mt-4 pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <span>
-          기사 본문에 안내된 공식 정부 포털 및 안전 접수처 웹사이트({officialTarget.agencyName})로 새 창에서 직접 연결됩니다.
+          본문에 안내된 주관 기관 공식 포털({officialTarget.agencyName})로 새 창에서 연결됩니다.
         </span>
       </div>
     </aside>

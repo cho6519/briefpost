@@ -33,13 +33,20 @@ export class FactCheckerAgent {
       `인용된 공식 출처: ${draft.officialSources ? draft.officialSources.join(", ") : "없음"}`,
     ].join("\n\n");
 
+    const currentKoreanDate = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date());
+
     const prompt = `
-당신은 대한민국 최고 수준의 팩트체크 전문 에디터이자 "FACT_CHECKER" 에이전트입니다.
-CONTENT WRITER가 작성한 기사 초안의 모든 중요 사실 주장(Claim)을 다음 공식 기준에 따라 엄격하게 검증하십시오.
+당신은 대한민국 최고 수준의 팩트체크 담당 검수자이자 "FACT_CHECKER" 에이전트입니다.
+CONTENT WRITER가 작성한 블로그 글 초안의 모든 중요 사실 주장(Claim)을 다음 공식 기준에 따라 엄격하게 검증하십시오.
 
 [검증 대상 주제/키워드] ${keyword}
 [카테고리] ${category}
-[기준 일자] 2026년 10월 4일 (현재)
+[기준 일자] ${currentKoreanDate} (현재)
 
 ${
   policySourcePack

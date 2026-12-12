@@ -473,22 +473,22 @@ export async function GET(req: NextRequest) {
                 {category}
               </div>
 
-              {/* 2026 최신 개정판 네온 배지 (파워블로그 신뢰도 극대화 장치) */}
+              {/* 기준 연도 에디토리얼 배지 */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   padding: "8px 16px",
                   borderRadius: "30px",
-                  backgroundColor: "rgba(250, 204, 21, 0.18)",
-                  border: "1.5px solid #facc15",
-                  color: "#fef08a",
-                  fontSize: "20px",
-                  fontWeight: 800,
+                  backgroundColor: "rgba(255, 255, 255, 0.1)",
+                  border: "1.5px solid rgba(255, 255, 255, 0.25)",
+                  color: "#e2e8f0",
+                  fontSize: "19px",
+                  fontWeight: 700,
                   letterSpacing: "-0.2px",
                 }}
               >
-                ⚡ 2026 최신 개정판
+                실무 기준 가이드
               </div>
             </div>
 
@@ -567,22 +567,21 @@ export async function GET(req: NextRequest) {
                 marginBottom: "10px",
               }}
             >
-              {/* 파워블로그 형광펜 하이라이트 뱃지 */}
+              {/* 에디토리얼 리서치 뱃지 */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  padding: "6px 16px",
+                  padding: "6px 14px",
                   borderRadius: "8px",
-                  backgroundColor: "#facc15",
-                  color: "#0f172a",
-                  fontSize: "24px",
-                  fontWeight: 900,
-                  letterSpacing: "-0.5px",
-                  boxShadow: "0 4px 14px rgba(250, 204, 21, 0.45)",
+                  backgroundColor: "rgba(255, 255, 255, 0.14)",
+                  color: "#f8fafc",
+                  fontSize: "22px",
+                  fontWeight: 800,
+                  letterSpacing: "-0.3px",
                 }}
               >
-                핵심 정보
+                BRIEFPOST BLOG
               </div>
 
               <div

@@ -6,7 +6,7 @@ import OfficialCtaCard from "@/components/article/OfficialCtaCard";
 import FAQSection from "@/components/article/FAQSection";
 import RelatedArticles from "@/components/article/RelatedArticles";
 import MarkdownRenderer from "@/components/article/MarkdownRenderer";
-import AuthorBioCard from "@/components/article/AuthorBioCard";
+import EditorialInfographic from "@/components/article/EditorialInfographic";
 import ReadingProgressBar from "@/components/article/ReadingProgressBar";
 import TableOfContents from "@/components/article/TableOfContents";
 import ShareAndActionsBar from "@/components/blog/ShareAndActionsBar";
@@ -19,7 +19,7 @@ import {
   getArticleBySlugAsync,
   getRelatedArticlesAsync,
 } from "@/lib/articles";
-import { getArticleSecondaryImage, getCategoryCoverImage, resolveBlogCategory } from "@/config/categories";
+import { getCategoryCoverImage, resolveBlogCategory } from "@/config/categories";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { getSourceDisplayName } from "@/lib/sourceHelper";
 import { normalizeArticleContent } from "@/lib/articleValidator";
@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const title = (article.metaTitle || article.title).replace(/\s*\|\s*Brief\s*Post\s*$/i, "").trim();
   const description = article.metaDescription || article.summary || "";
   const canonicalUrl = `${siteUrl}/blog/${article.slug}`;
-  const ogImageUrl = `${siteUrl}/api/og?slug=${encodeURIComponent(article.slug)}&v=10`;
+  const ogImageUrl = `${siteUrl}/api/og?slug=${encodeURIComponent(article.slug)}&v=11`;
 
   return {
     title,
@@ -128,7 +128,6 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       publishedTime: article.createdAt,
       modifiedTime: article.updatedAt || article.createdAt,
       section: resolvedCategory.name,
-      authors: ["BriefPost 편집팀"],
       images: [
         {
           url: ogImageUrl,
@@ -175,8 +174,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   const { part1: mdPart1, part2: mdPart2, part3: mdPart3 } = splitMarkdownForAdSense(cleanMarkdown);
   const readMinutes = estimateReadingMinutes(cleanMarkdown);
   const tags = extractArticleTags(article);
-  const coverSrc = getCategoryCoverImage(article.category, article.slug, article.title);
-  const secondaryImageSrc = getArticleSecondaryImage(article.category, article.slug, article.title);
+  const coverSrc = getCategoryCoverImage(article.category, article.slug, article.title, article.thumbnailUrl);
   const canonicalUrl = `${siteUrl}/blog/${article.slug}`;
 
   let faqList: ArticleFaqItem[] = [];
@@ -201,7 +199,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     "@type": "BlogPosting",
     headline: article.title,
     description: article.metaDescription || article.summary || article.title,
-    image: [`${siteUrl}/api/og?slug=${encodeURIComponent(article.slug)}&v=10`],
+    image: [`${siteUrl}/api/og?slug=${encodeURIComponent(article.slug)}&v=11`],
     datePublished: article.createdAt,
     dateModified: article.updatedAt || article.createdAt,
     articleSection: resolvedCategory.name,
@@ -210,11 +208,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,
-    },
-    author: {
-      "@type": "Organization",
-      name: "BriefPost 편집팀",
-      url: `${siteUrl}/about`,
     },
     publisher: {
       "@type": "Organization",
@@ -282,9 +275,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
 
       <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
-        <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400">홈</Link>
+        <Link href="/" className="hover:text-[#0F2942] dark:hover:text-sky-400">홈</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/blog" className="hover:text-blue-600 dark:hover:text-blue-400">블로그</Link>
+        <Link href="/blog" className="hover:text-[#0F2942] dark:hover:text-sky-400">블로그</Link>
         <span aria-hidden="true">/</span>
         <Link
           href={`/category/${resolvedCategory.slug}`}
@@ -294,22 +287,20 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         </Link>
       </nav>
 
-      <header className="max-w-3xl space-y-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-tight break-keep">
+      <header className="max-w-3xl space-y-4 pb-6 border-b border-stone-200 dark:border-slate-800">
+        <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug break-keep">
           {article.title}
         </h1>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-bold text-slate-800 dark:text-slate-200">BriefPost 편집팀</span>
-            <span>·</span>
-            <time dateTime={article.updatedAt || article.createdAt}>업데이트 {formattedUpdated}</time>
+            <time dateTime={article.updatedAt || article.createdAt}>기준 확인 {formattedUpdated}</time>
             <span>·</span>
             <span>약 {readMinutes}분 읽기</span>
             {sourceName && (
               <>
                 <span>·</span>
-                <span>참고: {sourceName}</span>
+                <span>공식 출처: {sourceName}</span>
               </>
             )}
           </div>
@@ -317,25 +308,25 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,740px)_300px] gap-10 items-start mt-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,720px)_300px] gap-10 items-start mt-8">
         <div className="min-w-0 space-y-6">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-100 dark:bg-slate-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={coverSrc} alt={article.title} className="w-full h-full object-cover" />
           </div>
 
           {summaryLines.length > 0 && (
-            <section className="rounded-2xl border border-blue-100 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-blue-200/60 dark:border-blue-800/60 pb-2">
-                <h2 className="text-sm font-extrabold text-blue-900 dark:text-blue-200">핵심 요약</h2>
-                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
+            <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-2">
+                <h2 className="text-sm font-extrabold text-[#0F2942] dark:text-sky-300">핵심 요약</h2>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                   {resolvedCategory.shortName}
                 </span>
               </div>
               <ul className="space-y-2">
                 {summaryLines.map((line, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 font-medium">
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white text-[11px] font-bold mt-0.5">
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#0F2942] dark:bg-sky-600 text-white text-[11px] font-bold mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{line}</span>
@@ -345,40 +336,27 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             </section>
           )}
 
-          <AdUnit placement="top" format="horizontal" />
-
           <TableOfContents content={cleanMarkdown} />
 
-          <div className="article-content text-[16px] sm:text-[17px] leading-relaxed text-slate-800 dark:text-slate-200 break-keep">
+          <AdUnit placement="top" format="horizontal" />
+
+          <div className="article-content text-slate-800 dark:text-slate-200 break-keep">
             <MarkdownRenderer content={mdPart1} />
-            <figure className="my-8 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-              <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={secondaryImageSrc}
-                  alt={`${resolvedCategory.name} 실무 참고 이미지`}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <figcaption className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-                {resolvedCategory.name} 실무 점검 포인트 · BriefPost 에디토리얼 일러스트
-              </figcaption>
-            </figure>
+            <EditorialInfographic category={article.category} title={article.title} />
             <AdUnit placement="mid" format="fluid" className="my-8" />
             {mdPart2 && <MarkdownRenderer content={mdPart2} />}
             <AdUnit placement="bottom" format="rectangle" className="my-8" />
             {mdPart3 && <MarkdownRenderer content={mdPart3} />}
           </div>
 
-          {/* 체류시간 부스터: 글 주제 맞춤 인터랙티브 계산기 임베드 */}
           <div className="pt-2">
             <EmbeddedToolWidget category={article.category} title={article.title} />
           </div>
 
           {(article.category === "정책·지원금" ||
             article.category?.includes("정책") ||
-            article.category?.includes("지원금")) && (
+            article.category?.includes("지원금") ||
+            article.category?.includes("금융")) && (
             <OfficialCtaCard
               sourceUrl={article.sourceUrl}
               title={article.title}
@@ -390,20 +368,18 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           {faqList.length > 0 && <FAQSection faqItems={faqList} />}
 
-          {/* 카테고리 기반 동적 안내 박스 (구형 중기부 하드코딩 제거) */}
-          <aside className="rounded-xl border-l-4 border-slate-400 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/80 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            <strong className="block text-slate-800 dark:text-slate-100 mb-1">안내 및 참고 기준</strong>
+          <aside className="rounded-xl border-l-4 border-[#0F2942] dark:border-sky-600 bg-white dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong className="block text-slate-900 dark:text-slate-100 mb-1">안내 및 참고 기준</strong>
             {resolvedCategory.ymylNotice}
           </aside>
 
-          {/* 태그 클러스터 */}
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">관련 태그</span>
+            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">관련 주제</span>
             {tags.map((t) => (
               <Link
                 key={t.slug}
                 href={`/tag/${t.slug}`}
-                className="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-300 transition-colors"
+                className="rounded-md border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-[#0F2942] hover:text-[#0F2942] dark:hover:text-sky-400 transition-colors"
               >
                 #{t.tag}
               </Link>
@@ -411,14 +387,6 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           </div>
 
           <ShareAndActionsBar title={article.title} url={canonicalUrl} mode="footer" />
-
-          <AuthorBioCard
-            category={article.category}
-            title={article.title}
-            sourceName={sourceName}
-            createdAt={article.createdAt}
-            updatedAt={article.updatedAt}
-          />
 
           <AdUnit placement="multiplex" format="autorelaxed" />
 
@@ -428,37 +396,39 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         <aside className="hidden lg:block sticky top-24 space-y-5" aria-label="사이드바 도구 및 목차">
           <StickyTocSidebar content={cleanMarkdown} />
 
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              실전 계산기
+          <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              연동 실무 계산기
             </span>
             <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               {resolvedCategory.recommendedToolLabel}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              내 사업장 수치를 입력해 예상 금액을 바로 시뮬레이션해 보세요.
+              내 사업장 수치를 입력해 예상 세액·절감액을 직접 시뮬레이션해 보세요.
             </p>
             <Link
               href={`/tools/${resolvedCategory.recommendedToolSlug}`}
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline pt-1"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline pt-1"
             >
               계산기 열기 →
             </Link>
           </section>
 
-          {article.sourceUrl && /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(article.sourceUrl) && (
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          {article.sourceUrl &&
+            /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(article.sourceUrl) &&
+            !article.sourceUrl.includes("news.google.com") && (
+            <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                참고 공식 자료
+                참고 공식 출처
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300">{sourceName || "공식 기관 안내"}</p>
               <a
                 href={article.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                className="inline-block text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline"
               >
-                원문 확인 ↗
+                공식 사이트 확인 ↗
               </a>
             </section>
           )}

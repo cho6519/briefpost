@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="dg-bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF9F6"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#dg-bg)"/>
+  <circle cx="960" cy="510" r="220" fill="#C7D2FE" fill-opacity="0.35"/>
+  <circle cx="230" cy="145" r="180" fill="#D1FAE5" fill-opacity="0.4"/>
+  <g transform="translate(215 135)">
+    <rect x="0" y="145" width="210" height="120" rx="20" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2.5"/>
+    <rect x="26" y="176" width="76" height="12" rx="6" fill="#4338CA" fill-opacity="0.25"/>
+    <rect x="26" y="204" width="158" height="10" rx="5" fill="#1E293B" fill-opacity="0.75"/>
+    <rect x="26" y="226" width="118" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
+    <path d="M210 205 L285 205" stroke="#4338CA" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle cx="248" cy="205" r="7" fill="#4338CA"/>
+
+    <rect x="285" y="65" width="215" height="275" rx="24" fill="#0F2942"/>
+    <rect x="315" y="102" width="155" height="18" rx="9" fill="#38BDF8" fill-opacity="0.3"/>
+    <rect x="315" y="144" width="155" height="72" rx="14" fill="#1E3A5F"/>
+    <circle cx="352" cy="180" r="18" fill="#10B981"/>
+    <rect x="384" y="170" width="66" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.85"/>
+    <rect x="384" y="188" width="44" height="8" rx="4" fill="#94A3B8"/>
+    <rect x="315" y="236" width="155" height="70" rx="14" fill="#1E3A5F"/>
+    <rect x="335" y="258" width="115" height="10" rx="5" fill="#A5B4FC"/>
+    <rect x="335" y="278" width="80" height="8" rx="4" fill="#64748B"/>
+
+    <path d="M500 205 L565 205" stroke="#059669" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle cx="533" cy="205" r="7" fill="#059669"/>
+
+    <rect x="565" y="120" width="210" height="170" rx="20" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2.5"/>
+    <rect x="593" y="152" width="154" height="22" rx="8" fill="#ECFDF5"/>
+    <rect x="605" y="159" width="88" height="8" rx="4" fill="#059669"/>
+    <rect x="593" y="192" width="154" height="28" rx="8" fill="#FAF9F6" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="593" y="234" width="110" height="28" rx="8" fill="#059669"/>
+  </g>
+</svg>

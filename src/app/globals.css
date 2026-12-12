@@ -4,6 +4,11 @@
 
 @theme inline {
   --font-sans: var(--font-inter), var(--font-noto-kr), "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: var(--font-noto-serif-kr), Georgia, serif;
+}
+
+.font-editorial {
+  font-family: var(--font-noto-serif-kr), var(--font-noto-kr), Georgia, serif;
 }
 
 * {
@@ -23,22 +28,23 @@ body {
 
 /* 블로그 본문 에디토리얼 타이포그래피 */
 .article-content {
-  line-height: 1.82;
+  font-size: 1.0625rem;
+  line-height: 1.85;
   letter-spacing: -0.012em;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
 .article-content p {
-  margin-block: 1.25em;
+  margin-block: 1.3em;
 }
 
 .article-content h2 {
-  margin: 2.2em 0 0.8em;
-  padding-top: 0.7em;
-  border-top: 1px solid rgb(226 232 240);
-  color: rgb(15 23 42);
-  font-size: 1.4rem;
+  margin: 2.3em 0 0.85em;
+  padding-top: 0.8em;
+  border-top: 1px solid #E6E2D8;
+  color: #0F2942;
+  font-size: 1.38rem;
   font-weight: 800;
   line-height: 1.38;
   letter-spacing: -0.025em;

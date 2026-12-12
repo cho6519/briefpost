@@ -33,6 +33,30 @@ export class SeoEditorAgent {
       };
     }
 
+    // 애드센스 저가치·AI 템플릿·깨진 링크 하드 가드
+    const fullDraftText = [
+      draft.draftTitle,
+      draft.introduction,
+      ...draft.sections.map((s) => `${s.subheading}\n${s.content}`),
+      draft.conclusion,
+    ].join("\n");
+    if (/\]\(https?:\/\/\)|\(\)/.test(fullDraftText)) {
+      return {
+        status: "REVISE",
+        reviewScore: 68,
+        reviewFeedback: ["본문 또는 요약에 URL이 비어 있는 깨진 링크가 포함되어 있습니다. 검증된 공식 도메인 링크로 교체하거나 링크 마크다운을 제거하세요."],
+        timestamp: new Date().toISOString(),
+      };
+    }
+    if (/30초\s*컷|총정리|꿀팁/.test(draft.draftTitle) || /\[30초\s*컷\]/.test(fullDraftText)) {
+      return {
+        status: "REVISE",
+        reviewScore: 72,
+        reviewFeedback: ["'[30초 컷]', '총정리', '꿀팁' 등 양산형 AI 템플릿 표현을 제거하고 실무적인 문체로 재작성하세요."],
+        timestamp: new Date().toISOString(),
+      };
+    }
+
     // STEP 10 준비: 기존 발행 기사 로드하여 내부링크 후보군 마련
     const existingArticles = this.getExistingArticlesForLinking();
 
@@ -172,24 +196,24 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
 
       // STEP 10: 내부링크 섹션을 마크다운 끝에 자연스럽게 삽입
       let finalMarkdown = rawArticle?.finalMarkdownContent || this.buildFallbackMarkdown(draft, primaryKeyword, category);
-      if (recommendedLinks.length > 0 && !finalMarkdown.includes("### 🔗 함께 읽어볼 만한 관련 리포트")) {
+      if (recommendedLinks.length > 0 && !finalMarkdown.includes("### 함께 읽어볼 만한 관련 글")) {
         const linksMarkdown = [
           "",
           "---",
-          "### 🔗 함께 읽어볼 만한 관련 리포트",
+          "### 함께 읽어볼 만한 관련 글",
           ...recommendedLinks.map(
-            (link) => `- [${link.title}](/article/${link.slug}) : ${link.reason}`
+            (link) => `- [${link.title}](/blog/${link.slug}) : ${link.reason}`
           ),
         ].join("\n");
         finalMarkdown += linksMarkdown;
       }
 
       // YMYL 기준일자 표기 및 법적 면책 고지 안전장치 자동 삽입
-      if (!finalMarkdown.includes("YMYL") && !finalMarkdown.includes("면책 고지") && !finalMarkdown.includes("법적 책임")) {
+      if (!finalMarkdown.includes("정보 이용 안내") && !finalMarkdown.includes("면책 고지")) {
         const disclaimerMarkdown = [
           "",
-          "> **[⚠️ YMYL 안내 및 법적 면책 고지]**",
-          `> 본 글은 일반적인 정보 제공을 위한 자료입니다. 제도와 조건은 변경될 수 있으므로 실제 신청이나 계약 전에는 본문에 연결된 공식 원문과 담당 기관의 최신 안내를 확인하시기 바랍니다.`,
+          "> **안내 및 참고 기준**",
+          `> 본 글은 일반적인 실무 참고용 자료입니다. 제도와 조건은 변경될 수 있으므로 실제 신청이나 신고 전에는 공식 원문과 담당 기관의 최신 안내를 확인하시기 바랍니다.`,
         ].join("\n");
         finalMarkdown += disclaimerMarkdown;
       }
@@ -307,8 +331,8 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         markdown += [
           "",
           "---",
-          "### 🔗 함께 읽어볼 만한 관련 리포트",
-          ...fallbackLinks.map((l) => `- [${l.title}](/article/${l.slug}) : ${l.reason}`),
+          "### 함께 읽어볼 만한 관련 글",
+          ...fallbackLinks.map((l) => `- [${l.title}](/blog/${l.slug}) : ${l.reason}`),
         ].join("\n");
       }
 
