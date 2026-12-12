@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
+import sharp from "sharp";
+import React from "react";
+import { ImageResponse } from "next/og";
 import { getNeonSql } from "../src/lib/neonDb";
 import { resolveBlogCategory } from "../src/config/categories";
 
@@ -32,759 +35,689 @@ interface ArticleRow {
   category: string;
   title: string;
   summary: string | null;
+  content: string;
   highlightBadge: string | null;
 }
 
-type MotifType =
-  | "bar-growth"
-  | "ab-versus"
-  | "deadline-calendar"
-  | "workflow-pipeline"
-  | "shield-coverage"
-  | "calculator-pad"
-  | "store-kiosk"
-  | "interest-gauge"
-  | "checklist-board"
-  | "donut-breakdown"
-  | "document-seal"
-  | "mobile-crm";
-
-interface LightPalette {
+interface AccentTheme {
   name: string;
-  bgStart: string;
-  bgMid: string;
-  bgEnd: string;
-  orb1: string;
-  orb2: string;
-  cardBg: string;
-  cardBorder: string;
   accent: string;
-  accentSoft: string;
-  accentSecondary: string;
-  badgeBg: string;
-  badgeText: string;
-  titleInk: string;
-  subInk: string;
+  accentDark: string;
+  pillBg: string;
+  pillBorder: string;
+  scrimTop: string;
+  scrimMid: string;
+  ribbonBg: string;
 }
 
-const LIGHT_PALETTES: LightPalette[] = [
-  {
-    name: "sky-azure",
-    bgStart: "#F8FAFC",
-    bgMid: "#EFF6FF",
-    bgEnd: "#E0F2FE",
-    orb1: "#BFDBFE",
-    orb2: "#BAE6FD",
-    cardBg: "#FFFFFF",
-    cardBorder: "#BFDBFE",
-    accent: "#2563EB",
-    accentSoft: "#DBEAFE",
-    accentSecondary: "#0EA5E9",
-    badgeBg: "#EFF6FF",
-    badgeText: "#1D4ED8",
-    titleInk: "#0F172A",
-    subInk: "#475569",
-  },
-  {
-    name: "fresh-mint",
-    bgStart: "#F8FAFC",
-    bgMid: "#ECFDF5",
-    bgEnd: "#F0FDF4",
-    orb1: "#A7F3D0",
-    orb2: "#BFDBFE",
-    cardBg: "#FFFFFF",
-    cardBorder: "#A7F3D0",
-    accent: "#059669",
-    accentSoft: "#D1FAE5",
-    accentSecondary: "#0EA5E9",
-    badgeBg: "#ECFDF5",
-    badgeText: "#047857",
-    titleInk: "#064E3B",
-    subInk: "#475569",
-  },
-  {
-    name: "sunny-amber",
-    bgStart: "#FFFBEB",
-    bgMid: "#FEFCE8",
-    bgEnd: "#F8FAFC",
-    orb1: "#FDE68A",
-    orb2: "#FED7AA",
-    cardBg: "#FFFFFF",
-    cardBorder: "#FDE68A",
-    accent: "#D97706",
-    accentSoft: "#FEF3C7",
-    accentSecondary: "#2563EB",
-    badgeBg: "#FEF3C7",
-    badgeText: "#B45309",
-    titleInk: "#1E293B",
-    subInk: "#475569",
-  },
-  {
-    name: "soft-indigo",
-    bgStart: "#EEF2FF",
-    bgMid: "#F8FAFC",
-    bgEnd: "#F5F3FF",
-    orb1: "#C7D2FE",
-    orb2: "#DDD6FE",
-    cardBg: "#FFFFFF",
-    cardBorder: "#C7D2FE",
-    accent: "#4F46E5",
-    accentSoft: "#E0E7FF",
-    accentSecondary: "#0EA5E9",
-    badgeBg: "#EEF2FF",
-    badgeText: "#4338CA",
-    titleInk: "#1E1B4B",
-    subInk: "#475569",
-  },
-  {
-    name: "ocean-teal",
-    bgStart: "#ECFEFF",
-    bgMid: "#F8FAFC",
-    bgEnd: "#F0FDF4",
-    orb1: "#A5F3FC",
-    orb2: "#A7F3D0",
-    cardBg: "#FFFFFF",
-    cardBorder: "#A5F3FC",
-    accent: "#0891B2",
-    accentSoft: "#CFFAFE",
-    accentSecondary: "#10B981",
-    badgeBg: "#ECFEFF",
-    badgeText: "#0E7490",
-    titleInk: "#0F172A",
-    subInk: "#475569",
-  },
-  {
-    name: "warm-coral",
-    bgStart: "#FFF1F2",
-    bgMid: "#FFF7ED",
-    bgEnd: "#F8FAFC",
-    orb1: "#FECDD3",
-    orb2: "#FED7AA",
-    cardBg: "#FFFFFF",
-    cardBorder: "#FECDD3",
-    accent: "#E11D48",
-    accentSoft: "#FFE4E6",
-    accentSecondary: "#F97316",
-    badgeBg: "#FFF1F2",
-    badgeText: "#BE123C",
-    titleInk: "#1E293B",
-    subInk: "#475569",
-  },
-  {
-    name: "apricot-peach",
-    bgStart: "#FFF7ED",
-    bgMid: "#FEFCE8",
-    bgEnd: "#F8FAFC",
-    orb1: "#FED7AA",
-    orb2: "#FDE68A",
-    cardBg: "#FFFFFF",
-    cardBorder: "#FED7AA",
-    accent: "#EA580C",
-    accentSoft: "#FFEDD5",
-    accentSecondary: "#2563EB",
-    badgeBg: "#FFF7ED",
-    badgeText: "#C2410C",
-    titleInk: "#1E293B",
-    subInk: "#475569",
-  },
-  {
-    name: "lavender-lilac",
-    bgStart: "#F5F3FF",
-    bgMid: "#EFF6FF",
-    bgEnd: "#F8FAFC",
-    orb1: "#DDD6FE",
-    orb2: "#BFDBFE",
-    cardBg: "#FFFFFF",
-    cardBorder: "#DDD6FE",
-    accent: "#7C3AED",
-    accentSoft: "#EDE9FE",
-    accentSecondary: "#EC4899",
-    badgeBg: "#F5F3FF",
-    badgeText: "#6D28D9",
-    titleInk: "#1E1B4B",
-    subInk: "#475569",
-  },
-  {
-    name: "sage-emerald",
-    bgStart: "#F0FDF4",
-    bgMid: "#F7FEE7",
-    bgEnd: "#F8FAFC",
-    orb1: "#BBF7D0",
-    orb2: "#D9F99D",
-    cardBg: "#FFFFFF",
-    cardBorder: "#BBF7D0",
-    accent: "#16A34A",
-    accentSoft: "#DCFCE7",
-    accentSecondary: "#0284C7",
-    badgeBg: "#F0FDF4",
-    badgeText: "#15803D",
-    titleInk: "#14532D",
-    subInk: "#475569",
-  },
-  {
-    name: "ice-cobalt",
-    bgStart: "#EFF6FF",
-    bgMid: "#F8FAFC",
-    bgEnd: "#EEF2FF",
-    orb1: "#93C5FD",
-    orb2: "#C7D2FE",
-    cardBg: "#FFFFFF",
-    cardBorder: "#93C5FD",
-    accent: "#1D4ED8",
-    accentSoft: "#DBEAFE",
-    accentSecondary: "#059669",
-    badgeBg: "#EFF6FF",
-    badgeText: "#1E40AF",
-    titleInk: "#0F172A",
-    subInk: "#475569",
-  },
-  {
-    name: "rose-quartz",
-    bgStart: "#FDF2F8",
-    bgMid: "#F8FAFC",
-    bgEnd: "#EFF6FF",
-    orb1: "#FBCFE8",
-    orb2: "#BFDBFE",
-    cardBg: "#FFFFFF",
-    cardBorder: "#FBCFE8",
-    accent: "#DB2777",
-    accentSoft: "#FCE7F3",
-    accentSecondary: "#4F46E5",
-    badgeBg: "#FDF2F8",
-    badgeText: "#BE185D",
-    titleInk: "#1E293B",
-    subInk: "#475569",
-  },
-  {
-    name: "citrus-gold",
-    bgStart: "#FEFCE8",
-    bgMid: "#F8FAFC",
-    bgEnd: "#ECFDF5",
-    orb1: "#FEF08A",
-    orb2: "#A7F3D0",
-    cardBg: "#FFFFFF",
-    cardBorder: "#FDE047",
-    accent: "#B45309",
-    accentSoft: "#FEF9C3",
-    accentSecondary: "#059669",
-    badgeBg: "#FEF9C3",
-    badgeText: "#92400E",
-    titleInk: "#1E293B",
-    subInk: "#475569",
-  },
-];
+const ACCENT_THEMES: Record<string, AccentTheme[]> = {
+  tax: [
+    {
+      name: "emerald-mist",
+      accent: "#059669",
+      accentDark: "#065F46",
+      pillBg: "#ECFDF5",
+      pillBorder: "#A7F3D0",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(240,253,244,0.82)",
+      ribbonBg: "#059669",
+    },
+    {
+      name: "teal-ivory",
+      accent: "#0D9488",
+      accentDark: "#115E59",
+      pillBg: "#F0FDFA",
+      pillBorder: "#99F6E4",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(240,253,250,0.82)",
+      ribbonBg: "#0F766E",
+    },
+  ],
+  finance: [
+    {
+      name: "cobalt-cloud",
+      accent: "#2563EB",
+      accentDark: "#1E40AF",
+      pillBg: "#EFF6FF",
+      pillBorder: "#BFDBFE",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(239,246,255,0.82)",
+      ribbonBg: "#2563EB",
+    },
+    {
+      name: "sky-slate",
+      accent: "#0284C7",
+      accentDark: "#075985",
+      pillBg: "#F0F9FF",
+      pillBorder: "#BAE6FD",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(240,249,255,0.82)",
+      ribbonBg: "#0369A1",
+    },
+  ],
+  operations: [
+    {
+      name: "amber-cream",
+      accent: "#D97706",
+      accentDark: "#92400E",
+      pillBg: "#FFFBEB",
+      pillBorder: "#FDE68A",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(255,251,235,0.82)",
+      ribbonBg: "#D97706",
+    },
+    {
+      name: "rose-warm",
+      accent: "#E11D48",
+      accentDark: "#9F1239",
+      pillBg: "#FFF1F2",
+      pillBorder: "#FECDD3",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(255,241,242,0.80)",
+      ribbonBg: "#E11D48",
+    },
+  ],
+  "digital-work": [
+    {
+      name: "indigo-air",
+      accent: "#4F46E5",
+      accentDark: "#3730A3",
+      pillBg: "#EEF2FF",
+      pillBorder: "#C7D2FE",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(238,242,255,0.82)",
+      ribbonBg: "#4F46E5",
+    },
+    {
+      name: "violet-mist",
+      accent: "#7C3AED",
+      accentDark: "#5B21B6",
+      pillBg: "#F5F3FF",
+      pillBorder: "#DDD6FE",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(245,243,255,0.82)",
+      ribbonBg: "#6D28D9",
+    },
+  ],
+};
 
-const MOTIF_POOL: MotifType[] = [
-  "bar-growth",
-  "ab-versus",
-  "deadline-calendar",
-  "workflow-pipeline",
-  "shield-coverage",
-  "calculator-pad",
-  "store-kiosk",
-  "interest-gauge",
-  "checklist-board",
-  "donut-breakdown",
-  "document-seal",
-  "mobile-crm",
-];
-
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-function chooseMotif(article: ArticleRow, index: number): MotifType {
-  const text = `${article.title} ${article.slug}`;
-  if (text.includes(" vs ") || text.includes("비교")) return "ab-versus";
-  if (text.includes("일정") || text.includes("기한") || text.includes("1월") || text.includes("12월") || text.includes("10월") || text.includes("폐업 시")) {
-    return "deadline-calendar";
-  }
-  if (text.includes("키오스크") || text.includes("테이블오더") || text.includes("스마트상점") || text.includes("점포 철거") || text.includes("임대차")) {
-    return "store-kiosk";
-  }
-  if (text.includes("알림톡") || text.includes("카카오톡") || text.includes("도우미") || text.includes("스마트플레이스")) {
-    return "mobile-crm";
-  }
-  if (text.includes("워크플로우") || text.includes("자동화") || text.includes("대사") || text.includes("365")) {
-    return "workflow-pipeline";
-  }
-  if (text.includes("보험") || text.includes("두루누리") || text.includes("국민연금") || text.includes("안전보건")) {
-    return "shield-coverage";
-  }
-  if (text.includes("대환대출") || text.includes("직접대출") || text.includes("새출발기금") || text.includes("전기요금")) {
-    return "interest-gauge";
-  }
-  if (text.includes("최저임금") || text.includes("주휴수당") || text.includes("신용카드") || text.includes("필요경비")) {
-    return "calculator-pad";
-  }
-  if (text.includes("불공제") || text.includes("전자세금계산서") || text.includes("서류") || text.includes("확인서") || text.includes("점검")) {
-    return "checklist-board";
-  }
-  if (text.includes("계약서") || text.includes("바우처") || text.includes("창업") || text.includes("견적서")) {
-    return "document-seal";
-  }
-  if (text.includes("수수료") || text.includes("비용") || text.includes("한도") || text.includes("장려금") || text.includes("경비율")) {
-    return "donut-breakdown";
-  }
-  return MOTIF_POOL[index % MOTIF_POOL.length];
-}
-
-function choosePalette(article: ArticleRow, index: number): LightPalette {
+function selectBaseSceneFile(article: ArticleRow): string {
+  const t = `${article.title} ${article.slug}`;
   const cat = resolveBlogCategory(article.category, article.title).slug;
-  const groupPools: Record<string, number[]> = {
-    tax: [1, 8, 4, 0], // mint, sage, ocean, sky
-    finance: [0, 9, 2, 11], // sky, cobalt, amber, gold
-    operations: [2, 6, 5, 11], // amber, peach, coral, gold
-    "digital-work": [3, 7, 10, 4], // indigo, lavender, rose, teal
-  };
-  const pool = groupPools[cat] || [0, 1, 2, 3];
-  const paletteIndex = pool[(index + article.id) % pool.length];
-  return LIGHT_PALETTES[paletteIndex];
+
+  if (t.includes("키오스크") || t.includes("테이블오더") || t.includes("스마트상점") || t.includes("ERP") || t.includes("POS")) {
+    return "public/images/posts/digital-smartstore.jpg";
+  }
+  if (t.includes("스마트플레이스") || t.includes("상권분석") || t.includes("배달앱")) {
+    return "public/images/posts/digital-local.jpg";
+  }
+  if (t.includes("카카오톡") || t.includes("AI") || t.includes("자동화") || t.includes("견적서") || t.includes("도우미")) {
+    return "public/images/posts/digital-marketing.jpg";
+  }
+  if (t.includes("전기요금") || t.includes("고효율 설비")) {
+    return "public/images/posts/energy-utility.jpg";
+  }
+  if (t.includes("대환대출") || t.includes("비교") || t.includes("새출발기금") || t.includes("손익분기점")) {
+    return "public/images/posts/loan-refinance.jpg";
+  }
+  if (t.includes("직접대출") || t.includes("정책자금") || t.includes("확인서") || t.includes("창업")) {
+    return "public/images/posts/finance-policy.jpg";
+  }
+  if (t.includes("글로컬") || t.includes("바우처")) {
+    return "public/images/posts/finance-voucher.jpg";
+  }
+  if (t.includes("폐업") || t.includes("철거") || t.includes("임대차") || t.includes("희망리턴")) {
+    return "public/images/posts/operations-restart.jpg";
+  }
+  if (t.includes("주휴수당") || t.includes("최저임금") || t.includes("근로계약서") || t.includes("두루누리") || t.includes("일자리") || t.includes("안전보건") || t.includes("퇴직금") || t.includes("보험")) {
+    return "public/images/posts/operations-labor.jpg";
+  }
+  if (t.includes("노란우산") || t.includes("국민연금") || t.includes("종합소득세") || t.includes("프리랜서")) {
+    return "public/images/posts/tax-income.jpg";
+  }
+  if (t.includes("세금계산서") || t.includes("가산세") || t.includes("불공제")) {
+    return "public/images/editorial/pillar-tax.jpg";
+  }
+  if (cat === "tax") return "public/images/posts/tax-vat.jpg";
+  if (cat === "finance") return "public/images/editorial/pillar-finance.jpg";
+  if (cat === "operations") return "public/images/posts/operations-labor.jpg";
+  return "public/images/posts/digital-marketing.jpg";
 }
 
-function extractKeyMetric(article: ArticleRow): string {
-  const rawBadge = (article.highlightBadge || "").replace(/💡/g, "").trim();
-  const combined = `${article.title} ${rawBadge} ${article.summary || ""}`;
+async function prepareBackgroundCrop(sceneRelPath: string, variant: number): Promise<Buffer> {
+  const absPath = path.resolve(process.cwd(), sceneRelPath);
+  const img = sharp(absPath);
+  const meta = await img.metadata();
+  const srcW = meta.width || 1200;
+  const srcH = meta.height || 675;
 
-  const patterns = [
-    /(1억\s*400만\s*원)/,
-    /(10,320원)/,
-    /(3\.3%)/,
-    /(NCB\s*839점\s*이하)/,
-    /(최대\s*[\d,.]+\s*(?:만\s*원|억원|%))/,
-    /(연매출\s*[\d,.]+\s*(?:억|만\s*원|억원))/,
-    /(월\s*[\d,.]+\s*만\s*원)/,
-    /(만\s*50세[·\s]*60세\s*이상|만\s*60세)/,
-    /(5인\s*미만)/,
-    /(주\s*15시간|7가지|4단계|80%\s*지원|70%\s*국비)/,
-    /([\d,.]+\s*(?:만\s*원|억원|%|개월|가지))/,
-  ];
+  // Apply varied focal framing so posts sharing a theme scene look visually distinct
+  const v = variant % 4;
+  if (v === 0) {
+    return sharp(absPath)
+      .resize(1200, 675, { fit: "cover", position: "right" })
+      .modulate({ brightness: 1.03, saturation: 1.04 })
+      .toBuffer();
+  }
+  if (v === 1) {
+    // Tighter right-side crop highlighting props on the desk/counter
+    const cropW = Math.round(srcW * 0.84);
+    const cropH = Math.round(srcH * 0.84);
+    const left = Math.max(0, srcW - cropW);
+    const top = Math.round((srcH - cropH) * 0.25);
+    return sharp(absPath)
+      .extract({ left, top, width: cropW, height: cropH })
+      .resize(1200, 675, { fit: "cover" })
+      .modulate({ brightness: 1.04, saturation: 1.06 })
+      .toBuffer();
+  }
+  if (v === 2) {
+    // Lower-right focal crop
+    const cropW = Math.round(srcW * 0.86);
+    const cropH = Math.round(srcH * 0.86);
+    const left = Math.max(0, Math.round((srcW - cropW) * 0.8));
+    const top = Math.max(0, srcH - cropH);
+    return sharp(absPath)
+      .extract({ left, top, width: cropW, height: cropH })
+      .resize(1200, 675, { fit: "cover" })
+      .modulate({ brightness: 1.02, saturation: 0.98 })
+      .toBuffer();
+  }
+  // Upper-center-right crop
+  const cropW = Math.round(srcW * 0.88);
+  const cropH = Math.round(srcH * 0.88);
+  const left = Math.max(0, Math.round((srcW - cropW) * 0.6));
+  return sharp(absPath)
+    .extract({ left, top: 0, width: cropW, height: cropH })
+    .resize(1200, 675, { fit: "cover" })
+    .modulate({ brightness: 1.05, saturation: 1.02 })
+    .toBuffer();
+}
 
-  for (const regex of patterns) {
-    const match = combined.match(regex);
-    if (match?.[1]) {
-      return match[1].replace(/\s+/g, " ").trim();
+function splitTwoLineHeadline(title: string): { line1: string; line2: string; fontSize: number } {
+  const clean = title
+    .replace(/^2026\s+/i, "")
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/[:|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/1억\s+400만\s*원/g, "1억\u00A0400만\u00A0원")
+    .replace(/만\s+(50세|60세)/g, "만\u00A0$1")
+    .replace(/5인\s+미만/g, "5인\u00A0미만")
+    .replace(/10인\s+미만/g, "10인\u00A0미만");
+
+  const words = clean.split(" ");
+  const totalLen = clean.replace(/\u00A0/g, " ").length;
+  let targetSplit = Math.ceil(words.length / 2);
+
+  // Balance character lengths cleanly across 2 lines without splitting phrases awkwardly
+  let bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(" ").length;
+    const l2 = words.slice(i).join(" ").length;
+    const diff = Math.abs(l1 - l2);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      targetSplit = i;
     }
   }
 
-  const resolved = resolveBlogCategory(article.category, article.title);
-  return `${resolved.shortName} 실무 기준`;
+  const line1 = words.slice(0, targetSplit).join(" ").replace(/\u00A0/g, " ");
+  const line2 = words.slice(targetSplit).join(" ").replace(/\u00A0/g, " ");
+  const maxLineLen = Math.max(line1.length, line2.length);
+
+  let fontSize = 42;
+  if (maxLineLen > 20 || totalLen > 38) fontSize = 33;
+  else if (maxLineLen > 17 || totalLen > 32) fontSize = 36;
+  else if (maxLineLen > 14) fontSize = 39;
+
+  return { line1, line2: line2 || "핵심 실무 총정리", fontSize };
 }
 
-function splitHeadline(title: string): [string, string, string] {
-  const clean = title
-    .replace(/[:·|]/g, " ")
+function extractSubtitle(article: ArticleRow): string {
+  const rawSummary = (article.summary || "")
+    .split(/\r?\n/)[0]
+    ?.replace(/^[0-9]+[.)\-]\s*/, "")
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/https?:\/\/\S+/g, "")
     .replace(/\s+/g, " ")
     .trim();
 
-  const words = clean.split(" ");
-  const lines: string[] = ["", "", ""];
-  let lineIdx = 0;
+  if (rawSummary && rawSummary.length >= 10) {
+    if (rawSummary.length <= 34) return rawSummary;
+    const sliced = rawSummary.slice(0, 34);
+    const lastSpace = sliced.lastIndexOf(" ");
+    const cleanCut = lastSpace >= 16 ? sliced.slice(0, lastSpace) : sliced;
+    return cleanCut.replace(/[,\s·+(]+$/, "");
+  }
 
-  for (const word of words) {
-    if (lineIdx >= 3) break;
-    const candidate = lines[lineIdx] ? `${lines[lineIdx]} ${word}` : word;
-    if (candidate.length <= 13 || !lines[lineIdx]) {
-      lines[lineIdx] = candidate;
-    } else {
-      lineIdx += 1;
-      if (lineIdx < 3) {
-        lines[lineIdx] = word;
+  const resolved = resolveBlogCategory(article.category, article.title);
+  return `${resolved.shortName} 핵심 요건과 신청·신고 체크 기준 정리`;
+}
+
+interface KpiItem {
+  label: string;
+  value: string;
+}
+
+function extractKpiCards(article: ArticleRow): KpiItem[] {
+  const plainContent = (article.content || "").replace(/[#*`>|]/g, " ").replace(/\s+/g, " ");
+  const badge = (article.highlightBadge || "").replace(/💡/g, "").trim();
+  const primaryPool = `${article.title} ${badge} ${article.summary || ""}`;
+  const secondaryPool = `${primaryPool} ${plainContent.slice(0, 600)}`;
+
+  const kpis: KpiItem[] = [];
+  const usedValues = new Set<string>();
+
+  const candidates: Array<{ label: string; regex: RegExp }> = [
+    { label: "적용 기준", regex: /(연매출\s*1억\s*400만\s*원|1억\s*400만\s*원|1억\s*4만\s*원\s*이하)/ },
+    { label: "2026 최저시급", regex: /(10,320원)/ },
+    { label: "신용 요건", regex: /(NCB\s*839점\s*이하|839점\s*이하)/ },
+    { label: "지원 비율", regex: /(최대\s*\d+(?:~\d+)?%|\d+%\s*(?:국비\s*)?지원|\d+%\s*감면)/ },
+    { label: "지원 한도", regex: /(최대\s*[\d,.]+\s*(?:만\s*원|천만\s*원|억\s*원|억원|만원))/ },
+    { label: "월 기준액", regex: /(월보수\s*[\d,.]+\s*(?:만원|만\s*원)\s*미만|월\s*[\d,.]+\s*(?:만원|만\s*원))/ },
+    { label: "지원 기간", regex: /(최대\s*\d+개월|최장\s*\d+년|\d+개월)/ },
+    { label: "적용 규모", regex: /(10인\s*미만|5인\s*미만)/ },
+    { label: "세율·공제", regex: /(3\.3%|16\.5%|10%)/ },
+    { label: "핵심 기한", regex: /(매년\s*\d+월|202\d년\s*\d+월(?:\s*\d+일)?|\d+월\s*\d+일)/ },
+    { label: "근로 기준", regex: /(주\s*15시간|7가지|4단계|3단계)/ },
+  ];
+
+  for (const pool of [primaryPool, secondaryPool]) {
+    for (const c of candidates) {
+      if (kpis.length >= 3) break;
+      if (pool === secondaryPool && kpis.length >= 2) break;
+      const m = pool.match(c.regex);
+      if (m?.[1]) {
+        const val = m[1].replace(/\s+/g, " ").trim();
+        if (!usedValues.has(val) && val.length <= 16) {
+          usedValues.add(val);
+          kpis.push({ label: c.label, value: val });
+        }
       }
     }
   }
 
-  if (lineIdx === 2 && lines[2].length > 13) {
-    lines[2] = `${lines[2].slice(0, 12)}…`;
+  // Fallback contextual cards derived strictly from title/category (never fabricated numbers)
+  const resolved = resolveBlogCategory(article.category, article.title);
+  const defaultsByCat: Record<string, KpiItem[]> = {
+    tax: [
+      { label: "구분", value: "개인사업자 세무" },
+      { label: "접수·조회", value: "국세청 홈택스" },
+      { label: "점검 포인트", value: "증빙·공제 요건" },
+    ],
+    finance: [
+      { label: "지원 구분", value: "소상공인 정책자금" },
+      { label: "평가 방식", value: "자격·서류 심사" },
+      { label: "사전 확인", value: "소진공·신보 기준" },
+    ],
+    operations: [
+      { label: "적용 분야", value: "노무·4대보험" },
+      { label: "실무 대상", value: "1인·소규모 사업장" },
+      { label: "핵심 기준", value: "2026 법정 고시" },
+    ],
+    "digital-work": [
+      { label: "도입 분야", value: "AI·디지털 자동화" },
+      { label: "핵심 목표", value: "시간·비용 절감" },
+      { label: "실행 기준", value: "단계별 실무 적용" },
+    ],
+  };
+
+  for (const fallback of defaultsByCat[resolved.slug] || defaultsByCat.tax) {
+    if (kpis.length >= 2) break;
+    if (!usedValues.has(fallback.value)) {
+      usedValues.add(fallback.value);
+      kpis.push(fallback);
+    }
   }
 
-  return [lines[0], lines[1], lines[2]];
+  return kpis.slice(0, 3);
 }
 
-function renderMotifIllustration(motif: MotifType, p: LightPalette, keyMetric: string): string {
-  const safeMetric = escapeXml(keyMetric);
-  const badgeFontCompact = keyMetric.length > 10 ? 15 : 18;
-  const cardMetricFont = keyMetric.length > 10 ? 18 : 22;
-  switch (motif) {
-    case "bar-growth":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="34" y="34" width="236" height="36" rx="18" fill="${p.accentSoft}"/>
-          <text x="152" y="57" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="${badgeFontCompact}" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-          <line x1="40" y1="320" x2="360" y2="320" stroke="#E2E8F0" stroke-width="2"/>
-          <rect x="55" y="240" width="46" height="80" rx="10" fill="${p.accentSoft}"/>
-          <rect x="122" y="195" width="46" height="125" rx="10" fill="${p.accentSecondary}" fill-opacity="0.45"/>
-          <rect x="189" y="155" width="46" height="165" rx="10" fill="${p.accent}" fill-opacity="0.72"/>
-          <rect x="256" y="110" width="46" height="210" rx="10" fill="${p.accent}"/>
-          <rect x="323" y="175" width="32" height="145" rx="8" fill="${p.accentSecondary}" fill-opacity="0.3"/>
-          <path d="M78 215 L145 170 L212 132 L279 90" stroke="${p.accentSecondary}" stroke-width="4" stroke-linecap="round" fill="none" stroke-dasharray="6 6"/>
-          <circle cx="279" cy="90" r="8" fill="${p.accentSecondary}" stroke="#FFFFFF" stroke-width="3"/>
-          <rect x="34" y="352" width="332" height="46" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-          <circle cx="62" cy="375" r="8" fill="${p.accent}"/>
-          <rect x="82" y="369" width="145" height="12" rx="6" fill="#CBD5E1"/>
-          <rect x="260" y="366" width="82" height="18" rx="9" fill="${p.accentSoft}"/>
-        </g>`;
-
-    case "ab-versus":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="28" y="42" width="160" height="250" rx="22" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
-          <rect x="46" y="64" width="60" height="26" rx="13" fill="#E2E8F0"/>
-          <text x="76" y="82" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#475569">기준 A</text>
-          <rect x="46" y="114" width="124" height="14" rx="7" fill="#94A3B8"/>
-          <rect x="46" y="146" width="94" height="12" rx="6" fill="#CBD5E1"/>
-          <rect x="46" y="182" width="124" height="14" rx="7" fill="#E2E8F0"/>
-          <rect x="46" y="182" width="68" height="14" rx="7" fill="${p.accentSecondary}"/>
-          <rect x="46" y="218" width="124" height="14" rx="7" fill="#E2E8F0"/>
-          <rect x="46" y="218" width="84" height="14" rx="7" fill="#94A3B8"/>
-
-          <rect x="212" y="42" width="160" height="250" rx="22" fill="${p.badgeBg}" stroke="${p.accent}" stroke-width="2"/>
-          <rect x="230" y="64" width="60" height="26" rx="13" fill="${p.accent}"/>
-          <text x="260" y="82" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">기준 B</text>
-          <rect x="230" y="114" width="124" height="14" rx="7" fill="${p.titleInk}" fill-opacity="0.8"/>
-          <rect x="230" y="146" width="102" height="12" rx="6" fill="${p.accent}" fill-opacity="0.45"/>
-          <rect x="230" y="182" width="124" height="14" rx="7" fill="#FFFFFF"/>
-          <rect x="230" y="182" width="108" height="14" rx="7" fill="${p.accent}"/>
-          <rect x="230" y="218" width="124" height="14" rx="7" fill="#FFFFFF"/>
-          <rect x="230" y="218" width="96" height="14" rx="7" fill="${p.accentSecondary}"/>
-
-          <circle cx="200" cy="167" r="24" fill="${p.titleInk}" stroke="#FFFFFF" stroke-width="4"/>
-          <text x="200" y="173" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15" font-weight="900" fill="#FFFFFF">VS</text>
-
-          <rect x="28" y="320" width="344" height="76" rx="18" fill="${p.accentSoft}"/>
-          <text x="200" y="365" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="${cardMetricFont}" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-        </g>`;
-
-    case "deadline-calendar":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="34" y="34" width="332" height="78" rx="18" fill="${p.accent}"/>
-          <rect x="78" y="18" width="16" height="32" rx="8" fill="${p.titleInk}"/>
-          <rect x="306" y="18" width="16" height="32" rx="8" fill="${p.titleInk}"/>
-          <text x="200" y="82" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="24" font-weight="800" fill="#FFFFFF">${safeMetric}</text>
-
-          <g transform="translate(46 140)">
-            <rect x="0" y="0" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="80" y="0" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="160" y="0" width="66" height="54" rx="12" fill="${p.accentSoft}" stroke="${p.accent}" stroke-width="2"/>
-            <circle cx="193" cy="27" r="14" fill="${p.accent}"/>
-            <path d="M187 27l4 4 9-9" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <rect x="240" y="0" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-
-            <rect x="0" y="70" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="80" y="70" width="66" height="54" rx="12" fill="${p.accentSoft}"/>
-            <rect x="160" y="70" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="240" y="70" width="66" height="54" rx="12" fill="${p.accentSecondary}" fill-opacity="0.22" stroke="${p.accentSecondary}"/>
-
-            <rect x="0" y="140" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="80" y="140" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="160" y="140" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="240" y="140" width="66" height="54" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
-          </g>
-          <rect x="46" y="356" width="308" height="44" rx="14" fill="${p.badgeBg}"/>
-          <rect x="74" y="372" width="160" height="12" rx="6" fill="${p.accent}" fill-opacity="0.7"/>
-          <rect x="258" y="370" width="70" height="16" rx="8" fill="${p.accentSecondary}"/>
-        </g>`;
-
-    case "workflow-pipeline":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <line x1="200" y1="115" x2="200" y2="325" stroke="${p.accent}" stroke-width="4" stroke-dasharray="8 8"/>
-
-          <g transform="translate(36 40)">
-            <rect width="328" height="84" rx="20" fill="${p.badgeBg}" stroke="${p.cardBorder}" stroke-width="1.5"/>
-            <rect x="20" y="18" width="48" height="48" rx="14" fill="${p.accent}"/>
-            <path d="M36 42h16M44 34v16" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-            <rect x="86" y="25" width="180" height="14" rx="7" fill="${p.titleInk}" fill-opacity="0.85"/>
-            <rect x="86" y="49" width="130" height="10" rx="5" fill="${p.subInk}" fill-opacity="0.45"/>
-          </g>
-
-          <g transform="translate(36 154)">
-            <rect width="328" height="84" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-            <rect x="20" y="18" width="48" height="48" rx="14" fill="${p.accentSecondary}"/>
-            <circle cx="44" cy="42" r="10" stroke="#FFFFFF" stroke-width="3" fill="none"/>
-            <rect x="86" y="25" width="198" height="14" rx="7" fill="${p.titleInk}" fill-opacity="0.85"/>
-            <rect x="86" y="49" width="150" height="10" rx="5" fill="${p.subInk}" fill-opacity="0.45"/>
-          </g>
-
-          <g transform="translate(36 268)">
-            <rect width="328" height="84" rx="20" fill="${p.accentSoft}" stroke="${p.accent}" stroke-width="1.5"/>
-            <rect x="20" y="18" width="48" height="48" rx="14" fill="${p.accent}"/>
-            <path d="M34 42l7 7 13-13" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <text x="86" y="48" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="22" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-            <rect x="86" y="58" width="140" height="10" rx="5" fill="${p.accent}" fill-opacity="0.45"/>
-          </g>
-          <rect x="110" y="376" width="180" height="28" rx="14" fill="#F1F5F9"/>
-          <rect x="140" y="385" width="120" height="10" rx="5" fill="#94A3B8"/>
-        </g>`;
-
-    case "shield-coverage":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <circle cx="200" cy="185" r="126" fill="${p.accentSoft}" fill-opacity="0.55"/>
-          <circle cx="200" cy="185" r="96" fill="${p.badgeBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <path d="M200 105 L270 132 V190 C270 235 238 268 200 284 C162 268 130 235 130 190 V132 L200 105 Z" fill="${p.accent}"/>
-          <path d="M174 192 L192 210 L230 172" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <rect x="34" y="330" width="332" height="66" rx="20" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-          <text x="200" y="371" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="24" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-        </g>`;
-
-    case "calculator-pad":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="34" y="34" width="332" height="92" rx="20" fill="${p.badgeBg}" stroke="${p.accent}" stroke-width="2"/>
-          <text x="340" y="90" text-anchor="end" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="30" font-weight="900" fill="${p.badgeText}">${safeMetric}</text>
-          <g transform="translate(34 150)">
-            <rect x="0" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="86" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="172" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="258" y="0" width="74" height="54" rx="14" fill="${p.accentSoft}"/>
-
-            <rect x="0" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="86" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="172" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="258" y="68" width="74" height="54" rx="14" fill="${p.accentSoft}"/>
-
-            <rect x="0" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="86" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="172" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="258" y="136" width="74" height="122" rx="14" fill="${p.accent}"/>
-
-            <rect x="0" y="204" width="160" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <rect x="172" y="204" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <path d="M282 192h26M282 204h26" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-          </g>
-        </g>`;
-
-    case "store-kiosk":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <path d="M56 122 C56 96 76 76 102 76 H298 C324 76 344 96 344 122 V146 H56 V122 Z" fill="${p.accent}"/>
-          <rect x="80" y="146" width="240" height="156" rx="16" fill="#F8FAFC" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="106" y="172" width="110" height="104" rx="14" fill="${p.badgeBg}" stroke="${p.accent}" stroke-width="1.5"/>
-          <rect x="122" y="190" width="78" height="44" rx="8" fill="#FFFFFF"/>
-          <rect x="122" y="246" width="78" height="14" rx="7" fill="${p.accent}"/>
-          <rect x="234" y="172" width="62" height="104" rx="12" fill="${p.accentSoft}"/>
-          <circle cx="265" cy="210" r="14" fill="${p.accentSecondary}"/>
-          <rect x="248" y="238" width="34" height="12" rx="6" fill="${p.accent}"/>
-          <rect x="44" y="328" width="312" height="68" rx="20" fill="${p.accentSoft}" stroke="${p.accent}" stroke-width="1.5"/>
-          <text x="200" y="370" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="24" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-        </g>`;
-
-    case "interest-gauge":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <path d="M72 246 A128 128 0 0 1 328 246" stroke="${p.accentSoft}" stroke-width="28" stroke-linecap="round" fill="none"/>
-          <path d="M72 246 A128 128 0 0 1 258 132" stroke="${p.accent}" stroke-width="28" stroke-linecap="round" fill="none"/>
-          <circle cx="200" cy="246" r="18" fill="${p.titleInk}"/>
-          <line x1="200" y1="246" x2="254" y2="146" stroke="${p.accentSecondary}" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="200" cy="246" r="8" fill="#FFFFFF"/>
-          <rect x="52" y="294" width="296" height="96" rx="20" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-          <text x="200" y="346" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="26" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-          <rect x="120" y="362" width="160" height="10" rx="5" fill="${p.accent}" fill-opacity="0.35"/>
-        </g>`;
-
-    case "checklist-board":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="135" y="20" width="130" height="32" rx="16" fill="${p.accent}"/>
-          <g transform="translate(34 78)">
-            <rect width="332" height="72" rx="16" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-            <circle cx="38" cy="36" r="16" fill="${p.accent}"/>
-            <path d="M30 36l5 5 11-11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <rect x="72" y="22" width="190" height="13" rx="6" fill="${p.titleInk}" fill-opacity="0.85"/>
-            <rect x="72" y="44" width="130" height="9" rx="4" fill="${p.subInk}" fill-opacity="0.45"/>
-          </g>
-          <g transform="translate(34 166)">
-            <rect width="332" height="72" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
-            <circle cx="38" cy="36" r="16" fill="${p.accentSecondary}"/>
-            <path d="M30 36l5 5 11-11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <rect x="72" y="22" width="215" height="13" rx="6" fill="${p.titleInk}" fill-opacity="0.85"/>
-            <rect x="72" y="44" width="160" height="9" rx="4" fill="${p.subInk}" fill-opacity="0.45"/>
-          </g>
-          <g transform="translate(34 254)">
-            <rect width="332" height="72" rx="16" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-            <circle cx="38" cy="36" r="16" fill="${p.accent}"/>
-            <path d="M30 36l5 5 11-11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <rect x="72" y="22" width="175" height="13" rx="6" fill="${p.titleInk}" fill-opacity="0.85"/>
-            <rect x="72" y="44" width="145" height="9" rx="4" fill="${p.subInk}" fill-opacity="0.45"/>
-          </g>
-          <rect x="34" y="346" width="332" height="54" rx="16" fill="${p.accentSoft}"/>
-          <text x="200" y="381" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="22" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-        </g>`;
-
-    case "donut-breakdown":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <circle cx="200" cy="175" r="95" stroke="${p.accentSoft}" stroke-width="32" fill="none"/>
-          <circle cx="200" cy="175" r="95" stroke="${p.accent}" stroke-width="32" stroke-dasharray="360 600" stroke-linecap="round" fill="none" transform="rotate(-90 200 175)"/>
-          <circle cx="200" cy="175" r="95" stroke="${p.accentSecondary}" stroke-width="32" stroke-dasharray="140 600" stroke-linecap="round" fill="none" transform="rotate(140 200 175)"/>
-          <text x="200" y="182" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="21" font-weight="900" fill="${p.titleInk}">${safeMetric}</text>
-
-          <rect x="36" y="312" width="102" height="78" rx="16" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-          <circle cx="58" cy="336" r="7" fill="${p.accent}"/>
-          <rect x="50" y="356" width="74" height="10" rx="5" fill="${p.titleInk}" fill-opacity="0.7"/>
-          <rect x="149" y="312" width="102" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
-          <circle cx="171" cy="336" r="7" fill="${p.accentSecondary}"/>
-          <rect x="163" y="356" width="74" height="10" rx="5" fill="${p.subInk}" fill-opacity="0.6"/>
-          <rect x="262" y="312" width="102" height="78" rx="16" fill="${p.accentSoft}"/>
-          <circle cx="284" cy="336" r="7" fill="${p.badgeText}"/>
-          <rect x="276" y="356" width="74" height="10" rx="5" fill="${p.badgeText}" fill-opacity="0.7"/>
-        </g>`;
-
-    case "document-seal":
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="64" y="46" width="286" height="310" rx="22" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-          <rect x="48" y="64" width="286" height="310" rx="22" fill="#FFFFFF" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="78" y="102" width="130" height="18" rx="9" fill="${p.accent}"/>
-          <rect x="78" y="142" width="220" height="12" rx="6" fill="#CBD5E1"/>
-          <rect x="78" y="168" width="190" height="12" rx="6" fill="#E2E8F0"/>
-          <rect x="78" y="194" width="205" height="12" rx="6" fill="#E2E8F0"/>
-          <rect x="78" y="236" width="226" height="58" rx="14" fill="${p.accentSoft}"/>
-          <text x="191" y="273" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="22" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-          <circle cx="294" cy="336" r="34" fill="${p.accent}" stroke="#FFFFFF" stroke-width="5"/>
-          <path d="M280 336l9 9 18-18" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </g>`;
-
-    case "mobile-crm":
-    default:
-      return `
-        <g transform="translate(690 120)">
-          <rect width="400" height="430" rx="28" fill="${p.cardBg}" stroke="${p.cardBorder}" stroke-width="2"/>
-          <rect x="92" y="28" width="216" height="374" rx="34" fill="#F8FAFC" stroke="${p.accent}" stroke-width="3"/>
-          <rect x="164" y="44" width="72" height="8" rx="4" fill="#CBD5E1"/>
-          <rect x="114" y="76" width="172" height="72" rx="18" fill="${p.badgeBg}" stroke="${p.cardBorder}"/>
-          <circle cx="140" cy="112" r="14" fill="${p.accent}"/>
-          <rect x="164" y="98" width="102" height="12" rx="6" fill="${p.titleInk}" fill-opacity="0.8"/>
-          <rect x="164" y="118" width="76" height="10" rx="5" fill="${p.subInk}" fill-opacity="0.45"/>
-
-          <rect x="114" y="166" width="172" height="76" rx="18" fill="${p.accentSoft}" stroke="${p.accent}"/>
-          <text x="200" y="211" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="${badgeFontCompact}" font-weight="800" fill="${p.badgeText}">${safeMetric}</text>
-
-          <rect x="114" y="262" width="172" height="114" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
-          <path d="M132 346 L168 318 L204 330 L242 292 L268 300" stroke="${p.accentSecondary}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <circle cx="242" cy="292" r="6" fill="${p.accent}"/>
-        </g>`;
+function extractBottomRibbon(article: ArticleRow): { tag: string; message: string } {
+  const t = article.title;
+  if (t.includes("기한") || t.includes("1월") || t.includes("12월") || t.includes("폐업") || t.includes("가산세")) {
+    return { tag: "기한 점검", message: "신고·납부 마감일 및 가산세 예외 규정 확인 필수" };
   }
+  if (t.includes("비교") || t.includes(" vs ")) {
+    return { tag: "유리한 선택", message: "매출·금리·보증료 구간별 유불리 비교 기준 정리" };
+  }
+  if (t.includes("지원") || t.includes("대출") || t.includes("장려금") || t.includes("보조") || t.includes("바우처")) {
+    return { tag: "신청 체크", message: "지원 제외 업종·사전 교육·필수 증빙 서류 확인" };
+  }
+  if (t.includes("AI") || t.includes("자동화") || t.includes("키오스크") || t.includes("ERP")) {
+    return { tag: "도입 실무", message: "초기 도입비·월 유지비·국비 지원 조건 비교" };
+  }
+  return { tag: "실무 체크", message: "2026 공식 기관 공고 및 최신 기준 대조 완료" };
 }
 
-function buildThumbnailSvg(article: ArticleRow, index: number): string {
-  const palette = choosePalette(article, index);
-  const motif = chooseMotif(article, index);
+async function renderOverlayPng(
+  article: ArticleRow,
+  theme: AccentTheme,
+  fontData: Buffer
+): Promise<Buffer> {
   const category = resolveBlogCategory(article.category, article.title);
-  const metric = extractKeyMetric(article);
-  const [line1, line2, line3] = splitHeadline(article.title);
-  const rightGraphic = renderMotifIllustration(motif, palette, metric);
+  const { line1, line2, fontSize } = splitTwoLineHeadline(article.title);
+  const subtitle = extractSubtitle(article);
+  const kpis = extractKpiCards(article);
+  const ribbon = extractBottomRibbon(article);
 
-  const fontStack = "Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  const element = React.createElement(
+    "div",
+    {
+      style: {
+        width: "1200px",
+        height: "675px",
+        display: "flex",
+        position: "relative",
+        fontFamily: "Pretendard, sans-serif",
+        background: `linear-gradient(90deg, ${theme.scrimTop} 0%, ${theme.scrimMid} 44%, rgba(255,255,255,0.48) 59%, rgba(255,255,255,0.06) 76%, rgba(255,255,255,0) 100%)`,
+      },
+    },
+    // Left Editorial Panel (safe inset x:58..665, y:44..631 so 16:10 crop never clips)
+    React.createElement(
+      "div",
+      {
+        style: {
+          width: "670px",
+          height: "675px",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "46px 24px 46px 58px",
+          boxSizing: "border-box",
+        },
+      },
+      // Top section: Eyebrow + Headline + Subtitle
+      React.createElement(
+        "div",
+        { style: { display: "flex", flexDirection: "column" } },
+        // Eyebrow pill
+        React.createElement(
+          "div",
+          {
+            style: {
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              alignSelf: "flex-start",
+              padding: "7px 16px",
+              borderRadius: "999px",
+              backgroundColor: theme.pillBg,
+              border: `1.5px solid ${theme.pillBorder}`,
+              color: theme.accentDark,
+              fontSize: "17px",
+              fontWeight: 700,
+              marginBottom: "18px",
+            },
+          },
+          React.createElement("span", {
+            style: {
+              width: "8px",
+              height: "8px",
+              borderRadius: "50%",
+              backgroundColor: theme.accent,
+            },
+          }),
+          React.createElement("span", null, `2026 ${category.shortName} 실무 가이드`)
+        ),
+        // Two-tone 2-line headline
+        React.createElement(
+          "div",
+          {
+            style: {
+              display: "flex",
+              flexDirection: "column",
+              fontSize: `${fontSize}px`,
+              fontWeight: 700,
+              lineHeight: 1.24,
+              letterSpacing: "-1.1px",
+              marginBottom: "14px",
+              wordBreak: "keep-all",
+            },
+          },
+          React.createElement("span", { style: { color: "#0F172A" } }, line1),
+          React.createElement("span", { style: { color: theme.accent, marginTop: "3px" } }, line2)
+        ),
+        // Subtitle
+        React.createElement(
+          "div",
+          {
+            style: {
+              display: "flex",
+              fontSize: "19px",
+              fontWeight: 700,
+              color: "#475569",
+              lineHeight: 1.45,
+              wordBreak: "keep-all",
+            },
+          },
+          subtitle
+        )
+      ),
+      // Middle section: 2-3 Structured Frosted KPI Metric Cards
+      React.createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "12px",
+            marginTop: "10px",
+            marginBottom: "10px",
+          },
+        },
+        ...kpis.map((kpi, idx) =>
+          React.createElement(
+            "div",
+            {
+              key: idx,
+              style: {
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                padding: "13px 18px",
+                borderRadius: "14px",
+                backgroundColor: "rgba(255, 255, 255, 0.94)",
+                border: `1.5px solid ${theme.pillBorder}`,
+                boxShadow: "0 4px 14px rgba(15, 23, 42, 0.06)",
+                minWidth: "178px",
+              },
+            },
+            React.createElement(
+              "span",
+              {
+                style: {
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  color: "#64748B",
+                  marginBottom: "4px",
+                },
+              },
+              kpi.label
+            ),
+            React.createElement(
+              "span",
+              {
+                style: {
+                  fontSize: "22px",
+                  fontWeight: 700,
+                  color: idx === 0 ? theme.accentDark : "#0F172A",
+                  letterSpacing: "-0.4px",
+                },
+              },
+              kpi.value
+            )
+          )
+        )
+      ),
+      // Bottom Action / Deadline Ribbon Pill
+      React.createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "11px 18px",
+            borderRadius: "12px",
+            backgroundColor: theme.ribbonBg,
+            color: "#FFFFFF",
+            fontSize: "15px",
+            fontWeight: 700,
+            boxShadow: "0 4px 12px rgba(15, 23, 42, 0.12)",
+          },
+        },
+        React.createElement(
+          "div",
+          { style: { display: "flex", alignItems: "center", gap: "10px" } },
+          React.createElement(
+            "span",
+            {
+              style: {
+                padding: "3px 9px",
+                borderRadius: "6px",
+                backgroundColor: "rgba(255,255,255,0.22)",
+                fontSize: "13px",
+              },
+            },
+            ribbon.tag
+          ),
+          React.createElement("span", null, ribbon.message)
+        )
+      )
+    ),
+    // Right bottom crisp subtle brand badge over photo
+    React.createElement(
+      "div",
+      {
+        style: {
+          position: "absolute",
+          right: "54px",
+          bottom: "36px",
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          padding: "7px 14px",
+          borderRadius: "999px",
+          backgroundColor: "rgba(255, 255, 255, 0.90)",
+          border: "1px solid rgba(203, 213, 225, 0.9)",
+          color: "#0F172A",
+          fontSize: "14px",
+          fontWeight: 700,
+          boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+        },
+      },
+      React.createElement("span", { style: { color: theme.accent } }, "●"),
+      React.createElement("span", null, "briefpost.kr")
+    )
+  );
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
-  <defs>
-    <linearGradient id="bg-${article.id}" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${palette.bgStart}"/>
-      <stop offset="55%" stop-color="${palette.bgMid}"/>
-      <stop offset="100%" stop-color="${palette.bgEnd}"/>
-    </linearGradient>
-  </defs>
+  const res = new ImageResponse(element, {
+    width: 1200,
+    height: 675,
+    fonts: [
+      {
+        name: "Pretendard",
+        data: fontData,
+        style: "normal",
+        weight: 700,
+      },
+    ],
+  });
 
-  <rect width="1200" height="675" fill="url(#bg-${article.id})"/>
+  return Buffer.from(await res.arrayBuffer());
+}
 
-  <!-- Soft Light Orbs -->
-  <circle cx="1060" cy="110" r="220" fill="${palette.orb1}" fill-opacity="0.34"/>
-  <circle cx="140" cy="590" r="230" fill="${palette.orb2}" fill-opacity="0.34"/>
+async function buildContactSheet(thumbPaths: string[], outPath: string): Promise<void> {
+  const sample = thumbPaths.slice(0, 12);
+  const cellW = 400;
+  const cellH = 225;
+  const cols = 3;
+  const rows = Math.ceil(sample.length / cols);
 
-  <!-- Subtle Light Blueprint Grid -->
-  <g stroke="${palette.cardBorder}" stroke-opacity="0.35" stroke-width="1">
-    <line x1="0" y1="168" x2="1200" y2="168"/>
-    <line x1="0" y1="337" x2="1200" y2="337"/>
-    <line x1="0" y1="506" x2="1200" y2="506"/>
-    <line x1="300" y1="0" x2="300" y2="675"/>
-    <line x1="600" y1="0" x2="600" y2="675"/>
-    <line x1="900" y1="0" x2="900" y2="675"/>
-  </g>
+  const composites = await Promise.all(
+    sample.map(async (p, idx) => ({
+      input: await sharp(p).resize(cellW, cellH).toBuffer(),
+      left: (idx % cols) * cellW,
+      top: Math.floor(idx / cols) * cellH,
+    }))
+  );
 
-  <!-- Safe Area Frame: Left Column Typography (x=104..640) -->
-  <g>
-    <!-- Category Badge Pill -->
-    <rect x="104" y="114" width="236" height="44" rx="22" fill="${palette.badgeBg}" stroke="${palette.cardBorder}" stroke-width="1.5"/>
-    <circle cx="128" cy="136" r="6" fill="${palette.accent}"/>
-    <text x="146" y="142" font-family="${fontStack}" font-size="18" font-weight="800" fill="${palette.badgeText}">${escapeXml(category.shortName)}</text>
-
-    <!-- Headline Lines (Crisp Readable Typography) -->
-    <text x="104" y="232" font-family="${fontStack}" font-size="44" font-weight="900" letter-spacing="-1" fill="${palette.titleInk}">${escapeXml(line1)}</text>
-    ${line2 ? `<text x="104" y="294" font-family="${fontStack}" font-size="44" font-weight="900" letter-spacing="-1" fill="${palette.titleInk}">${escapeXml(line2)}</text>` : ""}
-    ${line3 ? `<text x="104" y="356" font-family="${fontStack}" font-size="44" font-weight="900" letter-spacing="-1" fill="${palette.accent}">${escapeXml(line3)}</text>` : ""}
-
-    <!-- Extracted Real Metric Pill -->
-    <rect x="104" y="424" width="400" height="58" rx="18" fill="${palette.cardBg}" stroke="${palette.accent}" stroke-width="2"/>
-    <circle cx="134" cy="453" r="8" fill="${palette.accentSecondary}"/>
-    <text x="154" y="460" font-family="${fontStack}" font-size="22" font-weight="800" fill="${palette.titleInk}">${escapeXml(metric)}</text>
-
-    <!-- Brand Footer Line -->
-    <rect x="104" y="520" width="36" height="36" rx="10" fill="${palette.accent}"/>
-    <text x="122" y="545" text-anchor="middle" font-family="${fontStack}" font-size="20" font-weight="900" fill="#FFFFFF">B</text>
-    <text x="152" y="544" font-family="${fontStack}" font-size="18" font-weight="700" fill="${palette.subInk}">briefpost.kr · 2026 실무 가이드</text>
-  </g>
-
-  <!-- Right Column Bespoke Vector Motif (x=690..1090) -->
-  ${rightGraphic}
-</svg>
-`;
+  await sharp({
+    create: {
+      width: cols * cellW,
+      height: rows * cellH,
+      channels: 3,
+      background: "#F8FAFC",
+    },
+  })
+    .composite(composites)
+    .jpeg({ quality: 88 })
+    .toFile(outPath);
 }
 
 async function main() {
   const dbPath = path.resolve(process.cwd(), "data", "news-p0.db");
   const outDir = path.resolve(process.cwd(), "public", "images", "thumbs");
+  const fontPath = path.resolve(process.cwd(), "public", "fonts", "Pretendard-Bold.otf");
+
   fs.mkdirSync(outDir, { recursive: true });
+  const fontData = fs.readFileSync(fontPath);
+
+  // Clean up old text-only SVG thumbnails
+  for (const f of fs.readdirSync(outDir)) {
+    if (f.endsWith(".svg")) {
+      fs.unlinkSync(path.join(outDir, f));
+    }
+  }
 
   const db = new Database(dbPath);
   const rows = db
-    .prepare("SELECT id, slug, category, title, summary, highlightBadge FROM articles WHERE status = 'PUBLISHED' ORDER BY id ASC")
+    .prepare("SELECT id, slug, category, title, summary, content, highlightBadge FROM articles WHERE status = 'PUBLISHED' ORDER BY createdAt DESC, id DESC")
     .all() as ArticleRow[];
 
-  console.log(`[Thumbs] Found ${rows.length} published articles.`);
+  console.log(`[Thumbs] Compositing ${rows.length} Naver-blog style thumbnails with real background scenes...`);
 
   const updateSqlite = db.prepare("UPDATE articles SET thumbnailUrl = @thumbnailUrl WHERE id = @id");
-  const updates: Array<{ id: number; slug: string; thumbnailUrl: string; motif: string; palette: string }> = [];
+  const updates: Array<{ id: number; slug: string; thumbnailUrl: string; scene: string }> = [];
+  const generatedPaths: string[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
-    const svg = buildThumbnailSvg(row, i);
-    const fileName = `${row.slug}.svg`;
+    const catSlug = resolveBlogCategory(row.category, row.title).slug;
+    const themeList = ACCENT_THEMES[catSlug] || ACCENT_THEMES.tax;
+    const theme = themeList[i % themeList.length];
+    const sceneFile = selectBaseSceneFile(row);
+
+    const bgBuf = await prepareBackgroundCrop(sceneFile, i);
+    const overlayPng = await renderOverlayPng(row, theme, fontData);
+
+    const fileName = `${row.slug}.jpg`;
     const filePath = path.join(outDir, fileName);
-    fs.writeFileSync(filePath, svg, "utf8");
+
+    await sharp(bgBuf)
+      .composite([{ input: overlayPng, top: 0, left: 0 }])
+      .jpeg({ quality: 90, mozjpeg: true })
+      .toFile(filePath);
 
     const thumbnailUrl = `/images/thumbs/${fileName}`;
     updateSqlite.run({ id: row.id, thumbnailUrl });
 
-    updates.push({
-      id: row.id,
-      slug: row.slug,
-      thumbnailUrl,
-      motif: chooseMotif(row, i),
-      palette: choosePalette(row, i).name,
-    });
+    updates.push({ id: row.id, slug: row.slug, thumbnailUrl, scene: path.basename(sceneFile) });
+    generatedPaths.push(filePath);
   }
 
   db.close();
-  console.log(`[Thumbs] Generated ${updates.length} unique light-tone SVG thumbnails in ${outDir} and updated SQLite.`);
+  console.log(`[Thumbs] Saved ${updates.length} JPG thumbnails to ${outDir} and updated SQLite.`);
+
+  const contactSheetDir = path.resolve(
+    "C:/Users/user/.gemini/antigravity/brain/d994f93b-9c21-40d2-a7c3-a35efe9ed8c3/scratch"
+  );
+  fs.mkdirSync(contactSheetDir, { recursive: true });
+  const contactSheetPath = path.join(contactSheetDir, "thumbs_contact_sheet.jpg");
+  await buildContactSheet(generatedPaths, contactSheetPath);
+  console.log(`[Thumbs] Contact sheet written to ${contactSheetPath}`);
 
   const sql = await getNeonSql();
   if (sql) {
@@ -795,16 +728,10 @@ async function main() {
         WHERE id = ${u.id} OR slug = ${u.slug}
       `;
     }
-    console.log(`[Thumbs] Synced ${updates.length} unique thumbnail_url records to Neon PostgreSQL.`);
+    console.log(`[Thumbs] Synced ${updates.length} JPG thumbnail_url records to Neon PostgreSQL.`);
   } else {
     console.warn("[Thumbs] Neon DB not configured; skipped Neon PostgreSQL sync.");
   }
-
-  const motifCounts: Record<string, number> = {};
-  for (const u of updates) {
-    motifCounts[u.motif] = (motifCounts[u.motif] || 0) + 1;
-  }
-  console.log("[Thumbs] Motif distribution:", motifCounts);
 }
 
 main().catch((err) => {
