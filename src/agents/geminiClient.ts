@@ -41,17 +41,23 @@ export async function callGemini(
   prompt: string,
   options: GeminiRequestOptions = {}
 ): Promise<string> {
-  const apiKey = [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY].find((value) =>
-    Boolean(value?.trim() && !/^(your_|replace_me|changeme)/i.test(value.trim()))
-  );
+  const apiKey = [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY]
+    .map((value) => value?.trim().replace(/^['"]|['"]$/g, "").trim())
+    .find((value): value is string => Boolean(value && !/^(your_|replace_me|changeme)/i.test(value)));
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY_NOT_SET");
   }
 
-  const configuredModel = process.env.GEMINI_MODEL || process.env.AI_MODEL;
-  const model = options.model || (configuredModel?.startsWith("gemini-") ? configuredModel : "gemini-2.5-flash");
-  await reserveAiCall();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const rawConfiguredModel = (process.env.GEMINI_MODEL || process.env.AI_MODEL || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .trim();
+  const primaryModel =
+    options.model ||
+    (rawConfiguredModel.startsWith("gemini-") ? rawConfiguredModel : "gemini-flash-lite-latest");
+  const candidateModels = options.model
+    ? [options.model]
+    : Array.from(new Set([primaryModel, "gemini-flash-lite-latest", "gemini-2.5-flash"]));
 
   const requestBody: Record<string, unknown> = {
     contents: [
@@ -66,31 +72,46 @@ export async function callGemini(
     },
   };
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(requestBody),
-  });
+  let lastStatus = 500;
+  for (let i = 0; i < candidateModels.length; i++) {
+    const model = candidateModels[i];
+    await reserveAiCall();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-  if (!response.ok) {
-    // Do not echo provider bodies (which may contain request data); reject bad credentials without retry.
-    throw new Error(response.status === 401 || response.status === 403
-      ? `GEMINI_AUTH_ERROR_${response.status}`
-      : `GEMINI_API_ERROR_${response.status}`);
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      lastStatus = response.status;
+      if (response.status === 401 || response.status === 403) {
+        // Do not echo provider bodies (which may contain request data); reject bad credentials without retry.
+        throw new Error(`GEMINI_AUTH_ERROR_${response.status}`);
+      }
+      if (response.status === 404 && i < candidateModels.length - 1) {
+        console.warn(`[Gemini] Model '${model}' returned 404; falling back to next candidate.`);
+        continue;
+      }
+      throw new Error(`GEMINI_API_ERROR_${response.status}`);
+    }
+
+    const data = (await response.json()) as {
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{ text?: string }>;
+        };
+      }>;
+    };
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      throw new Error("Gemini API returned empty response");
+    }
+
+    return text;
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{
-      content?: {
-        parts?: Array<{ text?: string }>;
-      };
-    }>;
-  };
-
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error("Gemini API returned empty response");
-  }
-
-  return text;
+  throw new Error(`GEMINI_API_ERROR_${lastStatus}`);
 }

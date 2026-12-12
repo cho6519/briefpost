@@ -38,6 +38,8 @@ jobs:
 
           IFS=',' read -ra SLOT_LIST <<< "$SLOTS"
           SUCCESS_COUNT=0
+          ERROR_COUNT=0
+          LIMIT_SKIPPED_COUNT=0
 
           for SLOT in "${SLOT_LIST[@]}"; do
             SLOT_TRIMMED=$(echo "$SLOT" | xargs)
@@ -56,8 +58,22 @@ jobs:
             echo "HTTP ${HTTP_CODE}"
             echo "${BODY}"
 
-            if [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"success":true' && ! echo "$BODY" | grep -q '"skipped":true'; then
+            if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "403" ]; then
+              echo "::error::크론 인증 실패 (HTTP ${HTTP_CODE}). Vercel과 GitHub의 CRON_SECRET 일치 여부 및 Vercel 재배포 여부를 확인하세요."
+              ERROR_COUNT=$((ERROR_COUNT + 1))
+            elif [ "$HTTP_CODE" != "200" ]; then
+              echo "::warning::슬롯 ${SLOT_TRIMMED} HTTP ${HTTP_CODE} 오류"
+              ERROR_COUNT=$((ERROR_COUNT + 1))
+            elif echo "$BODY" | grep -q '"reason":"DAILY_PUBLISH_LIMIT"'; then
+              LIMIT_SKIPPED_COUNT=$((LIMIT_SKIPPED_COUNT + 1))
+            elif echo "$BODY" | grep -q '"skipped":true'; then
+              echo "::warning::슬롯 ${SLOT_TRIMMED} 스킵됨: ${BODY}"
+              ERROR_COUNT=$((ERROR_COUNT + 1))
+            elif echo "$BODY" | grep -q '"success":true'; then
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+            else
+              echo "::warning::슬롯 ${SLOT_TRIMMED} 발행 실패: ${BODY}"
+              ERROR_COUNT=$((ERROR_COUNT + 1))
             fi
 
             # 동시 실행 락 경합 및 API 과부하 방지를 위한 5초 대기
@@ -65,4 +81,9 @@ jobs:
           done
 
           echo "================================================"
-          echo "아침 자동 발행 완료: 총 ${SUCCESS_COUNT}/${#SLOT_LIST[@]} 슬롯 정상 처리"
+          echo "아침 자동 발행 완료: 총 ${SUCCESS_COUNT}/${#SLOT_LIST[@]} 슬롯 정상 처리 (한도 스킵: ${LIMIT_SKIPPED_COUNT}, 오류/미달: ${ERROR_COUNT})"
+
+          if [ "$SUCCESS_COUNT" -eq 0 ] && [ "$LIMIT_SKIPPED_COUNT" -eq 0 ]; then
+            echo "::error::정상 처리된 슬롯이 0건입니다. 위 HTTP 응답과 서버 로그를 확인하세요."
+            exit 1
+          fi
