@@ -32,6 +32,8 @@ export interface PipelineOptions {
   hunterCount?: number;
   /** 검증을 통과해 큐에 적재한 기사를 이 실행에서 즉시 발행합니다. */
   autoPublish?: boolean;
+  /** 서버리스 타임아웃 방지를 위한 파이프라인 소프트 데드라인(ms) */
+  maxDurationMs?: number;
 }
 
 /**
@@ -76,6 +78,8 @@ export class AgentPipeline {
     }
 
     const startTime = Date.now();
+    const deadlineMs = startTime + (options.maxDurationMs ?? 48_000);
+    const hasTimeForRevision = (minRequiredMs = 14_000) => deadlineMs - Date.now() >= minRequiredMs;
     const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const lockToken = runId;
     if (!(await pipelineStore.acquireAutomationLock(lockToken))) {
@@ -203,6 +207,8 @@ export class AgentPipeline {
       let evidenceEngineOutput: OfficialSourceEvidenceEngineOutput | undefined = undefined;
       const isPolicyTopic = policySourceResolver.isPolicyKeyword(selectedKeyword.keyword, selectedKeyword.category);
 
+      const liveSourcesPromise = findLiveOfficialSources(selectedKeyword.keyword, selectedKeyword.category);
+
       if (isPolicyTopic) {
         recordLog(4, "POLICY_SOURCE_RESOLVER", "INFO", `STEP 4.5 시작: 정책성 키워드 감지 -> 대한민국 정부 최신 공식 지침(Policy Source Pack) 전수 수집`);
         const resolvedPack = policySourceResolver.resolve(selectedKeyword.keyword, selectedKeyword.category);
@@ -259,7 +265,7 @@ export class AgentPipeline {
         }
       }
 
-      const liveOfficialSources = await findLiveOfficialSources(selectedKeyword.keyword, selectedKeyword.category);
+      const liveOfficialSources = await liveSourcesPromise;
       if (liveOfficialSources.length > 0) {
         recordLog(
           4,
@@ -308,6 +314,15 @@ export class AgentPipeline {
       const MAX_FACT_REVISIONS = 2; // 최대 팩트 수정 루프
 
       while (factReport.status === "REVISE_REQUIRED" && factCheckLoops < MAX_FACT_REVISIONS) {
+        if (!hasTimeForRevision()) {
+          recordLog(
+            6,
+            "FACT_CHECKER_REVISION",
+            "WARN",
+            `남은 실행 시간 예산 부족(${Math.max(0, deadlineMs - Date.now())}ms)으로 추가 팩트 수정 루프를 생략하고 안전 종료합니다.`
+          );
+          break;
+        }
         factCheckLoops++;
         recordLog(
           6,
@@ -432,6 +447,15 @@ export class AgentPipeline {
       const MAX_EDITOR_REVISIONS = 2;
 
       while (editorOutput.status === "REVISE" && editorRevisionLoops < MAX_EDITOR_REVISIONS) {
+        if (!hasTimeForRevision()) {
+          recordLog(
+            8,
+            "REVISION_LOOP",
+            "WARN",
+            `남은 실행 시간 예산 부족(${Math.max(0, deadlineMs - Date.now())}ms)으로 추가 SEO 수정 루프를 생략하고 안전 종료합니다.`
+          );
+          break;
+        }
         editorRevisionLoops++;
         recordLog(
           8,

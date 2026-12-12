@@ -193,19 +193,23 @@ async function handlePublishCron(request: NextRequest) {
     }
 
     await ensureNeonSchemaReady();
-    const automationSettings = await getAutomationSettings();
+    const sql = getNeonSql();
+    if (!sql) return NextResponse.json({ success: false, error: "NEON_REQUIRED" }, { status: 503 });
+
+    const [automationSettings, dailyCountRows, paused] = await Promise.all([
+      getAutomationSettings(),
+      sql`
+        SELECT COUNT(*)::integer AS count FROM articles
+        WHERE status = 'PUBLISHED'
+          AND created_at >= (date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
+      `,
+      isPublishingPausedAsync(),
+    ]);
+
     if (!automationSettings.enabled) {
       return NextResponse.json({ success: true, skipped: true, reason: "AUTOMATION_DISABLED" });
     }
 
-    const sql = getNeonSql();
-    if (!sql) return NextResponse.json({ success: false, error: "NEON_REQUIRED" }, { status: 503 });
-
-    const dailyCountRows = await sql`
-      SELECT COUNT(*)::integer AS count FROM articles
-      WHERE status = 'PUBLISHED'
-        AND created_at >= (date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')
-    `;
     if (Number(dailyCountRows[0]?.count || 0) >= automationSettings.dailyPublishLimit) {
       return NextResponse.json({
         success: true,
@@ -215,7 +219,7 @@ async function handlePublishCron(request: NextRequest) {
       });
     }
 
-    if (await isPublishingPausedAsync()) {
+    if (paused) {
       return NextResponse.json(
         {
           success: false,
@@ -242,6 +246,7 @@ async function handlePublishCron(request: NextRequest) {
       hunterCount: 6,
       targetAudience: target.targetAudience,
       autoPublish,
+      maxDurationMs: Math.max(25_000, 50_000 - (Date.now() - startTime)),
     });
 
     if (!pipelineResult.success || !pipelineResult.step7QueueItem) {

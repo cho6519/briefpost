@@ -40,16 +40,23 @@ export async function updateAutomationSettings(settings: AutomationSettings, upd
 export async function reserveAiCall(): Promise<void> {
   const sql = isNeonConfigured() ? getNeonSql() : null;
   if (!sql) throw new Error("NEON_REQUIRED: refusing an unmetered AI API call.");
-  const settings = await getAutomationSettings();
   const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
   const key = `ai_call_count_${dayKey}`;
   const rows = await sql`
+    WITH cfg AS (
+      SELECT LEAST(500, GREATEST(1, COALESCE((
+        SELECT (value->>'dailyApiCallLimit')::integer
+        FROM pipeline_settings
+        WHERE key = 'automation_config'
+        LIMIT 1
+      ), ${DEFAULT_AUTOMATION_SETTINGS.dailyApiCallLimit}))) AS daily_limit
+    )
     INSERT INTO pipeline_settings (key, value, updated_at)
     VALUES (${key}, '1'::jsonb, CURRENT_TIMESTAMP)
     ON CONFLICT (key) DO UPDATE SET
       value = to_jsonb(((pipeline_settings.value #>> '{}')::integer) + 1),
       updated_at = CURRENT_TIMESTAMP
-    WHERE (pipeline_settings.value #>> '{}')::integer < ${settings.dailyApiCallLimit}
+    WHERE (pipeline_settings.value #>> '{}')::integer < (SELECT daily_limit FROM cfg)
     RETURNING key
   `;
   if (!rows.length) throw new Error("DAILY_AI_CALL_LIMIT_REACHED");

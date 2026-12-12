@@ -7,6 +7,7 @@ export async function fetchGoogleSuggestions(query: string, lang = "ko"): Promis
   try {
     const url = `https://suggestqueries.google.com/complete/search?client=firefox&hl=${lang}&q=${encodeURIComponent(query)}`;
     const response = await fetch(url, {
+      signal: AbortSignal.timeout(4000),
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       },

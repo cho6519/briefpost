@@ -4,7 +4,7 @@ import { pipelineStore } from "./pipelineStore";
 import { RSS_FEEDS } from "../config/rssFeeds";
 import { extractKeywordTitle } from "../lib/catchphraseExtractor";
 
-const parser = new Parser({ timeout: 8000 });
+const parser = new Parser({ timeout: 4500 });
 
 /** Collects observed public signals. It never fabricates volume, CPC, or fallback topics. */
 export class KeywordHunterAgent {

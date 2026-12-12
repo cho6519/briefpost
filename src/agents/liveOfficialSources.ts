@@ -95,7 +95,7 @@ export async function findLiveOfficialSources(
     selected.map(async (item) => {
       try {
         const res = await fetch(item.url, {
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(4500),
           headers: {
             "User-Agent": "Mozilla/5.0 BriefPost-Verifier/1.0",
             Accept: "text/html,application/xhtml+xml",

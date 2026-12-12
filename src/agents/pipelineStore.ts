@@ -41,7 +41,7 @@ export class PipelineStore {
     if (failure?.status === "rejected") throw failure.reason;
   }
 
-  public async acquireAutomationLock(token: string, leaseSeconds = 180): Promise<boolean> {
+  public async acquireAutomationLock(token: string, leaseSeconds = 75): Promise<boolean> {
     const sql = isNeonConfigured() ? getNeonSql() : null;
     if (!sql) throw new Error("NEON_REQUIRED: automation lock requires the durable Neon settings table.");
     const rows = await sql`
@@ -173,8 +173,9 @@ export class PipelineStore {
   public async saveHuntedKeywordsAsync(keywords: HuntedKeyword[]): Promise<void> {
     const sql = isNeonConfigured() ? getNeonSql() : null;
     if (!sql) throw new Error("NEON_REQUIRED: keyword discoveries require the configured Neon store.");
-    for (const k of keywords) {
-      await sql`
+    await Promise.all(
+      keywords.map(
+        (k) => sql`
         INSERT INTO pipeline_keywords (
           id, keyword, category, source, context, search_intent, trend_score,
           search_volume, is_search_volume_estimate, cpc, is_cpc_estimate, status, discovered_at
@@ -186,8 +187,9 @@ export class PipelineStore {
         ) ON CONFLICT (id) DO UPDATE SET
           keyword = EXCLUDED.keyword, source = EXCLUDED.source, context = EXCLUDED.context,
           status = EXCLUDED.status
-      `;
-    }
+      `
+      )
+    );
   }
 
   public saveEvaluatedKeywords(keywords: EvaluatedKeyword[]): void {

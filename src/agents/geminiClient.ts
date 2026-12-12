@@ -57,7 +57,14 @@ export async function callGemini(
     (rawConfiguredModel.startsWith("gemini-") ? rawConfiguredModel : "gemini-flash-lite-latest");
   const candidateModels = options.model
     ? [options.model]
-    : Array.from(new Set([primaryModel, "gemini-flash-lite-latest", "gemini-2.5-flash"]));
+    : Array.from(
+        new Set([
+          primaryModel,
+          "gemini-flash-lite-latest",
+          "gemini-2.5-flash-lite",
+          "gemini-2.5-flash",
+        ])
+      );
 
   const requestBody: Record<string, unknown> = {
     contents: [
@@ -72,29 +79,55 @@ export async function callGemini(
     },
   };
 
-  let lastStatus = 500;
-  for (let i = 0; i < candidateModels.length; i++) {
-    const model = candidateModels[i];
+  let lastError: Error | null = null;
+  const maxAttempts = candidateModels.length + 1;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const model = candidateModels[Math.min(attempt, candidateModels.length - 1)];
+    const hasMoreAttempts = attempt < maxAttempts - 1;
     await reserveAiCall();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      lastError = new Error(`GEMINI_NETWORK_ERROR: ${msg}`);
+      if (hasMoreAttempts) {
+        console.warn(`[Gemini] Model '${model}' request failed (${msg}); falling back to next attempt.`);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        continue;
+      }
+      throw lastError;
+    }
 
     if (!response.ok) {
-      lastStatus = response.status;
       if (response.status === 401 || response.status === 403) {
         // Do not echo provider bodies (which may contain request data); reject bad credentials without retry.
         throw new Error(`GEMINI_AUTH_ERROR_${response.status}`);
       }
-      if (response.status === 404 && i < candidateModels.length - 1) {
-        console.warn(`[Gemini] Model '${model}' returned 404; falling back to next candidate.`);
+      lastError = new Error(`GEMINI_API_ERROR_${response.status}`);
+      const isRetryableOrMissing =
+        response.status === 404 ||
+        response.status === 429 ||
+        response.status === 500 ||
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504;
+      if (isRetryableOrMissing && hasMoreAttempts) {
+        console.warn(`[Gemini] Model '${model}' returned HTTP ${response.status}; falling back to next candidate.`);
+        if (response.status !== 404) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
         continue;
       }
-      throw new Error(`GEMINI_API_ERROR_${response.status}`);
+      throw lastError;
     }
 
     const data = (await response.json()) as {
@@ -107,11 +140,16 @@ export async function callGemini(
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      throw new Error("Gemini API returned empty response");
+      lastError = new Error("Gemini API returned empty response");
+      if (hasMoreAttempts) {
+        console.warn(`[Gemini] Model '${model}' returned empty response; trying next candidate.`);
+        continue;
+      }
+      throw lastError;
     }
 
     return text;
   }
 
-  throw new Error(`GEMINI_API_ERROR_${lastStatus}`);
+  throw lastError ?? new Error("GEMINI_API_ERROR_500");
 }

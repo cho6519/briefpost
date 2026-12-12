@@ -425,10 +425,34 @@ ALTER TABLE pipeline_settings ADD COLUMN IF NOT EXISTS updated_by TEXT;
  * PostgreSQL 데이터베이스 스키마 초기화 함수
  */
 export async function initializeNeonSchema(): Promise<boolean> {
+  const sql = getNeonSql();
   const pool = getNeonPool();
   if (!pool) return false;
 
   try {
+    // Fast-path: check in 1 HTTP query if all tables and latest ALTER columns already exist
+    if (sql) {
+      const checkRows = await sql`
+        SELECT COUNT(*)::integer AS cnt
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND (
+            (table_name = 'articles' AND column_name IN ('faq', 'cta_type', 'image_theme', 'highlight_badge', 'card_title', 'status')) OR
+            (table_name = 'publish_queue' AND column_name = 'scheduled_at') OR
+            (table_name = 'pipeline_settings' AND column_name = 'updated_by') OR
+            (table_name = 'pipeline_runs' AND column_name = 'error') OR
+            (table_name = 'pipeline_logs' AND column_name = 'run_id') OR
+            (table_name = 'pipeline_keywords' AND column_name = 'is_cpc_estimate') OR
+            (table_name = 'pipeline_rejected' AND column_name = 'run_id') OR
+            (table_name = 'pipeline_api_errors' AND column_name = 'run_id') OR
+            (table_name = 'pipeline_content_tasks' AND column_name = 'revision_count')
+          )
+      `;
+      if (Number(checkRows[0]?.cnt || 0) >= 14) {
+        return true;
+      }
+    }
+
     // 세미콜론 기준으로 DDL 분할 실행
     const statements = NEON_SCHEMA_DDL
       .split(";")
