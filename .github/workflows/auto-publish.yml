@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: 아침 트렌드 수집 및 일일 5건 블로그 순차 발행
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://www.briefpost.kr' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://briefpost.kr' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
           SLOTS: ${{ github.event.inputs.slots || 'tax,finance_policy,finance_trend,operations,digital-work' }}
@@ -44,7 +44,7 @@ jobs:
             echo "================================================"
             echo "[Morning Slot] ${SLOT_TRIMMED} 실행 시작 (autoPublish=${AUTO_PUBLISH})"
 
-            RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST \
+            RESPONSE=$(curl -sSL -w "\n%{http_code}" -X POST \
               "${SITE_URL%/}/api/cron/publish-articles?slot=${SLOT_TRIMMED}&autoPublish=${AUTO_PUBLISH}" \
               -H "Authorization: Bearer ${CRON_SECRET}" \
               -H "Content-Type: application/json" \
@@ -56,7 +56,7 @@ jobs:
             echo "HTTP ${HTTP_CODE}"
             echo "${BODY}"
 
-            if [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"success":true'; then
+            if [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"success":true' && ! echo "$BODY" | grep -q '"skipped":true'; then
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
             fi
 
