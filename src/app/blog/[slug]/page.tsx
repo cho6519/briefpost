@@ -188,6 +188,11 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
   const relatedArticles = await getRelatedArticlesAsync(article.slug, article.category, 3);
   const sourceName = getSourceDisplayName(article.sourceUrl, article.title, article.category);
 
+  const formattedPublished = new Date(article.createdAt || article.updatedAt).toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
   const formattedUpdated = new Date(article.updatedAt || article.createdAt).toLocaleDateString("ko-KR", {
     year: "numeric",
     month: "long",
@@ -294,7 +299,13 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-            <time dateTime={article.updatedAt || article.createdAt}>기준 확인 {formattedUpdated}</time>
+            <time dateTime={article.createdAt || article.updatedAt}>작성 {formattedPublished}</time>
+            {formattedUpdated !== formattedPublished && (
+              <>
+                <span>·</span>
+                <time dateTime={article.updatedAt || article.createdAt}>기준 확인 {formattedUpdated}</time>
+              </>
+            )}
             <span>·</span>
             <span>약 {readMinutes}분 읽기</span>
             {sourceName && (

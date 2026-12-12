@@ -31,7 +31,7 @@ export default function BlogCard({ article, variant = "grid" }: BlogCardProps) {
   const postHref = `/blog/${article.slug}`;
   const readMinutes = estimateReadingMinutes(article.content);
   const snippet = cleanSummarySnippet(article.summary);
-  const displayDate = formatKoreanDate(article.updatedAt || article.createdAt);
+  const displayDate = formatKoreanDate(article.createdAt || article.updatedAt);
 
   if (variant === "compact") {
     return (
@@ -70,7 +70,7 @@ export default function BlogCard({ article, variant = "grid" }: BlogCardProps) {
               {category.name}
             </Link>
             <span className="text-slate-400 dark:text-slate-500">·</span>
-            <time dateTime={article.updatedAt || article.createdAt} className="text-slate-500 dark:text-slate-400">
+            <time dateTime={article.createdAt || article.updatedAt} className="text-slate-500 dark:text-slate-400">
               {displayDate}
             </time>
             <span className="text-slate-400 dark:text-slate-500">·</span>
@@ -123,7 +123,7 @@ export default function BlogCard({ article, variant = "grid" }: BlogCardProps) {
               >
                 {category.shortName}
               </Link>
-              <time dateTime={article.updatedAt || article.createdAt} className="text-slate-400 dark:text-slate-500">
+              <time dateTime={article.createdAt || article.updatedAt} className="text-slate-400 dark:text-slate-500">
                 {displayDate}
               </time>
               <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -175,7 +175,7 @@ export default function BlogCard({ article, variant = "grid" }: BlogCardProps) {
           )}
         </div>
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
-          <time dateTime={article.updatedAt || article.createdAt}>{displayDate}</time>
+          <time dateTime={article.createdAt || article.updatedAt}>{displayDate}</time>
           <Link href={postHref} className="font-bold text-blue-600 dark:text-sky-400 group-hover:underline">
             읽기 →
           </Link>

@@ -13,7 +13,7 @@ export async function GET() {
   const items = articles
     .map((article) => {
       const url = `${siteUrl}/blog/${article.slug}`;
-      const pubDate = new Date(article.updatedAt || article.createdAt || Date.now()).toUTCString();
+      const pubDate = new Date(article.createdAt || article.updatedAt || Date.now()).toUTCString();
       const description = article.metaDescription || article.summary || "";
       const category = resolveBlogCategory(article.category, article.title).name;
 

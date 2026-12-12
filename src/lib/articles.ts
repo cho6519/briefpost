@@ -163,7 +163,7 @@ export function getArticles(options: GetArticlesOptions = {}): PaginatedArticles
   }
   const where = clauses.join(" AND ");
   total = (db.prepare(`SELECT COUNT(*) as count FROM articles WHERE ${where}`).get(...params) as { count: number }).count;
-  articles = db.prepare(`SELECT * FROM articles WHERE ${where} ORDER BY id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Article[];
+  articles = db.prepare(`SELECT * FROM articles WHERE ${where} ORDER BY createdAt DESC, id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Article[];
 
   return {
     articles,
@@ -237,7 +237,7 @@ export function getRelatedArticles(currentSlug: string, category: string, limit:
   const stmt = db.prepare(`
     SELECT * FROM articles 
     WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND category = ? AND slug != ? 
-    ORDER BY id DESC 
+    ORDER BY createdAt DESC, id DESC 
     LIMIT ?
   `);
   let related = stmt.all(category, currentSlug, limit) as Article[];
@@ -250,7 +250,7 @@ export function getRelatedArticles(currentSlug: string, category: string, limit:
     const fallbackStmt = db.prepare(`
       SELECT * FROM articles 
       WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND slug NOT IN (${placeholders})
-      ORDER BY id DESC 
+      ORDER BY createdAt DESC, id DESC 
       LIMIT ?
     `);
     const fallbacks = fallbackStmt.all(...existingSlugs, needed) as Article[];
@@ -864,7 +864,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   AND LENGTH(content) >= 1500
                   AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-                ORDER BY id DESC 
+                ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}
               `
             : await sql`
@@ -880,7 +880,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   AND LENGTH(content) >= 1500
                   AND category = ANY(${aliases})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-                ORDER BY id DESC 
+                ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}
               `;
         } else {
@@ -916,7 +916,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   AND LENGTH(content) >= 1500
                   AND category = ANY(${allowed})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-                ORDER BY id DESC 
+                ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}
               `
             : await sql`
@@ -931,7 +931,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 WHERE status = 'PUBLISHED'
                   AND LENGTH(content) >= 1500
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
-                ORDER BY id DESC 
+                ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}
               `;
         }
@@ -1030,7 +1030,7 @@ export async function getRelatedArticlesAsync(
             created_at as "createdAt", updated_at as "updatedAt"
           FROM articles 
           WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND category = ${category} AND slug != ${currentSlug}
-          ORDER BY id DESC 
+          ORDER BY created_at DESC, id DESC 
           LIMIT ${limit}
         `) as unknown as Article[];
 
@@ -1047,7 +1047,7 @@ export async function getRelatedArticlesAsync(
               created_at as "createdAt", updated_at as "updatedAt"
             FROM articles 
             WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND NOT (slug = ANY(${excludedSlugs}))
-            ORDER BY id DESC 
+            ORDER BY created_at DESC, id DESC 
             LIMIT ${needed}
           `) as unknown as Article[];
           related = [...related, ...fallbacks];

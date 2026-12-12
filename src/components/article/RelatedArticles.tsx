@@ -45,7 +45,7 @@ export default function RelatedArticles({
           const itemCategory = resolveBlogCategory(item.category, item.title);
           const coverSrc = getCategoryCoverImage(item.category, item.slug, item.title, item.thumbnailUrl);
           const readMin = estimateReadingMinutes(item.content);
-          const itemDate = new Date(item.updatedAt || item.createdAt).toLocaleDateString("ko-KR", {
+          const itemDate = new Date(item.createdAt || item.updatedAt).toLocaleDateString("ko-KR", {
             month: "short",
             day: "numeric",
           });
