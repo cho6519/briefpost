@@ -61,6 +61,7 @@ export async function callGemini(
     ],
     generationConfig: {
       temperature: options.temperature ?? 0.7,
+      maxOutputTokens: 8192,
       responseMimeType: "application/json",
     },
   };

@@ -5,6 +5,7 @@ import { ContentWriterAgent } from "./contentWriter";
 import { FactCheckerAgent } from "./factChecker";
 import { SeoEditorAgent } from "./seoEditor";
 import { policySourceResolver } from "./policySourceResolver";
+import { findLiveOfficialSources } from "./liveOfficialSources";
 import { policyTemporalValidator } from "./policyTemporalValidator";
 import { officialSourceEvidenceEngine } from "./officialSourceEvidenceEngine";
 import { pipelineStore } from "./pipelineStore";
@@ -258,6 +259,16 @@ export class AgentPipeline {
         }
       }
 
+      const liveOfficialSources = await findLiveOfficialSources(selectedKeyword.keyword, selectedKeyword.category);
+      if (liveOfficialSources.length > 0) {
+        recordLog(
+          4,
+          "LIVE_OFFICIAL_SOURCES",
+          "SUCCESS",
+          `실시간 공식 정부 원문 ${liveOfficialSources.length}건 확보: ${liveOfficialSources.map((s) => s.url).join(", ")}`
+        );
+      }
+
       // ========================================================
       // STEP 5: CONTENT WRITER (초안 작성)
       // ========================================================
@@ -265,6 +276,7 @@ export class AgentPipeline {
       let writerOutput = await this.writer.write({
         evaluatedKeyword: selectedKeyword,
         policySourcePack,
+        liveOfficialSources,
         requireLiveAI: options.autoPublish === true,
       });
       recordLog(
@@ -288,6 +300,7 @@ export class AgentPipeline {
         keyword: selectedKeyword.keyword,
         searchIntent: selectedKeyword.searchIntent,
         policySourcePack,
+        liveOfficialSources,
         requireLiveAI: options.autoPublish === true,
       });
 
@@ -311,6 +324,7 @@ export class AgentPipeline {
           revisionFeedback: factReport.feedback,
           previousDraft: writerOutput.draft,
           policySourcePack,
+          liveOfficialSources,
           requireLiveAI: options.autoPublish === true,
         });
 
@@ -320,6 +334,7 @@ export class AgentPipeline {
           keyword: selectedKeyword.keyword,
           searchIntent: selectedKeyword.searchIntent,
           policySourcePack,
+          liveOfficialSources,
           requireLiveAI: options.autoPublish === true,
         });
       }
@@ -431,6 +446,8 @@ export class AgentPipeline {
           revisionFeedback: editorOutput.reviewFeedback,
           previousDraft: writerOutput.draft,
           policySourcePack,
+          liveOfficialSources,
+          requireLiveAI: options.autoPublish === true,
         });
 
         editorOutput = await this.seoEditor.edit({

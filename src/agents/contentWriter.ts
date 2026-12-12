@@ -18,7 +18,7 @@ export class ContentWriterAgent {
   public readonly name = "CONTENT_WRITER";
 
   public async write(input: ContentWriterInput): Promise<ContentWriterOutput> {
-    const { evaluatedKeyword, revisionFeedback, previousDraft, policySourcePack } = input;
+    const { evaluatedKeyword, revisionFeedback, previousDraft, policySourcePack, liveOfficialSources } = input;
     if (!evaluatedKeyword || !evaluatedKeyword.keyword) {
       throw new Error("CONTENT_WRITER_ERROR: 전달된 키워드 정보가 유효하지 않습니다.");
     }
@@ -82,6 +82,20 @@ ${policySourcePack.officialSources.map(s => `  * ${s.name} (${s.url})`).join("\n
 }
 
 ${
+  liveOfficialSources && liveOfficialSources.length > 0
+    ? `[🌐 실시간 수집 공식 정부/공공기관 원문 (LIVE OFFICIAL SOURCES — 수치·법령·URL 최우선 인용)]
+아래 URL과 발췌 원문은 지금 실시간으로 조회한 대한민국 공식 기관 페이지입니다. 본문의 모든 수치·기준·절차는 아래 원문에서 확인된 사실만 인용하고, officialSources에도 반드시 아래 exact URL을 그대로 포함하십시오.
+${liveOfficialSources
+  .map(
+    (s, i) => `--- 공식 자료 ${i + 1}: ${s.organization} / ${s.title}
+URL: ${s.url}
+원문 발췌: ${s.excerptText}`
+  )
+  .join("\n\n")}
+`
+    : ""
+}
+${
   isRevision
     ? `[🚨 팩트 검증(FACT CHECK) 및 에디터 재작성/수정 요청 사항 (반드시 100% 반영할 것)]
 ${revisionFeedback!.map((fb, idx) => `${idx + 1}. ${fb}`).join("\n")}
@@ -97,7 +111,7 @@ ${revisionFeedback!.map((fb, idx) => `${idx + 1}. ${fb}`).join("\n")}
 - 마크다운 링크는 실제 확인된 도메인 URL이 있을 때만 '[기관명](https://example.go.kr)' 형식으로 작성하십시오. URL이 비어 있는 '[바로가기](https://)' 형태나 중복 화살표('↗ ↗')는 절대 작성하지 마십시오.
 - 제목과 첫 문단에서 검색 질문에 직접 답하고, 상세 설명·단계별 절차·비교표·체크리스트·주의사항·FAQ 중 주제에 꼭 필요한 요소만 선별해 구성하십시오.
 - 공식 원문으로 확인되지 않은 날짜, 금액, 자격, 통계, 처리 기간을 임의로 만들지 마십시오. 확인이 어려운 내용은 공식 확인 경로를 안내하십시오.
-- 모바일에서 읽기 쉽도록 한 문단은 2~3문장 이내로 짧게 끊고, 공백 제외 목표 분량은 1,800~2,800자 내외로 충실히 작성하십시오.
+- 모바일에서 읽기 쉽도록 한 문단은 2~3문장 이내로 짧게 끊고, sections 배열은 반드시 4~5개로 나누어 각 섹션마다 400자 내외로 구체적으로 작성해 공백 제외 총 분량 2,000~2,800자 이상을 충족하십시오. 비교표나 단계별 체크리스트도 마크다운으로 포함하십시오.
 
 아래의 정책자금 전용 세부 구성은 키워드와 공식 자료가 실제로 해당 정책자금 주제를 다룰 때만 적용하십시오. 다른 주제에는 체크리스트 개수, 가상 사업자 사례, 대출 한도·금리 표, 신청 절차를 억지로 적용하지 말고 위의 검색 의도 기반 구조를 따르십시오.
 

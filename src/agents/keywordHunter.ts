@@ -81,21 +81,32 @@ export class KeywordHunterAgent {
 
     // Existing Google Suggest integration expands only observed autocomplete suggestions.
     const { fetchGoogleSuggestions } = await import("./dataSources/googleSuggest");
-    const evergreenSeeds = [
-      "개인사업자 부가가치세 매입세액 불공제 항목",
-      "국민연금 수령 중 개인사업자 등록 건강보험료",
-      "1인 법인 전환 손익분기점 세율 비교",
-      "소상공인 정책자금 정책우선도평가 서류 준비",
-      "소상공인 저금리 대환대출 보증료 비교",
-      "간이과세자 부가세 면제 및 세금계산서 기준",
-      "노란우산공제 소득공제 한도와 퇴직소득세 절세",
-      "두루누리 4대보험 지원 신청 조건",
-      "1인 사업자 건강보험료 소득 정산 신청",
-      "2026 최저임금 주휴수당 계산 및 근로계약서",
-      "소상공인365 AI 상권분석 경영진단 활용법",
-      "1인 사업자 영수증 세무 정리 AI 자동화",
-      "상가 임대차 계약갱신청구권 환산보증금 기준",
+    const domainCategory = classify(domain);
+    const domainEvergreenSeeds: string[] = [
+      "개인사업자 현금영수증 의무발행 업종 가산세",
+      "개인사업자 업무용승용차 경비처리 한도 운행일지",
+      "부가가치세 예정고지 감액 예정신고 기준",
+      "개인사업자 연금저축 IRP 세액공제 한도",
+      "개인사업자 성실신고확인제도 매출 기준 세액공제",
+      "소상공인 정책자금 이차보전 대출 신청 절차",
+      "신용보증기금 창업기업 특례보증 서류 한도",
+      "영세 소상공인 매출채권 보험료 지원 조건",
+      "5인 이상 사업장 연차유급휴가 수당 계산",
+      "소상공인 단기 알바 퇴직금 지급 기준 주 15시간",
+      "직원 해고예고수당 30일 전 통지 예외 사유",
+      "스마트스토어 정산대사 부가세 매출 누락 방지",
+      "소상공인 전자근로계약서 무료 작성 발급 방법",
+      "네이버 예약 노쇼 방지 예약금 결제 연동 기준",
     ];
+    for (const s of seeds) {
+      add(
+        s,
+        "Google Suggest 에버그린 자동완성 (슬롯 시드)",
+        `지정 슬롯(${domain}) 실무 시드 키워드`,
+        inferIntent(s)
+      );
+    }
+    const evergreenSeeds = domainEvergreenSeeds;
     const suggestSeeds = seeds.length
       ? [
           ...seeds,
@@ -126,9 +137,14 @@ export class KeywordHunterAgent {
     }
 
     const candidateList = Array.from(candidates.values());
-    const evergreenCandidates = candidateList.filter((item) => item.source.startsWith("Google Suggest 에버그린"));
-    const timelyCandidates = candidateList.filter((item) => !item.source.startsWith("Google Suggest 에버그린"));
-    const evergreenQuota = Math.min(evergreenCandidates.length, Math.ceil(count / 2));
+    const domainMatched = domainCategory
+      ? candidateList.filter((item) => item.category === domainCategory)
+      : candidateList;
+    const pool = domainMatched.length >= Math.min(3, count) ? domainMatched : candidateList;
+
+    const evergreenCandidates = pool.filter((item) => item.source.startsWith("Google Suggest 에버그린"));
+    const timelyCandidates = pool.filter((item) => !item.source.startsWith("Google Suggest 에버그린"));
+    const evergreenQuota = Math.min(evergreenCandidates.length, Math.ceil(count * 0.7));
     const huntedKeywords = [
       ...evergreenCandidates.slice(0, evergreenQuota),
       ...timelyCandidates.slice(0, count - evergreenQuota),
@@ -143,9 +159,9 @@ export class KeywordHunterAgent {
 }
 
 function classify(keyword: string): string | null {
-  if (/세금|세제|절세|부가세|부가가치세|종합소득|소득세|연말정산|노란우산|공제|환급|세무|간이과세|법인\s*전환|세금계산서|가산세/.test(keyword)) return "세무·절세 실무";
-  if (/스마트상점|키오스크|테이블오더|스마트플레이스|스마트스토어|배달앱|AI|디지털|자동화|온라인|마케팅|소상공인365|ERP|SaaS|CRM/i.test(keyword)) return "AI·디지털 경영 자동화";
-  if (/폐업|폐점|재기|철거|희망리턴|사업정리|고용|보험|인건비|근로자|4대보험|주휴수당|일자리|최저임금|노동|임대료|임대차|권리금|건강보험|산재보험|피부양자|퇴직금|국민연금/.test(keyword)) return "노무·1인사업자 운영";
+  if (/세금|세제|절세|부가세|부가가치세|종합소득|소득세|연말정산|노란우산|공제|환급|세무|간이과세|법인\s*전환|세금계산서|가산세|현금영수증|성실신고|승용차|예정고지|연금저축|IRP/i.test(keyword)) return "세무·절세 실무";
+  if (/스마트상점|키오스크|테이블오더|스마트플레이스|스마트스토어|배달앱|AI|디지털|자동화|온라인|마케팅|소상공인365|ERP|SaaS|CRM|예약|전자근로/i.test(keyword)) return "AI·디지털 경영 자동화";
+  if (/폐업|폐점|재기|철거|희망리턴|사업정리|고용|보험|인건비|근로자|4대보험|주휴수당|일자리|최저임금|노동|임대료|임대차|권리금|건강보험|산재보험|피부양자|퇴직금|국민연금|연차|해고|알바/.test(keyword)) return "노무·1인사업자 운영";
   if (/대출|정책자금|융자|보증|금리|금융지원|자금|지원|바우처|보조금|전기요금|난방비|장려금|수당|급여|정책|소상공인|자영업자|중소기업|창업|중장년|시니어/.test(keyword)) return "사업자 금융·정책자금";
   return null;
 }

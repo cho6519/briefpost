@@ -72,6 +72,8 @@ export class SeoEditorAgent {
 [초안 본문 섹션]
 ${draft.sections.map((s, i) => `${i + 1}. ${s.subheading}\n${s.content}`).join("\n\n")}
 [초안 결론] ${draft.conclusion}
+[초안 FAQ]
+${draft.faq && draft.faq.length > 0 ? draft.faq.map((f, i) => `Q${i + 1}. ${f.question}\nA${i + 1}. ${f.answer}`).join("\n\n") : "없음 (독자 실무 FAQ 2~3개를 마크다운으로 포함하십시오)"}
 [인용된 공식 출처] ${draft.officialSources ? draft.officialSources.join(", ") : "없음"}
 ${
   input.policySourcePack
@@ -194,8 +196,27 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
           ? parsed.recommendedLinks
           : this.matchInternalLinks(category, primaryKeyword, existingArticles);
 
-      // STEP 10: 내부링크 섹션을 마크다운 끝에 자연스럽게 삽입
+      // STEP 10: FAQ 및 내부링크 섹션을 마크다운 끝에 자연스럽게 삽입
       let finalMarkdown = rawArticle?.finalMarkdownContent || this.buildFallbackMarkdown(draft, primaryKeyword, category);
+      if (draft.faq && draft.faq.length > 0 && !/(FAQ|자주 묻는 질문|\*\*Q[.:：])/im.test(finalMarkdown)) {
+        const faqMarkdown = [
+          "",
+          "## 자주 묻는 질문 (FAQ)",
+          ...draft.faq.flatMap((f, i) => [
+            `### Q${i + 1}. ${f.question}`,
+            f.answer,
+          ]),
+        ].join("\n\n");
+        finalMarkdown += faqMarkdown;
+      }
+      if (!/https:\/\//i.test(finalMarkdown) && draft.officialSources?.some((s) => /https:\/\//i.test(s))) {
+        const sourcesBlock = [
+          "",
+          "### 공식 참고 출처",
+          ...draft.officialSources.filter((s) => /https:\/\//i.test(s)).map((s) => `- ${s}`),
+        ].join("\n");
+        finalMarkdown += sourcesBlock;
+      }
       if (recommendedLinks.length > 0 && !finalMarkdown.includes("### 함께 읽어볼 만한 관련 글")) {
         const linksMarkdown = [
           "",

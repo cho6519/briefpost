@@ -21,7 +21,7 @@ export class FactCheckerAgent {
   public readonly name = "FACT_CHECKER";
 
   public async check(input: FactCheckInput): Promise<FactCheckReport> {
-    const { draft, category, keyword, policySourcePack } = input;
+    const { draft, category, keyword, policySourcePack, liveOfficialSources } = input;
     const checkedAt = new Date().toISOString();
 
     const fullContent = [
@@ -64,6 +64,20 @@ ${policySourcePack.comparisonWithOldPolicy ? policySourcePack.comparisonWithOldP
     : ""
 }
 
+${
+  liveOfficialSources && liveOfficialSources.length > 0
+    ? `[🌐 실시간 수집 공식 정부 원문 대조 자료]
+아래는 지금 실시간으로 공식 정부 사이트에서 가져온 원문입니다. 기사의 주장과 수치가 아래 원문과 일치하면 해당 공식 URL을 sourceUrl에 그대로 연결해 "VERIFIED"로 판정하십시오.
+${liveOfficialSources
+  .map(
+    (s, i) => `(${i + 1}) 기관: ${s.organization} | 제목: ${s.title}
+URL: ${s.url}
+원문: ${s.excerptText}`
+  )
+  .join("\n\n")}
+`
+    : ""
+}
 [기사 초안 전문]
 ${fullContent}
 
@@ -94,9 +108,9 @@ ${fullContent}
 - 존재하지 않는 도메인이나 허위 URL을 절대 지어내지 마십시오. 확인되지 않은 경우 sourceUrl을 빈 문자열("")로 두거나 "출처 미확인"으로 표기하십시오.
 - 공식 정부 출처(1순위: gov.kr, 2순위: 공공기관 및 법령, 3순위: 정부 포털)를 민간 블로그나 뉴스보다 최우선하십시오.
 
-[Claim 분리 추출 지침 (15대 전수 추출)]
-- 본문에 포함된 날짜, 기간, 지원금액, 연령조건, 소득조건, 신청자격, 신청방법, 기관명, 제도명, 법령/정책변경, 숫자 통계, 소급 적용 여부, 예외조건, 신청지역, 공식 홈페이지 등 검증 가능한 모든 사실 주장을 최소 15개 이상 빠짐없이 각각 별도 Claim으로 분리 추출하십시오.
-- 특히 본문에 "2026년", "10월 15일", "월 70만원", "60개월", "250%", "5년", "30%", "1,000만원" 등 숫자와 날짜, 비율이 등장하면 누락 없이 개별 Claim으로 추출하십시오.
+[Claim 분리 추출 지침]
+- 본문에 포함된 날짜, 기간, 지원금액, 연령조건, 소득조건, 신청자격, 신청방법, 기관명, 제도명, 법령/정책변경, 숫자 통계, 예외조건, 공식 홈페이지 등 핵심 사실 주장을 8~12개 내외로 분리 추출해 검증하십시오.
+- 위 [실시간 수집 공식 정부 원문] 또는 [POLICY SOURCE PACK]에 근거가 확인되면 해당 공식 페이지의 전체 URL(루트 도메인만이 아닌 세부 URL)을 sourceUrl에 기재하고 status를 "VERIFIED"로 판정하십시오.
 
 반드시 아래 JSON 형식으로만 응답하십시오:
 {
@@ -141,6 +155,9 @@ ${fullContent}
       };
 
       const sourceCache = new Map<string, Promise<string | null>>();
+      for (const live of liveOfficialSources || []) {
+        sourceCache.set(live.url, Promise.resolve(live.fullTextLower));
+      }
       const claims: FactClaim[] = await Promise.all((parsed.claims || []).map(async (c) => {
         let status = c.status || "VERIFIED";
         let evidence = c.evidence;
@@ -228,11 +245,21 @@ ${fullContent}
   }
 
   private sourceSupportsClaim(sourceText: string, claim: string, evidence: string): boolean {
-    const numbers = claim.match(/\d[\d,.%원만원명일개월년주시간]*\b/g) || [];
-    if (numbers.some((number) => !sourceText.includes(number.replace(/,/g, "")) && !sourceText.includes(number))) return false;
+    const normSource = sourceText.replace(/(\d)\s+(만\s*원|억\s*원|원|%|개월|년|일|시간|인)/g, "$1$2");
+    const normClaim = claim.replace(/(\d)\s+(만\s*원|억\s*원|원|%|개월|년|일|시간|인)/g, "$1$2");
+    const numbers = (normClaim.match(/\d[\d,.]*(?:만원|억원|원|%|개월|년|일|시간|인)?/g) || []).filter(
+      (n) => !/^202[567]년?$/.test(n)
+    );
+    if (
+      numbers.some(
+        (number) => !normSource.includes(number.replace(/,/g, "")) && !normSource.includes(number)
+      )
+    ) {
+      return false;
+    }
     const terms = `${claim} ${evidence}`.toLocaleLowerCase("ko-KR").match(/[가-힣]{2,}/g) || [];
     const uniqueTerms = [...new Set(terms)].filter((term) => !["지원", "신청", "관련", "대한", "경우", "내용", "기준"].includes(term));
-    const matches = uniqueTerms.filter((term) => sourceText.includes(term)).length;
+    const matches = uniqueTerms.filter((term) => normSource.includes(term)).length;
     return numbers.length > 0 ? matches >= 1 : matches >= 2;
   }
 

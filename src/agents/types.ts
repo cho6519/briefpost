@@ -407,12 +407,21 @@ export interface OfficialSourceEvidenceEngineOutput {
   timestamp: string;
 }
 
+export interface LiveOfficialSourceExcerpt {
+  organization: string;
+  title: string;
+  url: string;
+  excerptText: string;
+  fullTextLower: string;
+}
+
 export interface ContentWriterInput {
   evaluatedKeyword: EvaluatedKeyword;
   requireLiveAI?: boolean;
   revisionFeedback?: string[];  // REVISE 발생 시 전달받는 에디터 피드백
   previousDraft?: ArticleDraft; // 이전 초안 (수정 모드일 때)
   policySourcePack?: PolicySourcePack; // 최신 공식 정책 팩 (정책성 키워드일 경우 제공)
+  liveOfficialSources?: LiveOfficialSourceExcerpt[];
 }
 
 export interface ContentWriterOutput {
@@ -469,6 +478,7 @@ export interface FactCheckInput {
   keyword: string;
   searchIntent?: SearchIntentType;
   policySourcePack?: PolicySourcePack;
+  liveOfficialSources?: LiveOfficialSourceExcerpt[];
   requireLiveAI?: boolean;
 }
 
