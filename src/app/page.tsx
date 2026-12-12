@@ -90,24 +90,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
 
       {/* 1. 시즌 실무 브리핑 스트립 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 dark:border-slate-800 bg-blue-50/60 dark:bg-slate-900 px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2.5 text-slate-700 dark:text-slate-300">
-          <span className="rounded bg-[#0F2942] dark:bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          <span className="rounded-md bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
             BRIEFING
           </span>
           <span className="font-semibold">
             2027년 1월 부가가치세 확정신고 대비 · 2026 최저임금 10,320원 · 노란우산공제 연 납입한도 1,800만 원 기준 반영
           </span>
         </div>
-        <Link href="/editorial-policy" className="font-bold text-[#0F2942] dark:text-sky-400 hover:underline shrink-0">
+        <Link href="/editorial-policy" className="font-bold text-blue-700 dark:text-sky-400 hover:underline shrink-0">
           공식 출처·작성 기준 →
         </Link>
       </div>
 
       {/* 2. 블로그 헤더 & 통합 검색 */}
-      <section className="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 space-y-6">
+      <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-2xs space-y-6">
         <div className="max-w-3xl space-y-3">
-          <span className="inline-flex items-center rounded-md bg-stone-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0F2942] dark:text-sky-300">
+          <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-slate-800 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
             BRIEFPOST PRACTICAL BLOG
           </span>
           <h1 className="font-editorial text-2xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.24] break-keep">
@@ -125,11 +125,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             type="search"
             name="q"
             placeholder="검색어를 입력하세요 (예: 매입세액 불공제, 1인 법인 전환, 건강보험료 조정)"
-            className="flex-1 rounded-lg border border-stone-300 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0F2942] focus:outline-hidden"
+            className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-hidden"
           />
           <button
             type="submit"
-            className="rounded-lg bg-[#0F2942] dark:bg-sky-600 px-6 py-3 text-sm font-bold text-white hover:bg-[#193b5c] transition-colors cursor-pointer shrink-0"
+            className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors cursor-pointer shrink-0 shadow-xs shadow-blue-600/20"
           >
             글 찾기 →
           </button>
@@ -141,7 +141,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <Link
               key={t.slug}
               href={`/tag/${t.slug}`}
-              className="rounded-md border border-stone-200 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-[#0F2942] hover:text-[#0F2942] dark:hover:text-sky-400 transition-colors"
+              className="rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-sky-400 transition-colors"
             >
               #{t.tag}
             </Link>
@@ -158,17 +158,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <BlogCard article={featuredLead} variant="featured" priority />
 
           <div className="space-y-5">
-            <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-              <div className="flex items-center justify-between pb-2 border-b border-stone-100 dark:border-slate-800">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F2942] dark:text-sky-400">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
                     ESSENTIAL GUIDES
                   </p>
                   <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                     꼭 챙겨야 할 핵심 글
                   </h2>
                 </div>
-                <Link href="/blog" className="text-xs font-bold text-slate-500 hover:text-[#0F2942]">
+                <Link href="/blog" className="text-xs font-bold text-slate-500 hover:text-blue-600">
                   전체 →
                 </Link>
               </div>
@@ -179,12 +179,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-2xs">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   실전 시뮬레이터 6종
                 </h2>
-                <Link href="/tools" className="text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline">
+                <Link href="/tools" className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline">
                   모두 열기 →
                 </Link>
               </div>
@@ -193,9 +193,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   <Link
                     key={tool.slug}
                     href={`/tools/${tool.slug}`}
-                    className="rounded-lg border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950 px-3 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-[#0F2942] dark:hover:border-sky-600 transition-colors"
+                    className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 px-3 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:border-sky-600 transition-colors"
                   >
-                    <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="block text-[10px] font-semibold text-blue-600 dark:text-slate-400">
                       {tool.badge}
                     </span>
                     <span className="line-clamp-1">{tool.shortTitle}</span>
@@ -210,7 +210,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <AdUnit placement="home" format="horizontal" />
 
       {/* 4. 4대 핵심 분야별 블로그 아카이브 */}
-      <section aria-label="분야별 블로그 글" className="space-y-10 pt-4 border-t border-stone-200 dark:border-slate-800">
+      <section aria-label="분야별 블로그 글" className="space-y-10 pt-4 border-t border-slate-200 dark:border-slate-800">
         {BLOG_CATEGORIES.map((cat, index) => {
           const items = categoryResults[index]?.articles || [];
           if (!items.length) return null;
@@ -227,7 +227,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 </div>
                 <Link
                   href={`/category/${cat.slug}`}
-                  className="text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline shrink-0"
+                  className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0"
                 >
                   {cat.shortName} 전체 보기 →
                 </Link>
@@ -243,7 +243,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </section>
 
       {/* 5. 최신 블로그 피드 + 사이드바 */}
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-8 items-start pt-6 border-t border-stone-200 dark:border-slate-800">
+      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-8 items-start pt-6 border-t border-slate-200 dark:border-slate-800">
         <div className="space-y-4 min-w-0">
           <div className="flex items-end justify-between gap-4">
             <div>
@@ -254,12 +254,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 최근 올라온 실무 가이드
               </h2>
             </div>
-            <Link href="/blog" className="text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline shrink-0">
+            <Link href="/blog" className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0">
               전체 글 보기 →
             </Link>
           </div>
 
-          <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 sm:px-6 divide-y divide-stone-100 dark:divide-slate-800">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 sm:px-6 divide-y divide-slate-100 dark:divide-slate-800 shadow-2xs">
             {recentFeed.map((article) => (
               <BlogCard key={article.id} article={article} variant="row" />
             ))}
@@ -267,7 +267,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24">
-          <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-2xs">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               분야별 대표 가이드
             </h2>
@@ -276,7 +276,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             ))}
           </section>
 
-          <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+          <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-2xs">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               작성 및 출처 기준
             </h2>
@@ -284,7 +284,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               BriefPost의 모든 글은 세법·고시·기관 원문 대조를 거쳐 작성되며, 제도 개편 시 기준일과 수치를 함께 갱신합니다.
             </p>
             <div className="flex flex-wrap gap-3 text-xs font-bold">
-              <Link href="/editorial-policy" className="text-[#0F2942] dark:text-sky-400 hover:underline">
+              <Link href="/editorial-policy" className="text-blue-600 dark:text-sky-400 hover:underline">
                 작성 원칙 보기 →
               </Link>
               <Link href="/about" className="text-slate-600 dark:text-slate-300 hover:underline">

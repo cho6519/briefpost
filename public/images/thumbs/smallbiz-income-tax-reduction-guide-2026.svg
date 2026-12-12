@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
+  <defs>
+    <linearGradient id="bg-138" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#F0FDF4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg-138)"/>
+
+  <!-- Soft Light Orbs -->
+  <circle cx="1060" cy="110" r="220" fill="#A7F3D0" fill-opacity="0.34"/>
+  <circle cx="140" cy="590" r="230" fill="#BFDBFE" fill-opacity="0.34"/>
+
+  <!-- Subtle Light Blueprint Grid -->
+  <g stroke="#A7F3D0" stroke-opacity="0.35" stroke-width="1">
+    <line x1="0" y1="168" x2="1200" y2="168"/>
+    <line x1="0" y1="337" x2="1200" y2="337"/>
+    <line x1="0" y1="506" x2="1200" y2="506"/>
+    <line x1="300" y1="0" x2="300" y2="675"/>
+    <line x1="600" y1="0" x2="600" y2="675"/>
+    <line x1="900" y1="0" x2="900" y2="675"/>
+  </g>
+
+  <!-- Safe Area Frame: Left Column Typography (x=104..640) -->
+  <g>
+    <!-- Category Badge Pill -->
+    <rect x="104" y="114" width="236" height="44" rx="22" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+    <circle cx="128" cy="136" r="6" fill="#059669"/>
+    <text x="146" y="142" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="18" font-weight="800" fill="#047857">세무·절세</text>
+
+    <!-- Headline Lines (Crisp Readable Typography) -->
+    <text x="104" y="232" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#064E3B">개인사업자 종합소득세</text>
+    <text x="104" y="294" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#064E3B">필요경비 인정 항목과</text>
+    <text x="104" y="356" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#059669">장부 증빙 관리 기준</text>
+
+    <!-- Extracted Real Metric Pill -->
+    <rect x="104" y="424" width="400" height="58" rx="18" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+    <circle cx="134" cy="453" r="8" fill="#0EA5E9"/>
+    <text x="154" y="460" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="22" font-weight="800" fill="#064E3B">최대 500만원</text>
+
+    <!-- Brand Footer Line -->
+    <rect x="104" y="520" width="36" height="36" rx="10" fill="#059669"/>
+    <text x="122" y="545" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="20" font-weight="900" fill="#FFFFFF">B</text>
+    <text x="152" y="544" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#475569">briefpost.kr · 2026 실무 가이드</text>
+  </g>
+
+  <!-- Right Column Bespoke Vector Motif (x=690..1090) -->
+  
+        <g transform="translate(690 120)">
+          <rect width="400" height="430" rx="28" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
+          <rect x="34" y="34" width="332" height="92" rx="20" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+          <text x="340" y="90" text-anchor="end" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="30" font-weight="900" fill="#047857">최대 500만원</text>
+          <g transform="translate(34 150)">
+            <rect x="0" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="86" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="172" y="0" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="258" y="0" width="74" height="54" rx="14" fill="#D1FAE5"/>
+
+            <rect x="0" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="86" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="172" y="68" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="258" y="68" width="74" height="54" rx="14" fill="#D1FAE5"/>
+
+            <rect x="0" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="86" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="172" y="136" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="258" y="136" width="74" height="122" rx="14" fill="#059669"/>
+
+            <rect x="0" y="204" width="160" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <rect x="172" y="204" width="74" height="54" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <path d="M282 192h26M282 204h26" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </g>
+</svg>

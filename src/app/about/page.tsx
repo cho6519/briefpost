@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <article className="mx-auto max-w-3xl py-6 sm:py-10 space-y-10">
-      <header className="space-y-4 border-b border-stone-200 dark:border-slate-800 pb-8">
-        <span className="inline-flex items-center gap-2 rounded-md bg-stone-100 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0F2942] dark:text-sky-300">
+      <header className="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
           ABOUT BRIEFPOST
         </span>
         <h1 className="font-editorial text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
@@ -28,7 +28,7 @@ export default function AboutPage() {
       </header>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 border-l-4 border-[#0F2942] pl-3">
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 border-l-4 border-blue-600 pl-3">
           1. 다루는 4대 핵심 분야
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -36,7 +36,7 @@ export default function AboutPage() {
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
-              className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 hover:border-[#0F2942] dark:hover:border-sky-600 transition-colors"
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 hover:border-blue-400 dark:hover:border-sky-600 transition-colors"
             >
               <span className={`inline-block rounded-md px-2.5 py-0.5 text-[11px] font-bold ${cat.badgeBg} ${cat.badgeText}`}>
                 {cat.shortName}
@@ -48,7 +48,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
         <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
           2. 사이트 정보 및 정정 문의
         </h2>
@@ -61,7 +61,7 @@ export default function AboutPage() {
         <div className="pt-2 flex flex-wrap gap-4">
           <Link
             href="/editorial-policy"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline"
           >
             <span>콘텐츠 작성 및 검증 기준 보기 →</span>
           </Link>

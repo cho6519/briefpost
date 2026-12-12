@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default function ToolsHubPage() {
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-3">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-3">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-emerald-400">
           PRACTICAL SIMULATORS
         </span>
         <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
@@ -32,21 +32,21 @@ export default function ToolsHubPage() {
           <Link
             key={tool.slug}
             href={`/tools/${tool.slug}`}
-            className="group rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3 hover:border-[#0F2942] dark:hover:border-sky-600 transition-all"
+            className="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3 hover:border-blue-400 hover:shadow-sm dark:hover:border-sky-600 transition-all"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-md bg-stone-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-[#0F2942] dark:text-sky-300">
+              <span className="rounded-full bg-blue-50 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:text-sky-300">
                 {tool.badge}
               </span>
               <span className="text-xs text-slate-400 dark:text-slate-500">{tool.categoryLabel}</span>
             </div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-[#0F2942] dark:group-hover:text-sky-400 transition-colors break-keep">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors break-keep">
               {tool.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
               {tool.summary}
             </p>
-            <div className="pt-1 text-xs font-bold text-[#0F2942] dark:text-sky-400 group-hover:underline">
+            <div className="pt-1 text-xs font-bold text-blue-600 dark:text-sky-400 group-hover:underline">
               계산기 및 법령 가이드 보기 →
             </div>
           </Link>

@@ -160,129 +160,94 @@ export async function GET(req: NextRequest) {
     const variant = hashVal % 3; // 0, 1, 2 변주
     const bgAngle = 130 + (hashVal % 5) * 11; // 130deg ~ 174deg 다채로운 조명 각도
 
-    let categoryBg = "rgba(37, 99, 235, 0.28)";
+    let categoryBg = "rgba(37, 99, 235, 0.10)";
     let categoryBorder = "#3b82f6";
-    let categoryColor = "#93c5fd";
-    let glowColorTop = "rgba(59, 130, 246, 0.45)"; // 우측 상단 블루 글로우
-    let glowColorBottom = "rgba(16, 185, 129, 0.35)"; // 좌측 하단 에메랄드 포인트
+    let categoryColor = "#1d4ed8";
+    let glowColorTop = "rgba(59, 130, 246, 0.22)";
+    let glowColorBottom = "rgba(16, 185, 129, 0.16)";
     let topBarGradient = "linear-gradient(90deg, #2563eb 0%, #38bdf8 50%, #10b981 100%)";
     let watermarkText = "BRIEF";
-    let mainBg = `linear-gradient(${bgAngle}deg, #091a36 0%, #0f2b57 45%, #143870 75%, #0a1c38 100%)`;
+    let mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #eff6ff 55%, #f0fdf4 100%)`;
 
-    if (category.includes("소상공인") || category.includes("지원금") || category.includes("정책")) {
-      categoryBg = "rgba(16, 185, 129, 0.28)";
+    if (category.includes("세무") || category.includes("절세") || category.includes("부동산") || category.includes("세제")) {
+      categoryBg = "rgba(16, 185, 129, 0.12)";
       categoryBorder = "#10b981";
-      categoryColor = "#6ee7b7";
-      watermarkText = "POLICY";
-      topBarGradient = "linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #2563eb 100%)";
+      categoryColor = "#047857";
+      watermarkText = "TAX·GUIDE";
+      topBarGradient = "linear-gradient(90deg, #059669 0%, #10b981 55%, #38bdf8 100%)";
 
       if (variant === 0) {
-        // 싱그럽고 깊이 있는 딥 에메랄드 / 포레스트
-        mainBg = `linear-gradient(${bgAngle}deg, #062820 0%, #0b3d32 40%, #0f5243 75%, #072b22 100%)`;
-        glowColorTop = "rgba(52, 211, 153, 0.45)";
-        glowColorBottom = "rgba(56, 189, 248, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #ecfdf5 55%, #f0f9ff 100%)`;
+        glowColorTop = "rgba(16, 185, 129, 0.20)";
+        glowColorBottom = "rgba(56, 189, 248, 0.16)";
       } else if (variant === 1) {
-        // 청량하고 신뢰감 있는 오션 틸 / 딥 블루
-        mainBg = `linear-gradient(${bgAngle}deg, #072633 0%, #0b3d52 40%, #0e5370 75%, #072430 100%)`;
-        glowColorTop = "rgba(45, 212, 191, 0.45)";
-        glowColorBottom = "rgba(96, 165, 250, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f0fdf4 0%, #f8fafc 50%, #ecfeff 100%)`;
+        glowColorTop = "rgba(20, 184, 166, 0.20)";
+        glowColorBottom = "rgba(59, 130, 246, 0.16)";
       } else {
-        // 화사하고 세련된 민트 시안 / 틸
-        mainBg = `linear-gradient(${bgAngle}deg, #052a28 0%, #0a423e 40%, #0e5b56 75%, #052624 100%)`;
-        glowColorTop = "rgba(56, 189, 248, 0.45)";
-        glowColorBottom = "rgba(16, 185, 129, 0.38)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #f0fdfa 55%, #e0f2fe 100%)`;
+        glowColorTop = "rgba(5, 150, 105, 0.18)";
+        glowColorBottom = "rgba(16, 185, 129, 0.18)";
       }
-    } else if (category.includes("금융") || category.includes("경제")) {
-      categoryBg = "rgba(245, 158, 11, 0.28)";
-      categoryBorder = "#f59e0b";
-      categoryColor = "#fcd34d";
+    } else if (category.includes("금융") || category.includes("경제") || category.includes("정책") || category.includes("지원금")) {
+      categoryBg = "rgba(37, 99, 235, 0.12)";
+      categoryBorder = "#2563eb";
+      categoryColor = "#1d4ed8";
       watermarkText = "FINANCE";
-      topBarGradient = "linear-gradient(90deg, #f59e0b 0%, #fbbf24 50%, #3b82f6 100%)";
+      topBarGradient = "linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #0ea5e9 100%)";
 
       if (variant === 0) {
-        // 프리미엄 앰버 골드 & 딥 네이비
-        mainBg = `linear-gradient(${bgAngle}deg, #241d08 0%, #3b2e0a 40%, #4f3d0c 75%, #1f1805 100%)`;
-        glowColorTop = "rgba(251, 191, 36, 0.45)";
-        glowColorBottom = "rgba(245, 158, 11, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #eff6ff 55%, #e0f2fe 100%)`;
+        glowColorTop = "rgba(37, 99, 235, 0.20)";
+        glowColorBottom = "rgba(14, 165, 233, 0.16)";
       } else if (variant === 1) {
-        // 월스트리트 로열 사파이어 블루
-        mainBg = `linear-gradient(${bgAngle}deg, #0a1a36 0%, #102a57 40%, #173b7a 75%, #08152b 100%)`;
-        glowColorTop = "rgba(96, 165, 250, 0.45)";
-        glowColorBottom = "rgba(251, 191, 36, 0.30)";
+        mainBg = `linear-gradient(${bgAngle}deg, #eff6ff 0%, #f8fafc 55%, #f0fdf4 100%)`;
+        glowColorTop = "rgba(59, 130, 246, 0.20)";
+        glowColorBottom = "rgba(16, 185, 129, 0.15)";
       } else {
-        // 고급 샴페인 & 다크 슬레이트 듀얼 톤
-        mainBg = `linear-gradient(${bgAngle}deg, #1d1b18 0%, #332d1d 40%, #202d45 80%, #0f1724 100%)`;
-        glowColorTop = "rgba(245, 158, 11, 0.42)";
-        glowColorBottom = "rgba(147, 197, 253, 0.32)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #e0f2fe 55%, #eef2ff 100%)`;
+        glowColorTop = "rgba(14, 165, 233, 0.20)";
+        glowColorBottom = "rgba(99, 102, 241, 0.14)";
       }
-    } else if (category.includes("부동산") || category.includes("세제")) {
-      categoryBg = "rgba(139, 92, 246, 0.28)";
-      categoryBorder = "#8b5cf6";
-      categoryColor = "#c4b5fd";
-      watermarkText = "REALTY";
-      topBarGradient = "linear-gradient(90deg, #8b5cf6 0%, #c084fc 50%, #ec4899 100%)";
+    } else if (category.includes("노무") || category.includes("운영") || category.includes("소상공인") || category.includes("사회") || category.includes("문화")) {
+      categoryBg = "rgba(245, 158, 11, 0.12)";
+      categoryBorder = "#f59e0b";
+      categoryColor = "#b45309";
+      watermarkText = "LABOR·OPS";
+      topBarGradient = "linear-gradient(90deg, #d97706 0%, #f59e0b 55%, #fbbf24 100%)";
 
       if (variant === 0) {
-        // 모던 로열 바이올렛
-        mainBg = `linear-gradient(${bgAngle}deg, #1d0f36 0%, #301659 40%, #441d7d 75%, #160a29 100%)`;
-        glowColorTop = "rgba(192, 132, 252, 0.45)";
-        glowColorBottom = "rgba(244, 114, 182, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #fffbeb 0%, #f8fafc 55%, #eff6ff 100%)`;
+        glowColorTop = "rgba(245, 158, 11, 0.20)";
+        glowColorBottom = "rgba(59, 130, 246, 0.14)";
       } else if (variant === 1) {
-        // 화사하고 깊은 마젠타 와인 & 플럼
-        mainBg = `linear-gradient(${bgAngle}deg, #2b0c2a 0%, #421240 40%, #591656 75%, #200720 100%)`;
-        glowColorTop = "rgba(244, 114, 182, 0.45)";
-        glowColorBottom = "rgba(168, 85, 247, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #fefce8 55%, #ecfdf5 100%)`;
+        glowColorTop = "rgba(217, 119, 6, 0.18)";
+        glowColorBottom = "rgba(16, 185, 129, 0.14)";
       } else {
-        // 세련된 인디고 퍼플 미드나잇
-        mainBg = `linear-gradient(${bgAngle}deg, #14133b 0%, #201f5c 40%, #2e2c82 75%, #0f0e2b 100%)`;
-        glowColorTop = "rgba(167, 139, 250, 0.45)";
-        glowColorBottom = "rgba(236, 72, 153, 0.32)";
+        mainBg = `linear-gradient(${bgAngle}deg, #fef3c7 0%, #f8fafc 55%, #f0f9ff 100%)`;
+        glowColorTop = "rgba(245, 158, 11, 0.20)";
+        glowColorBottom = "rgba(14, 165, 233, 0.14)";
       }
-    } else if (category.includes("테크") || category.includes("IT")) {
-      categoryBg = "rgba(14, 165, 233, 0.28)";
-      categoryBorder = "#0ea5e9";
-      categoryColor = "#7dd3fc";
-      watermarkText = "TECH·AI";
-      topBarGradient = "linear-gradient(90deg, #0ea5e9 0%, #38bdf8 50%, #6366f1 100%)";
-
-      if (variant === 0) {
-        // 하이테크 사이버 블루
-        mainBg = `linear-gradient(${bgAngle}deg, #07243d 0%, #0c3860 40%, #104e85 75%, #051b2e 100%)`;
-        glowColorTop = "rgba(56, 189, 248, 0.48)";
-        glowColorBottom = "rgba(129, 140, 248, 0.35)";
-      } else if (variant === 1) {
-        // 일렉트릭 딥 코발트
-        mainBg = `linear-gradient(${bgAngle}deg, #091c42 0%, #0e2d6b 40%, #133f94 75%, #061430 100%)`;
-        glowColorTop = "rgba(96, 165, 250, 0.48)";
-        glowColorBottom = "rgba(45, 212, 191, 0.32)";
-      } else {
-        // 네온 아쿠아 사이안
-        mainBg = `linear-gradient(${bgAngle}deg, #052a3a 0%, #094057 40%, #0d5878 75%, #041e2b 100%)`;
-        glowColorTop = "rgba(45, 212, 191, 0.45)";
-        glowColorBottom = "rgba(56, 189, 248, 0.40)";
-      }
-    } else if (category.includes("사회") || category.includes("문화")) {
-      categoryBg = "rgba(99, 102, 241, 0.28)";
+    } else if (category.includes("AI") || category.includes("디지털") || category.includes("테크") || category.includes("IT")) {
+      categoryBg = "rgba(99, 102, 241, 0.12)";
       categoryBorder = "#6366f1";
-      categoryColor = "#a5b4fc";
-      watermarkText = "SOCIETY";
-      topBarGradient = "linear-gradient(90deg, #6366f1 0%, #a855f7 50%, #10b981 100%)";
+      categoryColor = "#4338ca";
+      watermarkText = "TECH·AI";
+      topBarGradient = "linear-gradient(90deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%)";
 
       if (variant === 0) {
-        // 깊고 우아한 딥 인디고
-        mainBg = `linear-gradient(${bgAngle}deg, #15183d 0%, #21265e 40%, #2f3685 75%, #0f112b 100%)`;
-        glowColorTop = "rgba(129, 140, 248, 0.45)";
-        glowColorBottom = "rgba(52, 211, 153, 0.30)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #eef2ff 55%, #e0f2fe 100%)`;
+        glowColorTop = "rgba(99, 102, 241, 0.20)";
+        glowColorBottom = "rgba(14, 165, 233, 0.16)";
       } else if (variant === 1) {
-        // 엘레강트 플럼 & 로즈
-        mainBg = `linear-gradient(${bgAngle}deg, #2b1122 0%, #421a34 40%, #572244 75%, #1e0b17 100%)`;
-        glowColorTop = "rgba(244, 114, 182, 0.45)";
-        glowColorBottom = "rgba(192, 132, 252, 0.35)";
+        mainBg = `linear-gradient(${bgAngle}deg, #eef2ff 0%, #f8fafc 55%, #f5f3ff 100%)`;
+        glowColorTop = "rgba(79, 70, 229, 0.20)";
+        glowColorBottom = "rgba(168, 85, 247, 0.14)";
       } else {
-        // 차분하고 세련된 노르딕 틸 슬레이트
-        mainBg = `linear-gradient(${bgAngle}deg, #0b262e 0%, #123d4a 40%, #1a5668 75%, #081d24 100%)`;
-        glowColorTop = "rgba(56, 189, 248, 0.42)";
-        glowColorBottom = "rgba(167, 139, 250, 0.32)";
+        mainBg = `linear-gradient(${bgAngle}deg, #f8fafc 0%, #e0e7ff 55%, #f0fdfa 100%)`;
+        glowColorTop = "rgba(99, 102, 241, 0.20)";
+        glowColorBottom = "rgba(20, 184, 166, 0.16)";
       }
     }
 
@@ -409,7 +374,7 @@ export async function GET(req: NextRequest) {
                 y1={i * 42}
                 x2="1200"
                 y2={i * 42}
-                stroke="#ffffff"
+                stroke="#0f172a"
                 strokeWidth="1"
               />
             ))}
@@ -420,13 +385,13 @@ export async function GET(req: NextRequest) {
                 y1="0"
                 x2={i * 42}
                 y2="630"
-                stroke="#ffffff"
+                stroke="#0f172a"
                 strokeWidth="1"
               />
             ))}
           </svg>
 
-          {/* 4. 배경 거대 영문 카테고리 워터마크 실루엣 (opacity: 0.035) */}
+          {/* 4. 배경 거대 영문 카테고리 워터마크 실루엣 (opacity: 0.04) */}
           <div
             style={{
               position: "absolute",
@@ -435,8 +400,8 @@ export async function GET(req: NextRequest) {
               fontSize: "175px",
               fontWeight: 900,
               letterSpacing: "-2px",
-              color: "#ffffff",
-              opacity: 0.035,
+              color: "#0f172a",
+              opacity: 0.04,
               userSelect: "none",
               lineHeight: 1,
             }}
@@ -480,9 +445,9 @@ export async function GET(req: NextRequest) {
                   alignItems: "center",
                   padding: "8px 16px",
                   borderRadius: "30px",
-                  backgroundColor: "rgba(255, 255, 255, 0.1)",
-                  border: "1.5px solid rgba(255, 255, 255, 0.25)",
-                  color: "#e2e8f0",
+                  backgroundColor: "rgba(255, 255, 255, 0.85)",
+                  border: "1.5px solid #cbd5e1",
+                  color: "#334155",
                   fontSize: "19px",
                   fontWeight: 700,
                   letterSpacing: "-0.2px",
@@ -512,7 +477,7 @@ export async function GET(req: NextRequest) {
                   color: "#ffffff",
                   fontSize: "21px",
                   fontWeight: 800,
-                  boxShadow: "0 4px 12px rgba(37, 99, 235, 0.4)",
+                  boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
                 }}
               >
                 B
@@ -525,7 +490,7 @@ export async function GET(req: NextRequest) {
               >
                 <span
                   style={{
-                    color: "#ffffff",
+                    color: "#0f172a",
                     fontSize: "22px",
                     fontWeight: 800,
                     letterSpacing: "1px",
@@ -535,7 +500,7 @@ export async function GET(req: NextRequest) {
                 </span>
                 <span
                   style={{
-                    color: "#94a3b8",
+                    color: "#64748b",
                     fontSize: "12px",
                     fontWeight: 500,
                     letterSpacing: "0.5px",
@@ -574,8 +539,9 @@ export async function GET(req: NextRequest) {
                   alignItems: "center",
                   padding: "6px 14px",
                   borderRadius: "8px",
-                  backgroundColor: "rgba(255, 255, 255, 0.14)",
-                  color: "#f8fafc",
+                  backgroundColor: "#eff6ff",
+                  border: "1px solid #bfdbfe",
+                  color: "#1d4ed8",
                   fontSize: "22px",
                   fontWeight: 800,
                   letterSpacing: "-0.3px",
@@ -592,7 +558,6 @@ export async function GET(req: NextRequest) {
                   fontSize: "30px",
                   fontWeight: 700,
                   letterSpacing: "-0.5px",
-                  textShadow: "0 2px 14px rgba(0, 0, 0, 0.8)",
                 }}
               >
                 {cardSubCatchphrase}
@@ -602,7 +567,7 @@ export async function GET(req: NextRequest) {
             {/* 카드 중앙 메인 타이틀 (68px~96px 초특대형 볼드 폰트, 이미지를 꽉 채우는 2~3줄 헤드라인) */}
             <h1
               style={{
-                color: "#ffffff",
+                color: "#0f172a",
                 fontSize: `${titleFontSize}px`,
                 fontWeight: 900,
                 lineHeight: titleLineHeight,
@@ -614,7 +579,6 @@ export async function GET(req: NextRequest) {
                 WebkitLineClamp: 3,
                 WebkitBoxOrient: "vertical",
                 overflow: "hidden",
-                textShadow: "0 8px 32px rgba(0, 0, 0, 0.95)",
               }}
             >
               {cardMainTitle}
@@ -630,7 +594,7 @@ export async function GET(req: NextRequest) {
               width: "100%",
             }}
           >
-            {/* 인포그래픽 하이라이트 박스 (모바일 축소 시에도 뭉개지지 않도록 32px 대형 폰트 및 넉넉한 패딩) */}
+            {/* 인포그래픽 하이라이트 박스 */}
             <div
               style={{
                 display: "flex",
@@ -638,12 +602,12 @@ export async function GET(req: NextRequest) {
                 padding: "15px 28px",
                 borderRadius: "18px",
                 backgroundColor: badgeInfo.isSubsidy
-                  ? "rgba(6, 78, 59, 0.75)"
-                  : "rgba(30, 58, 138, 0.65)",
+                  ? "rgba(236, 253, 245, 0.92)"
+                  : "rgba(255, 255, 255, 0.92)",
                 border: badgeInfo.isSubsidy
-                  ? "2.5px solid rgba(16, 185, 129, 0.85)"
-                  : "2.5px solid rgba(59, 130, 246, 0.75)",
-                boxShadow: "0 8px 26px rgba(0, 0, 0, 0.5)",
+                  ? "2px solid rgba(16, 185, 129, 0.55)"
+                  : "2px solid rgba(37, 99, 235, 0.35)",
+                boxShadow: "0 6px 20px rgba(15, 23, 42, 0.06)",
                 maxWidth: "76%",
               }}
             >
@@ -651,7 +615,7 @@ export async function GET(req: NextRequest) {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  color: badgeInfo.isSubsidy ? "#34d399" : "#60a5fa",
+                  color: badgeInfo.isSubsidy ? "#047857" : "#1d4ed8",
                   fontSize: badgeFontSize,
                   fontWeight: 800,
                   letterSpacing: "-0.5px",
@@ -662,7 +626,7 @@ export async function GET(req: NextRequest) {
               </div>
               <div
                 style={{
-                  color: "#cbd5e1",
+                  color: "#475569",
                   fontSize: "20px",
                   fontWeight: 600,
                   marginTop: "5px",
@@ -693,7 +657,7 @@ export async function GET(req: NextRequest) {
               </span>
               <span
                 style={{
-                  color: "#38bdf8",
+                  color: "#2563eb",
                   fontSize: "22px",
                   fontWeight: 700,
                   letterSpacing: "0.2px",

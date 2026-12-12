@@ -1,38 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
   <defs>
-    <linearGradient id="dg-bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FAF9F6"/>
-      <stop offset="100%" stop-color="#EEF2FF"/>
+    <linearGradient id="bgDig" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="55%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
     </linearGradient>
   </defs>
-  <rect width="1200" height="675" fill="url(#dg-bg)"/>
-  <circle cx="960" cy="510" r="220" fill="#C7D2FE" fill-opacity="0.35"/>
-  <circle cx="230" cy="145" r="180" fill="#D1FAE5" fill-opacity="0.4"/>
-  <g transform="translate(215 135)">
-    <rect x="0" y="145" width="210" height="120" rx="20" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2.5"/>
-    <rect x="26" y="176" width="76" height="12" rx="6" fill="#4338CA" fill-opacity="0.25"/>
-    <rect x="26" y="204" width="158" height="10" rx="5" fill="#1E293B" fill-opacity="0.75"/>
-    <rect x="26" y="226" width="118" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
-    <path d="M210 205 L285 205" stroke="#4338CA" stroke-width="3" stroke-dasharray="6 6"/>
-    <circle cx="248" cy="205" r="7" fill="#4338CA"/>
+  <rect width="1200" height="675" fill="url(#bgDig)"/>
+  <circle cx="180" cy="120" r="210" fill="#C7D2FE" fill-opacity="0.40"/>
+  <circle cx="1050" cy="560" r="230" fill="#BAE6FD" fill-opacity="0.38"/>
+  <!-- Clean Dashboard Window -->
+  <rect x="120" y="90" width="960" height="495" rx="28" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+  <rect x="120" y="90" width="960" height="58" rx="28" fill="#F8FAFC"/>
+  <circle cx="164" cy="119" r="7" fill="#93C5FD"/>
+  <circle cx="188" cy="119" r="7" fill="#A5B4FC"/>
+  <circle cx="212" cy="119" r="7" fill="#6EE7B7"/>
+  <!-- 3 Connected Automation Nodes -->
+  <path d="M395 290 H455" stroke="#6366F1" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8"/>
+  <path d="M745 290 H805" stroke="#0EA5E9" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8"/>
+  <rect x="165" y="190" width="230" height="200" rx="20" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.5"/>
+  <rect x="195" y="220" width="52" height="52" rx="14" fill="#4F46E5"/>
+  <path d="M212 246h18M221 237v18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="195" y="294" width="160" height="14" rx="7" fill="#1E1B4B" fill-opacity="0.85"/>
+  <rect x="195" y="322" width="130" height="10" rx="5" fill="#6366F1" fill-opacity="0.55"/>
+  <rect x="195" y="344" width="145" height="10" rx="5" fill="#6366F1" fill-opacity="0.35"/>
 
-    <rect x="285" y="65" width="215" height="275" rx="24" fill="#0F2942"/>
-    <rect x="315" y="102" width="155" height="18" rx="9" fill="#38BDF8" fill-opacity="0.3"/>
-    <rect x="315" y="144" width="155" height="72" rx="14" fill="#1E3A5F"/>
-    <circle cx="352" cy="180" r="18" fill="#10B981"/>
-    <rect x="384" y="170" width="66" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.85"/>
-    <rect x="384" y="188" width="44" height="8" rx="4" fill="#94A3B8"/>
-    <rect x="315" y="236" width="155" height="70" rx="14" fill="#1E3A5F"/>
-    <rect x="335" y="258" width="115" height="10" rx="5" fill="#A5B4FC"/>
-    <rect x="335" y="278" width="80" height="8" rx="4" fill="#64748B"/>
+  <rect x="455" y="190" width="290" height="200" rx="20" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="485" y="220" width="52" height="52" rx="14" fill="#2563EB"/>
+  <circle cx="511" cy="246" r="12" stroke="#FFFFFF" stroke-width="3"/>
+  <rect x="485" y="294" width="220" height="14" rx="7" fill="#0F172A" fill-opacity="0.85"/>
+  <rect x="485" y="322" width="180" height="10" rx="5" fill="#3B82F6" fill-opacity="0.55"/>
+  <rect x="485" y="344" width="195" height="10" rx="5" fill="#3B82F6" fill-opacity="0.35"/>
 
-    <path d="M500 205 L565 205" stroke="#059669" stroke-width="3" stroke-dasharray="6 6"/>
-    <circle cx="533" cy="205" r="7" fill="#059669"/>
-
-    <rect x="565" y="120" width="210" height="170" rx="20" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2.5"/>
-    <rect x="593" y="152" width="154" height="22" rx="8" fill="#ECFDF5"/>
-    <rect x="605" y="159" width="88" height="8" rx="4" fill="#059669"/>
-    <rect x="593" y="192" width="154" height="28" rx="8" fill="#FAF9F6" stroke="#E2E8F0" stroke-width="1.5"/>
-    <rect x="593" y="234" width="110" height="28" rx="8" fill="#059669"/>
-  </g>
+  <rect x="805" y="190" width="230" height="200" rx="20" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <rect x="835" y="220" width="52" height="52" rx="14" fill="#059669"/>
+  <path d="M851 246l7 7 14-14" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="835" y="294" width="160" height="14" rx="7" fill="#064E3B" fill-opacity="0.85"/>
+  <rect x="835" y="322" width="140" height="10" rx="5" fill="#10B981" fill-opacity="0.55"/>
+  <rect x="835" y="344" width="120" height="10" rx="5" fill="#10B981" fill-opacity="0.35"/>
+  <!-- Bottom ROI Chart Bar -->
+  <rect x="165" y="422" width="870" height="122" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="200" y="458" width="180" height="14" rx="7" fill="#334155"/>
+  <rect x="200" y="488" width="260" height="10" rx="5" fill="#94A3B8"/>
+  <rect x="520" y="495" width="38" height="26" rx="6" fill="#C7D2FE"/>
+  <rect x="572" y="481" width="38" height="40" rx="6" fill="#A5B4FC"/>
+  <rect x="624" y="468" width="38" height="53" rx="6" fill="#818CF8"/>
+  <rect x="676" y="455" width="38" height="66" rx="6" fill="#4F46E5"/>
+  <rect x="728" y="445" width="38" height="76" rx="6" fill="#2563EB"/>
+  <rect x="810" y="456" width="190" height="52" rx="14" fill="#EEF2FF" stroke="#818CF8"/>
+  <rect x="840" y="476" width="130" height="12" rx="6" fill="#4338CA"/>
 </svg>

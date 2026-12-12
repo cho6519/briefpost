@@ -275,9 +275,9 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
       {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
 
       <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-4">
-        <Link href="/" className="hover:text-[#0F2942] dark:hover:text-sky-400">홈</Link>
+        <Link href="/" className="hover:text-blue-600 dark:hover:text-sky-400">홈</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/blog" className="hover:text-[#0F2942] dark:hover:text-sky-400">블로그</Link>
+        <Link href="/blog" className="hover:text-blue-600 dark:hover:text-sky-400">블로그</Link>
         <span aria-hidden="true">/</span>
         <Link
           href={`/category/${resolvedCategory.slug}`}
@@ -287,7 +287,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         </Link>
       </nav>
 
-      <header className="max-w-3xl space-y-4 pb-6 border-b border-stone-200 dark:border-slate-800">
+      <header className="max-w-3xl space-y-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-snug break-keep">
           {article.title}
         </h1>
@@ -310,23 +310,23 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,720px)_300px] gap-10 items-start mt-8">
         <div className="min-w-0 space-y-6">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-100 dark:bg-slate-900">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={coverSrc} alt={article.title} className="w-full h-full object-cover" />
           </div>
 
           {summaryLines.length > 0 && (
-            <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-              <div className="flex items-center justify-between border-b border-stone-100 dark:border-slate-800 pb-2">
-                <h2 className="text-sm font-extrabold text-[#0F2942] dark:text-sky-300">핵심 요약</h2>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+            <section className="rounded-2xl border border-blue-100 dark:border-slate-800 bg-blue-50/50 dark:bg-slate-900 p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-blue-200/60 dark:border-slate-800 pb-2">
+                <h2 className="text-sm font-extrabold text-blue-900 dark:text-sky-300">핵심 요약</h2>
+                <span className="text-[11px] font-bold text-blue-600 dark:text-slate-400">
                   {resolvedCategory.shortName}
                 </span>
               </div>
               <ul className="space-y-2">
                 {summaryLines.map((line, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 font-medium">
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#0F2942] dark:bg-sky-600 text-white text-[11px] font-bold mt-0.5">
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white text-[11px] font-bold mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{line}</span>
@@ -368,7 +368,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           {faqList.length > 0 && <FAQSection faqItems={faqList} />}
 
-          <aside className="rounded-xl border-l-4 border-[#0F2942] dark:border-sky-600 bg-white dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <aside className="rounded-xl border-l-4 border-blue-600 dark:border-sky-600 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             <strong className="block text-slate-900 dark:text-slate-100 mb-1">안내 및 참고 기준</strong>
             {resolvedCategory.ymylNotice}
           </aside>
@@ -379,7 +379,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
               <Link
                 key={t.slug}
                 href={`/tag/${t.slug}`}
-                className="rounded-md border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-[#0F2942] hover:text-[#0F2942] dark:hover:text-sky-400 transition-colors"
+                className="rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:text-blue-600 dark:hover:text-sky-400 transition-colors"
               >
                 #{t.tag}
               </Link>
@@ -396,7 +396,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         <aside className="hidden lg:block sticky top-24 space-y-5" aria-label="사이드바 도구 및 목차">
           <StickyTocSidebar content={cleanMarkdown} />
 
-          <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5">
+          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               연동 실무 계산기
             </span>
@@ -408,7 +408,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
             </p>
             <Link
               href={`/tools/${resolvedCategory.recommendedToolSlug}`}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline pt-1"
+              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline pt-1"
             >
               계산기 열기 →
             </Link>
@@ -417,7 +417,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
           {article.sourceUrl &&
             /^https?:\/\/[^/\s]+\.[^/\s]+/i.test(article.sourceUrl) &&
             !article.sourceUrl.includes("news.google.com") && (
-            <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 참고 공식 출처
               </h2>
@@ -426,7 +426,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
                 href={article.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline"
+                className="inline-block text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline"
               >
                 공식 사이트 확인 ↗
               </a>

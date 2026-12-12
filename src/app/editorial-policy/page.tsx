@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 export default function EditorialPolicyPage() {
   return (
     <article className="mx-auto max-w-3xl py-6 sm:py-10 space-y-10">
-      <header className="space-y-4 border-b border-stone-200 dark:border-slate-800 pb-8">
-        <span className="inline-flex items-center rounded-md bg-stone-100 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0F2942] dark:text-sky-300">
+      <header className="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-slate-800 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
           CONTENT VERIFICATION POLICY
         </span>
         <h1 className="font-editorial text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
@@ -27,25 +27,25 @@ export default function EditorialPolicyPage() {
       </header>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 border-l-4 border-[#0F2942] pl-3">
+        <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 border-l-4 border-blue-600 pl-3">
           1. 3단계 공식 원문 대조 기준
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-xs">
             <span className="font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-400">STEP 01</span>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">1차 공식 자료 우선</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
               단순 언론 요약이나 확인되지 않은 글을 옮겨 쓰지 않고, 국가법령정보센터·국세청 홈택스·소진공·고용노동부 공고문 원문을 1차 근거로 사용합니다.
             </p>
           </div>
-          <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
-            <span className="font-mono text-xs font-extrabold text-[#0F2942] dark:text-sky-400">STEP 02</span>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-xs">
+            <span className="font-mono text-xs font-extrabold text-blue-600 dark:text-sky-400">STEP 02</span>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">수치·예외 조건 점검</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
               세율, 최저임금(2026년 10,320원), 과세표준 구간, 신청 제외 요건과 가산세 규정을 계산 예시 및 표와 대조해 모순이 없는지 확인합니다.
             </p>
           </div>
-          <div className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-xs">
             <span className="font-mono text-xs font-extrabold text-amber-700 dark:text-amber-400">STEP 03</span>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">기준일 표기 및 상시 정정</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
@@ -55,7 +55,7 @@ export default function EditorialPolicyPage() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <section className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
           2. 중복·저품질 글 배제 원칙
         </h2>
@@ -66,13 +66,13 @@ export default function EditorialPolicyPage() {
         </ul>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <section className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
           3. 광고 독립성 및 오류 정정 요청
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
           BriefPost는 제3자 광고(Google AdSense 등)를 통해 무료 콘텐츠와 계산기 도구를 운영합니다. 광고는 글의 내용, 비교 기준, 계산기 산식에 어떠한 영향도 미치지 않습니다. 본문 중 개정 누락이나 오탈자를 발견하시면{" "}
-          <Link href="/contact" className="font-bold text-[#0F2942] dark:text-sky-400 underline">
+          <Link href="/contact" className="font-bold text-blue-600 dark:text-sky-400 underline">
             문의 및 정정 요청 페이지
           </Link>
           로 제보해 주시면 영업일 기준 48시간 이내 확인 후 반영합니다.

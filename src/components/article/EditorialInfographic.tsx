@@ -14,8 +14,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
 
   if (resolved.slug === "tax") {
     return (
-      <figure className="my-8 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-slate-800">
+      <figure className="my-8 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               TAX WORKFLOW DIAGRAM
@@ -38,7 +38,7 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
           ].map((item) => (
             <div
               key={item.step}
-              className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950/70 p-3.5 space-y-1.5"
+              className="rounded-xl border border-emerald-100 dark:border-slate-800 bg-emerald-50/40 dark:bg-slate-950/70 p-3.5 space-y-1.5"
             >
               <span className="inline-block font-mono text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">
                 STEP {item.step}
@@ -61,17 +61,17 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
 
   if (resolved.slug === "finance") {
     return (
-      <figure className="my-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-slate-800">
+      <figure className="my-8 rounded-2xl border border-blue-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2942] dark:text-sky-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
               POLICY FUNDING MATRIX
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               정책자금·대환대출 심사 통과를 위한 사전 점검 4요소
             </h3>
           </div>
-          <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-[#0F2942] dark:text-sky-300">
+          <span className="rounded-full bg-blue-50 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-blue-700 dark:text-sky-300">
             정책우선도평가 대비
           </span>
         </div>
@@ -85,9 +85,9 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
           ].map((item) => (
             <div
               key={item.step}
-              className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950/70 p-3.5 space-y-1.5"
+              className="rounded-xl border border-blue-100 dark:border-slate-800 bg-blue-50/40 dark:bg-slate-950/70 p-3.5 space-y-1.5"
             >
-              <span className="inline-block font-mono text-[11px] font-extrabold text-[#0F2942] dark:text-sky-400">
+              <span className="inline-block font-mono text-[11px] font-extrabold text-blue-600 dark:text-sky-400">
                 CHECK {item.step}
               </span>
               <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
@@ -108,8 +108,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
 
   if (resolved.slug === "digital-work") {
     return (
-      <figure className="my-8 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-slate-800">
+      <figure className="my-8 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
               AX AUTOMATION STACK
@@ -132,7 +132,7 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
           ].map((item) => (
             <div
               key={item.step}
-              className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950/70 p-3.5 space-y-1.5"
+              className="rounded-xl border border-indigo-100 dark:border-slate-800 bg-indigo-50/40 dark:bg-slate-950/70 p-3.5 space-y-1.5"
             >
               <span className="inline-block font-mono text-[11px] font-extrabold text-indigo-700 dark:text-indigo-400">
                 STAGE {item.step}
@@ -154,8 +154,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
   }
 
   return (
-    <figure className="my-8 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-slate-800">
+    <figure className="my-8 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div>
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
             LABOR &amp; SOLO BIZ CHECKLIST
@@ -178,7 +178,7 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
         ].map((item) => (
           <div
             key={item.step}
-            className="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950/70 p-3.5 space-y-1.5"
+            className="rounded-xl border border-amber-100 dark:border-slate-800 bg-amber-50/40 dark:bg-slate-950/70 p-3.5 space-y-1.5"
           >
             <span className="inline-block font-mono text-[11px] font-extrabold text-amber-700 dark:text-amber-400">
               RULE {item.step}

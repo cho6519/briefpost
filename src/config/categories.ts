@@ -65,9 +65,9 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     seoTitle: "사업자 금융·정책자금 — 대출 금리 비교 및 지원제도 가이드",
     seoDescription:
       "소상공인시장진흥공단 정책자금, 대환대출, 신용보증, 채무조정 제도의 자격 조건과 심사 탈락 예방 기준을 상세히 정리합니다.",
-    accentColor: "#0F2942",
-    badgeBg: "bg-slate-100 dark:bg-slate-800",
-    badgeText: "text-[#0F2942] dark:text-sky-300",
+    accentColor: "#2563EB",
+    badgeBg: "bg-blue-50 dark:bg-blue-950/50",
+    badgeText: "text-blue-700 dark:text-blue-300",
     coverImages: [
       "/images/editorial/pillar-finance.jpg",
       "/images/covers/finance-fund.svg",

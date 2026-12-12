@@ -9,8 +9,8 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const nextDark = saved ? saved === "dark" : prefersDark;
+    // 기본값은 항상 밝은 라이트 모드 유지 (사용자가 직접 다크 모드를 선택한 경우에만 적용)
+    const nextDark = saved === "dark";
     document.documentElement.classList.toggle("dark", nextDark);
     const timer = window.setTimeout(() => setIsDark(nextDark), 0);
     return () => window.clearTimeout(timer);

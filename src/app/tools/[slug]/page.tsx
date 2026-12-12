@@ -77,15 +77,15 @@ export default async function BusinessToolDetailPage({ params }: ToolPageProps) 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       <nav aria-label="브레드크럼" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <Link href="/" className="hover:text-[#0F2942]">홈</Link>
+        <Link href="/" className="hover:text-blue-600">홈</Link>
         <span>/</span>
-        <Link href="/tools" className="hover:text-[#0F2942]">실무 계산기</Link>
+        <Link href="/tools" className="hover:text-blue-600">실무 계산기</Link>
         <span>/</span>
         <span className="font-bold text-slate-800 dark:text-slate-200">{tool.shortTitle}</span>
       </nav>
 
       <header className="space-y-2">
-        <span className="inline-block rounded-md bg-stone-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-[#0F2942] dark:text-sky-300">
+        <span className="inline-block rounded-full bg-blue-50 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-blue-700 dark:text-sky-300">
           {tool.badge}
         </span>
         <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
@@ -104,8 +104,8 @@ export default async function BusinessToolDetailPage({ params }: ToolPageProps) 
       <AdUnit placement="bottom" format="horizontal" />
 
       {/* 실무 해설·법적 근거·예외 사례·FAQ 섹션 (Thin Tool Page 방지) */}
-      <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
-        <div className="space-y-2 border-b border-stone-100 dark:border-slate-800 pb-4">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
+        <div className="space-y-2 border-b border-slate-100 dark:border-slate-800 pb-4">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             CALCULATION METHODOLOGY
           </span>
@@ -136,7 +136,7 @@ export default async function BusinessToolDetailPage({ params }: ToolPageProps) 
             {guide.mistakes.map((m, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-stone-200/80 dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950 p-4 space-y-1.5"
+                className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-1.5"
               >
                 <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-400">
                   주의 {idx + 1}
@@ -152,13 +152,13 @@ export default async function BusinessToolDetailPage({ params }: ToolPageProps) 
           </div>
         </div>
 
-        <div className="space-y-3 pt-2 border-t border-stone-100 dark:border-slate-800">
+        <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
             자주 묻는 질문 (FAQ)
           </h3>
           <div className="space-y-3">
             {guide.faqs.map((faq, idx) => (
-              <div key={idx} className="rounded-lg bg-[#FAF9F6] dark:bg-slate-950/70 border border-stone-200/70 dark:border-slate-800 p-4 space-y-1">
+              <div key={idx} className="rounded-xl bg-slate-50/70 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-4 space-y-1">
                 <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                   Q. {faq.q}
                 </p>
@@ -172,12 +172,12 @@ export default async function BusinessToolDetailPage({ params }: ToolPageProps) 
       </section>
 
       {related.articles.length > 0 && (
-        <section className="space-y-4 pt-4 border-t border-stone-200 dark:border-slate-800">
+        <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
               함께 읽으면 좋은 {tool.categoryLabel} 가이드
             </h2>
-            <Link href={`/category/${tool.categorySlug}`} className="text-xs font-bold text-[#0F2942] dark:text-sky-400 hover:underline">
+            <Link href={`/category/${tool.categorySlug}`} className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline">
               더보기 →
             </Link>
           </div>

@@ -44,8 +44,8 @@ export default function SoloBizInsuranceCalculator() {
   }, [annualIncomeMan, propertyTaxBaseMan, joinEmployment, joinAccident]);
 
   return (
-    <section className="rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
-      <div className="border-b border-stone-100 dark:border-slate-800 pb-3">
+    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-2xs">
+      <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
           SOLO BUSINESS INSURANCE
         </span>
@@ -65,7 +65,7 @@ export default function SoloBizInsuranceCalculator() {
             step={100}
             value={annualIncomeMan}
             onChange={(e) => setAnnualIncomeMan(Number(e.target.value) || 0)}
-            className="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 px-3 py-2 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100"
           />
         </label>
         <label className="block space-y-1">
@@ -78,7 +78,7 @@ export default function SoloBizInsuranceCalculator() {
             step={500}
             value={propertyTaxBaseMan}
             onChange={(e) => setPropertyTaxBaseMan(Number(e.target.value) || 0)}
-            className="w-full rounded-lg border border-stone-300 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 px-3 py-2 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100"
           />
         </label>
       </div>
@@ -89,7 +89,7 @@ export default function SoloBizInsuranceCalculator() {
             type="checkbox"
             checked={joinEmployment}
             onChange={(e) => setJoinEmployment(e.target.checked)}
-            className="h-4 w-4 accent-[#0F2942]"
+            className="h-4 w-4 accent-blue-600"
           />
           <span>자영업자 고용보험 임의가입 (실업급여 대비 1등급 기준)</span>
         </label>
@@ -98,20 +98,20 @@ export default function SoloBizInsuranceCalculator() {
             type="checkbox"
             checked={joinAccident}
             onChange={(e) => setJoinAccident(e.target.checked)}
-            className="h-4 w-4 accent-[#0F2942]"
+            className="h-4 w-4 accent-blue-600"
           />
           <span>중소기업 사업주 산재보험 임의가입</span>
         </label>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-800/70 border border-stone-200/70 dark:border-slate-700 p-4">
+        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">월 건강+장기요양보험</div>
           <div className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
             {formatWon(result.healthTotal)}
           </div>
         </div>
-        <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-800/70 border border-stone-200/70 dark:border-slate-700 p-4">
+        <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 p-4">
           <div className="text-xs text-slate-500 dark:text-slate-400">월 국민연금(9%)</div>
           <div className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
             {formatWon(result.pension)}

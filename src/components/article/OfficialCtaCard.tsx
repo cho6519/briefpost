@@ -221,11 +221,11 @@ export default function OfficialCtaCard({
   return (
     <aside
       aria-label="공식 신청 및 접수 안내 바로가기"
-      className="my-8 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6"
+      className="my-8 rounded-2xl border border-blue-200 dark:border-slate-800 bg-blue-50/40 dark:bg-slate-900 p-5 sm:p-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-stone-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-[#0F2942] dark:text-sky-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-blue-700 dark:text-sky-300">
             <span>공식 기관 안내</span>
           </div>
 
@@ -243,7 +243,7 @@ export default function OfficialCtaCard({
             href={officialTarget.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#0F2942] dark:bg-sky-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#193b5c] dark:hover:bg-sky-500 transition-colors"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-blue-700 transition-colors"
           >
             <span>공식 누리집 이동</span>
             <span aria-hidden="true">↗</span>
@@ -251,7 +251,7 @@ export default function OfficialCtaCard({
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="mt-4 pt-3 border-t border-blue-100 dark:border-slate-800 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
         <span>
           본문에 안내된 주관 기관 공식 포털({officialTarget.agencyName})로 새 창에서 연결됩니다.
         </span>

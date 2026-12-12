@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none">
+  <defs>
+    <linearGradient id="bg-299" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg-299)"/>
+
+  <!-- Soft Light Orbs -->
+  <circle cx="1060" cy="110" r="220" fill="#BFDBFE" fill-opacity="0.34"/>
+  <circle cx="140" cy="590" r="230" fill="#BAE6FD" fill-opacity="0.34"/>
+
+  <!-- Subtle Light Blueprint Grid -->
+  <g stroke="#BFDBFE" stroke-opacity="0.35" stroke-width="1">
+    <line x1="0" y1="168" x2="1200" y2="168"/>
+    <line x1="0" y1="337" x2="1200" y2="337"/>
+    <line x1="0" y1="506" x2="1200" y2="506"/>
+    <line x1="300" y1="0" x2="300" y2="675"/>
+    <line x1="600" y1="0" x2="600" y2="675"/>
+    <line x1="900" y1="0" x2="900" y2="675"/>
+  </g>
+
+  <!-- Safe Area Frame: Left Column Typography (x=104..640) -->
+  <g>
+    <!-- Category Badge Pill -->
+    <rect x="104" y="114" width="236" height="44" rx="22" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+    <circle cx="128" cy="136" r="6" fill="#2563EB"/>
+    <text x="146" y="142" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="18" font-weight="800" fill="#1D4ED8">세무·절세</text>
+
+    <!-- Headline Lines (Crisp Readable Typography) -->
+    <text x="104" y="232" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#0F172A">프리랜서 3.3%</text>
+    <text x="104" y="294" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#0F172A">원천징수 종합소득세 환급</text>
+    <text x="104" y="356" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="44" font-weight="900" letter-spacing="-1" fill="#2563EB">구조와 경비율 선택 기준</text>
+
+    <!-- Extracted Real Metric Pill -->
+    <rect x="104" y="424" width="400" height="58" rx="18" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+    <circle cx="134" cy="453" r="8" fill="#0EA5E9"/>
+    <text x="154" y="460" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="22" font-weight="800" fill="#0F172A">3.3%</text>
+
+    <!-- Brand Footer Line -->
+    <rect x="104" y="520" width="36" height="36" rx="10" fill="#2563EB"/>
+    <text x="122" y="545" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="20" font-weight="900" fill="#FFFFFF">B</text>
+    <text x="152" y="544" font-family="Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif" font-size="18" font-weight="700" fill="#475569">briefpost.kr · 2026 실무 가이드</text>
+  </g>
+
+  <!-- Right Column Bespoke Vector Motif (x=690..1090) -->
+  
+        <g transform="translate(690 120)">
+          <rect width="400" height="430" rx="28" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+          <circle cx="200" cy="175" r="95" stroke="#DBEAFE" stroke-width="32" fill="none"/>
+          <circle cx="200" cy="175" r="95" stroke="#2563EB" stroke-width="32" stroke-dasharray="360 600" stroke-linecap="round" fill="none" transform="rotate(-90 200 175)"/>
+          <circle cx="200" cy="175" r="95" stroke="#0EA5E9" stroke-width="32" stroke-dasharray="140 600" stroke-linecap="round" fill="none" transform="rotate(140 200 175)"/>
+          <text x="200" y="182" text-anchor="middle" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="21" font-weight="900" fill="#0F172A">3.3%</text>
+
+          <rect x="36" y="312" width="102" height="78" rx="16" fill="#EFF6FF" stroke="#BFDBFE"/>
+          <circle cx="58" cy="336" r="7" fill="#2563EB"/>
+          <rect x="50" y="356" width="74" height="10" rx="5" fill="#0F172A" fill-opacity="0.7"/>
+          <rect x="149" y="312" width="102" height="78" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+          <circle cx="171" cy="336" r="7" fill="#0EA5E9"/>
+          <rect x="163" y="356" width="74" height="10" rx="5" fill="#475569" fill-opacity="0.6"/>
+          <rect x="262" y="312" width="102" height="78" rx="16" fill="#DBEAFE"/>
+          <circle cx="284" cy="336" r="7" fill="#1D4ED8"/>
+          <rect x="276" y="356" width="74" height="10" rx="5" fill="#1D4ED8" fill-opacity="0.7"/>
+        </g>
+</svg>
