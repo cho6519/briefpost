@@ -9,7 +9,7 @@ export interface AutomationSettings {
 export const DEFAULT_AUTOMATION_SETTINGS: AutomationSettings = {
   enabled: true,
   dailyPublishLimit: 5,
-  dailyApiCallLimit: 60,
+  dailyApiCallLimit: 120,
 };
 
 export async function getAutomationSettings(): Promise<AutomationSettings> {

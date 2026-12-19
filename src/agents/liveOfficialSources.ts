@@ -21,13 +21,31 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
     url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693",
   },
   {
+    patterns: [/에너지바우처/],
+    organization: "법제처 찾기쉬운 생활법령정보",
+    title: "에너지바우처 지원 기준 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1963&csmfldClsfSeq=13&itrfldNo=2&itritmNo=3&itrrlNo=1&lang=ko",
+  },
+  {
     patterns: [/소상공인/, /창업/, /정책자금/, /이차보전/, /특례보증/, /매출채권/, /경영안정/],
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "소상공인 지원 제도 안내",
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1973&itrfldNo=3&itritmNo=1&itrrlNo=1&lang=ko",
   },
   {
-    patterns: [/해고예고/, /해고근로자/, /5인\s*미만/, /5인\s*이상/, /근로기준/, /근로계약/, /퇴직금/],
+    patterns: [/건강보험/, /보수월액/, /소득월액/, /피부양자/, /4대보험/],
+    organization: "법제처 찾기쉬운 생활법령정보",
+    title: "국민건강보험 직장가입자·보수월액 보험료 산정 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1063&csmfldClsfSeq=13&itrfldNo=4&itritmNo=1&itrrlNo=1&lang=ko",
+  },
+  {
+    patterns: [/퇴직금/, /주\s*15시간/, /단기\s*알바/, /단기\s*아르바이트/, /아르바이트/],
+    organization: "법제처 찾기쉬운 생활법령정보",
+    title: "아르바이트·단시간 근로자 퇴직금 지급 기준 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1381&csmfldClsfSeq=2&itrfldNo=6&itritmNo=1&itrrlNo=2&lang=ko",
+  },
+  {
+    patterns: [/해고예고/, /해고근로자/, /5인\s*미만/, /5인\s*이상/, /근로기준/, /근로계약/],
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "해고근로자 및 해고예고 기준 안내",
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=514&csmfldClsfSeq=12&itrfldNo=4&itritmNo=2&itrrlNo=1&lang=ko",
@@ -37,6 +55,12 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "상가건물 임대차 법령 안내",
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=627&csmfldClsfSeq=3&itrfldNo=4&itritmNo=1&itrrlNo=1&lang=ko",
+  },
+  {
+    patterns: [/노쇼/, /예약금/, /위약금/, /소비자분쟁해결기준/, /네이버\s*예약/],
+    organization: "대한민국 정책브리핑·공정거래위원회",
+    title: "음식점 노쇼 위약금·예약 취소 소비자분쟁해결기준 개정 시행",
+    url: "https://www.korea.kr/news/policyNewsView.do?newsId=148956738",
   },
 ];
 
@@ -82,6 +106,12 @@ function extractBodyText(html: string, url: string): string {
       return plain.slice(printMarker, printMarker + 4950);
     }
   }
+  if (url.includes("korea.kr")) {
+    const bodyMarker = plain.indexOf("글자크기 설정 닫기");
+    if (bodyMarker !== -1) {
+      return plain.slice(bodyMarker, bodyMarker + 4950);
+    }
+  }
 
   // Skip leading portal navigation chrome so substantive guide text stays inside excerpt
   if (plain.length > 2000) {
@@ -108,8 +138,8 @@ export async function findLiveOfficialSources(
       : category.includes("세무")
         ? [VERIFIED_OFFICIAL_SOURCES[1]]
         : category.includes("노무")
-          ? [VERIFIED_OFFICIAL_SOURCES[3]]
-          : [VERIFIED_OFFICIAL_SOURCES[2]];
+          ? [VERIFIED_OFFICIAL_SOURCES[6]]
+          : [VERIFIED_OFFICIAL_SOURCES[3]];
 
   const results: LiveOfficialSourceExcerpt[] = [];
 
