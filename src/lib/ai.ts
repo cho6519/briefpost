@@ -318,15 +318,14 @@ ${cleanInputContent}
         new Set([
           preferredModel,
           "gemini-flash-lite-latest",
-          "gemini-2.5-flash",
-          "gemini-2.5-flash-lite",
           "gemini-3.5-flash-lite",
+          "gemini-3.1-flash-lite",
           "gemini-3.5-flash",
           "gemini-3.8-flash",
           "gemini-3.7-flash",
           "gemini-flash-latest",
           "gemini-pro-latest",
-        ])
+        ].filter((m) => m !== "gemini-2.5-flash" && m !== "gemini-2.5-flash-lite" && m !== "gemini-2.0-flash"))
       );
 
       let lastError: Error | null = null;

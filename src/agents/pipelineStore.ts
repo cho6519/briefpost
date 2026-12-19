@@ -335,7 +335,16 @@ export class PipelineStore {
     if (isNeonConfigured()) {
       const sql = getNeonSql();
       if (!sql) throw new Error("NEON_REQUIRED");
-      this.trackWrite(sql`INSERT INTO pipeline_runs (id, status, duration_ms, summary, error) VALUES (${run.id}, ${run.status}, ${run.durationMs || null}, ${run.summary || null}, ${run.error || null}) ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, duration_ms = EXCLUDED.duration_ms, summary = EXCLUDED.summary, error = EXCLUDED.error`);
+      this.trackWrite(sql`
+        INSERT INTO pipeline_runs (id, status, duration_ms, summary, error)
+        VALUES (${run.id}, ${run.status}, ${run.durationMs || null}, ${run.summary || null}, ${run.error || null})
+        ON CONFLICT (id) DO UPDATE SET
+          status = EXCLUDED.status,
+          duration_ms = EXCLUDED.duration_ms,
+          summary = EXCLUDED.summary,
+          error = EXCLUDED.error
+        WHERE NOT (pipeline_runs.status IN ('COMPLETED', 'FAILED') AND EXCLUDED.status = 'RUNNING')
+      `);
       return;
     }
     const db = getDatabase;

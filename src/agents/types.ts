@@ -74,6 +74,7 @@ export interface KeywordHunterInput {
   seedKeywords?: string[];      // 발굴 시드 키워드 (선택)
   count?: number;               // 발굴할 키워드 후보 수 (기본: 6)
   requireLiveAI?: boolean;
+  preferEvergreen?: boolean;    // 에버그린/슬롯 시드 키워드 우선 사용 (일회성 속보 뉴스로 인한 근거 부족 탈락 방지)
 }
 
 export interface HuntedKeyword {

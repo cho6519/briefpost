@@ -32,6 +32,8 @@ export interface PipelineOptions {
   hunterCount?: number;
   /** 검증을 통과해 큐에 적재한 기사를 이 실행에서 즉시 발행합니다. */
   autoPublish?: boolean;
+  /** 일회성 속보 RSS 대신 슬롯/에버그린 시드를 우선 선정합니다. */
+  preferEvergreen?: boolean;
   /** 서버리스 타임아웃 방지를 위한 파이프라인 소프트 데드라인(ms) */
   maxDurationMs?: number;
 }
@@ -126,6 +128,7 @@ export class AgentPipeline {
         seedKeywords: options.seedKeywords,
         count: options.hunterCount || 6,
         requireLiveAI: options.autoPublish === true,
+        preferEvergreen: options.preferEvergreen,
       };
       const hunterOutput = await this.hunter.hunt(hunterInput);
       recordLog(
@@ -570,6 +573,13 @@ export class AgentPipeline {
           rejectedAt: new Date().toISOString(),
         };
         pipelineStore.saveRejectedArticle(rejectedRecord, runId);
+        const executionDurationMs = Date.now() - startTime;
+        pipelineStore.recordPipelineRun({
+          id: runId,
+          status: "COMPLETED",
+          durationMs: executionDurationMs,
+          summary: `키워드 '${selectedKeyword.keyword}' 발행 전 하드 게이트 탈락`,
+        });
         await pipelineStore.flushPersistence();
         return {
           runId,

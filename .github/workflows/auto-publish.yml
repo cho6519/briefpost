@@ -50,37 +50,88 @@ jobs:
             echo "================================================"
             echo "[Morning Slot] ${SLOT_TRIMMED} 실행 시작 (autoPublish=${AUTO_PUBLISH})"
 
-            RESPONSE=$(curl -sSL -w "\n%{http_code}" -X POST \
-              "${SITE_URL%/}/api/cron/publish-articles?slot=${SLOT_TRIMMED}&autoPublish=${AUTO_PUBLISH}" \
-              -H "Authorization: Bearer ${CRON_SECRET}" \
-              -H "Content-Type: application/json" \
-              --max-time 90 || true)
-
-            HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
-            BODY=$(echo "$RESPONSE" | sed '$d')
-
-            echo "HTTP ${HTTP_CODE}"
-            echo "${BODY}"
-
+            MAX_ATTEMPTS=3
+            ATTEMPT=1
+            HTTP_CODE=""
+            BODY=""
             SLOT_STATUS="error"
-            if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "403" ]; then
-              echo "::error::크론 인증 실패 (HTTP ${HTTP_CODE}). Vercel과 GitHub의 CRON_SECRET 일치 여부 및 Vercel 재배포 여부를 확인하세요."
-              ERROR_COUNT=$((ERROR_COUNT + 1))
-            elif [ "$HTTP_CODE" != "200" ]; then
-              echo "::warning::슬롯 ${SLOT_TRIMMED} HTTP ${HTTP_CODE} 오류"
-              ERROR_COUNT=$((ERROR_COUNT + 1))
-            elif echo "$BODY" | grep -q '"reason":"DAILY_PUBLISH_LIMIT"'; then
+            EXCLUDE_SEEDS=""
+            PREFER_EVERGREEN="false"
+
+            while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+              QUERY="slot=${SLOT_TRIMMED}&autoPublish=${AUTO_PUBLISH}"
+              if [ "$PREFER_EVERGREEN" = "true" ]; then
+                QUERY="${QUERY}&preferEvergreen=true"
+              fi
+              if [ -n "$EXCLUDE_SEEDS" ]; then
+                ENCODED_EXCLUDE=$(jq -rn --arg v "$EXCLUDE_SEEDS" '$v|@uri')
+                QUERY="${QUERY}&excludeSeeds=${ENCODED_EXCLUDE}"
+              fi
+
+              echo "  -> 시도 ${ATTEMPT}/${MAX_ATTEMPTS} (preferEvergreen=${PREFER_EVERGREEN})"
+              RESPONSE=$(curl -sSL -w "\n%{http_code}" -X POST \
+                "${SITE_URL%/}/api/cron/publish-articles?${QUERY}" \
+                -H "Authorization: Bearer ${CRON_SECRET}" \
+                -H "Content-Type: application/json" \
+                --max-time 90 || true)
+
+              HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+              BODY=$(echo "$RESPONSE" | sed '$d')
+
+              echo "  HTTP ${HTTP_CODE}"
+              echo "  ${BODY}"
+
+              SHOULD_RETRY="false"
+              if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "403" ]; then
+                echo "::error::크론 인증 실패 (HTTP ${HTTP_CODE}). Vercel과 GitHub의 CRON_SECRET 일치 여부 및 Vercel 재배포 여부를 확인하세요."
+                SLOT_STATUS="error"
+              elif echo "$BODY" | grep -q '"reason":"DAILY_PUBLISH_LIMIT"'; then
+                SLOT_STATUS="limit_skipped"
+              elif echo "$BODY" | grep -q '"skipped":true'; then
+                echo "::warning::슬롯 ${SLOT_TRIMMED} 스킵됨: ${BODY}"
+                SLOT_STATUS="skipped"
+              elif [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"success":true'; then
+                SLOT_STATUS="success"
+              elif [ "$HTTP_CODE" = "200" ] && echo "$BODY" | grep -q '"rejection"'; then
+                SLOT_STATUS="error"
+                FAILED_SEED=$(echo "$BODY" | jq -r '.seedKeyword // empty' 2>/dev/null || true)
+                if [ -n "$FAILED_SEED" ]; then
+                  if [ -n "$EXCLUDE_SEEDS" ]; then
+                    EXCLUDE_SEEDS="${EXCLUDE_SEEDS},${FAILED_SEED}"
+                  else
+                    EXCLUDE_SEEDS="${FAILED_SEED}"
+                  fi
+                fi
+                PREFER_EVERGREEN="true"
+                if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+                  echo "::warning::슬롯 ${SLOT_TRIMMED} 검증 탈락 -> 에버그린 대체 시드로 재시도합니다."
+                  SHOULD_RETRY="true"
+                fi
+              elif [ "$HTTP_CODE" = "000" ] || [ "$HTTP_CODE" = "408" ] || [ "$HTTP_CODE" = "429" ] || [ "$HTTP_CODE" = "500" ] || [ "$HTTP_CODE" = "502" ] || [ "$HTTP_CODE" = "503" ] || [ "$HTTP_CODE" = "504" ]; then
+                SLOT_STATUS="error"
+                if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+                  echo "::warning::슬롯 ${SLOT_TRIMMED} 일시 오류 (HTTP ${HTTP_CODE}) -> 8초 후 재시도합니다."
+                  PREFER_EVERGREEN="true"
+                  SHOULD_RETRY="true"
+                fi
+              else
+                echo "::warning::슬롯 ${SLOT_TRIMMED} 발행 실패 (HTTP ${HTTP_CODE}): ${BODY}"
+                SLOT_STATUS="error"
+              fi
+
+              if [ "$SHOULD_RETRY" = "true" ]; then
+                ATTEMPT=$((ATTEMPT + 1))
+                sleep 8
+                continue
+              fi
+              break
+            done
+
+            if [ "$SLOT_STATUS" = "limit_skipped" ]; then
               LIMIT_SKIPPED_COUNT=$((LIMIT_SKIPPED_COUNT + 1))
-              SLOT_STATUS="limit_skipped"
-            elif echo "$BODY" | grep -q '"skipped":true'; then
-              echo "::warning::슬롯 ${SLOT_TRIMMED} 스킵됨: ${BODY}"
-              ERROR_COUNT=$((ERROR_COUNT + 1))
-              SLOT_STATUS="skipped"
-            elif echo "$BODY" | grep -q '"success":true'; then
+            elif [ "$SLOT_STATUS" = "success" ]; then
               SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
-              SLOT_STATUS="success"
             else
-              echo "::warning::슬롯 ${SLOT_TRIMMED} 발행 실패: ${BODY}"
               ERROR_COUNT=$((ERROR_COUNT + 1))
             fi
 
@@ -88,8 +139,9 @@ jobs:
               --arg slot "$SLOT_TRIMMED" \
               --arg httpCode "$HTTP_CODE" \
               --arg status "$SLOT_STATUS" \
+              --argjson attempts "$ATTEMPT" \
               --arg rawBody "$BODY" \
-              '{slot: $slot, httpCode: $httpCode, status: $status, rawBody: $rawBody}' >> "$RESULTS_FILE"
+              '{slot: $slot, httpCode: $httpCode, status: $status, attempts: $attempts, rawBody: $rawBody}' >> "$RESULTS_FILE"
 
             # 동시 실행 락 경합 및 API 과부하 방지를 위한 5초 대기
             sleep 5
@@ -105,8 +157,8 @@ jobs:
           echo "================================================"
           echo "아침 자동 발행 완료: 총 ${SUCCESS_COUNT}/${#SLOT_LIST[@]} 슬롯 정상 처리 (한도 스킵: ${LIMIT_SKIPPED_COUNT}, 오류/미달: ${ERROR_COUNT})"
 
-          if [ "$SUCCESS_COUNT" -eq 0 ] && [ "$LIMIT_SKIPPED_COUNT" -eq 0 ]; then
-            echo "::error::정상 처리된 슬롯이 0건입니다. 위 HTTP 응답과 서버 로그를 확인하세요."
+          if [ "$ERROR_COUNT" -gt 0 ]; then
+            echo "::error::일부 또는 전체 슬롯 발행 실패 (${ERROR_COUNT}/${#SLOT_LIST[@]}건). 위 HTTP 응답과 서버 로그를 확인하세요."
             exit 1
           fi
 
@@ -183,6 +235,8 @@ jobs:
                 except Exception:
                   body_obj = {}
 
+                attempts = int(rec.get("attempts") or 1)
+                attempt_note = f", 시도 {attempts}회" if attempts > 1 else ""
                 if status == "success":
                   q = body_obj.get("queueItem") or {}
                   headline = q.get("headline") or body_obj.get("seedKeyword") or "제목 없음"
@@ -190,7 +244,10 @@ jobs:
                   cat = body_obj.get("category") or ""
                   dur_ms = body_obj.get("durationMs")
                   dur_txt = f"{dur_ms / 1000:.1f}s" if isinstance(dur_ms, (int, float)) else ""
-                  meta = ", ".join(x for x in [cat, dur_txt] if x)
+                  meta_parts = [x for x in [cat, dur_txt] if x]
+                  if attempts > 1:
+                    meta_parts.append(f"시도 {attempts}회")
+                  meta = ", ".join(meta_parts)
                   if rel_url:
                     full_url = f"{site_url}{rel_url}" if rel_url.startswith("/") else rel_url
                     title_part = f'<a href="{html.escape(full_url)}">{html.escape(str(headline))}</a>'
@@ -206,7 +263,7 @@ jobs:
                 else:
                   rej = (body_obj.get("rejection") or {}).get("reason")
                   err_msg = body_obj.get("error") or body_obj.get("message") or rej or (rec.get("rawBody") or "")[:120]
-                  lines.append(f"❌ <b>[{html.escape(slot)}]</b> HTTP {html.escape(str(http_code))} · {html.escape(str(err_msg)[:140])}")
+                  lines.append(f"❌ <b>[{html.escape(slot)}]</b> HTTP {html.escape(str(http_code))}{attempt_note} · {html.escape(str(err_msg)[:140])}")
 
           if run_url:
             lines.append("")

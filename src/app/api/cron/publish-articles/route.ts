@@ -232,20 +232,56 @@ async function handlePublishCron(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const requestedSlot = searchParams.get("slot") || searchParams.get("category");
     const autoPublish = searchParams.get("autoPublish") !== "false";
+    const preferEvergreen =
+      searchParams.get("preferEvergreen") === "true" || !requestedSlot;
+    const excludeSeeds = new Set(
+      (searchParams.get("excludeSeeds") || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
 
     const quotaResult = await selectQuotaCategory(requestedSlot);
     const target = quotaResult.selected;
-    const seedKeyword = target.seedKeywords[Math.floor(Math.random() * target.seedKeywords.length)];
 
-    console.log(`[QUOTA SELECTION] ${quotaResult.reason} | seed="${seedKeyword}"`);
+    // Avoid repeating seed keywords that were already excluded or recently published.
+    let recentTitlesJoined = "";
+    try {
+      const recentRows = await sql`SELECT title FROM articles WHERE status = 'PUBLISHED' ORDER BY id DESC LIMIT 60`;
+      recentTitlesJoined = recentRows.map((r) => String(r.title || "")).join(" ").replace(/\s+/g, "").toLowerCase();
+    } catch {
+      recentTitlesJoined = "";
+    }
+
+    const pickSeed = () => {
+      const notExcluded = target.seedKeywords.filter((s) => !excludeSeeds.has(s));
+      const pool = notExcluded.length > 0 ? notExcluded : target.seedKeywords;
+      const fresh = pool.filter((s) => {
+        const keyTerms = s
+          .split(/\s+/)
+          .filter((t) => t.length >= 2 && !["신청", "방법", "기준", "전략", "절차", "조건", "안내", "vs", "및", "와", "과"].includes(t))
+          .slice(0, 3);
+        const hits = keyTerms.filter((t) => recentTitlesJoined.includes(t.toLowerCase())).length;
+        return hits < Math.min(2, keyTerms.length);
+      });
+      const finalPool = fresh.length > 0 ? fresh : pool;
+      return finalPool[Math.floor(Math.random() * finalPool.length)];
+    };
+
+    const seedKeyword = pickSeed();
+    const alternateSeeds = target.seedKeywords.filter((s) => s !== seedKeyword && !excludeSeeds.has(s));
+    const seedKeywords = preferEvergreen ? [seedKeyword, ...alternateSeeds.slice(0, 2)] : [seedKeyword];
+
+    console.log(`[QUOTA SELECTION] ${quotaResult.reason} | seed="${seedKeyword}" | preferEvergreen=${preferEvergreen}`);
 
     const pipeline = new AgentPipeline();
     const pipelineResult = await pipeline.run({
       domain: target.name,
-      seedKeywords: [seedKeyword],
+      seedKeywords,
       hunterCount: 6,
       targetAudience: target.targetAudience,
       autoPublish,
+      preferEvergreen,
       maxDurationMs: Math.max(25_000, 50_000 - (Date.now() - startTime)),
     });
 

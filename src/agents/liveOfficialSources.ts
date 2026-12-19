@@ -11,42 +11,46 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
   {
     patterns: [/현금영수증/, /의무발행/, /미발행\s*가산세/],
     organization: "국세청 (NTS)",
-    title: "현금영수증 의무발행제도 및 미발급 가산세 안내",
+    title: "현금영수증·신용카드 발급거부(미발급) 신고 및 가산세 안내",
     url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2472&cntntsId=7797",
   },
   {
-    patterns: [/부가가치세/, /예정고지/, /예정신고/, /간이과세/, /매입세액/, /세금계산서/],
+    patterns: [/부가가치세/, /예정고지/, /예정신고/, /간이과세/, /매입세액/, /세금계산서/, /스마트스토어.*부가/],
     organization: "국세청 (NTS)",
-    title: "부가가치세 신고·예정고지 및 과세유형 안내",
+    title: "부가가치세 개요 및 신고·과세유형 안내",
     url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693",
-  },
-  {
-    patterns: [/업무용\s*승용차/, /승용차\s*경비/, /운행일지/, /운행기록부/],
-    organization: "국세청 (NTS)",
-    title: "업무용승용차 관련비용 세무처리 기준 안내",
-    url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2254&cntntsId=7679",
   },
   {
     patterns: [/소상공인/, /창업/, /정책자금/, /이차보전/, /특례보증/, /매출채권/, /경영안정/],
     organization: "법제처 찾기쉬운 생활법령정보",
-    title: "소상공인 지원 및 사업자 운영 관련 법령 안내",
-    url: "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1227&ccfNo=2&cciNo=1&cnpClsNo=1",
+    title: "소상공인 지원 제도 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1973&itrfldNo=3&itritmNo=1&itrrlNo=1&lang=ko",
   },
   {
-    patterns: [/연차/, /해고예고/, /근로계약/, /퇴직금/, /주\s*15시간/, /최저임금/, /5인\s*미만/, /5인\s*이상/, /알바/, /근로기준/],
+    patterns: [/해고예고/, /해고근로자/, /5인\s*미만/, /5인\s*이상/, /근로기준/, /근로계약/, /퇴직금/],
     organization: "법제처 찾기쉬운 생활법령정보",
-    title: "근로기준·임금·퇴직·해고 관련 법령 기준 안내",
-    url: "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=1358&ccfNo=2&cciNo=1&cnpClsNo=1",
+    title: "해고근로자 및 해고예고 기준 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=514&csmfldClsfSeq=12&itrfldNo=4&itritmNo=2&itrrlNo=1&lang=ko",
   },
   {
-    patterns: [/상가/, /임대차/, /갱신청구권/, /환산보증금/, /권리금/],
+    patterns: [/상가/, /임대차/, /갱신청구권/, /환산보증금/, /권리금/, /보증금/],
     organization: "법제처 찾기쉬운 생활법령정보",
-    title: "상가건물 임대차보호법 핵심 기준 안내",
-    url: "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=566&ccfNo=2&cciNo=1&cnpClsNo=1",
+    title: "상가건물 임대차 법령 안내",
+    url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=627&csmfldClsfSeq=3&itrfldNo=4&itritmNo=1&itrrlNo=1&lang=ko",
   },
 ];
 
-function extractBodyText(html: string): string {
+function isPortalLandingFallback(url: string, plainText: string): boolean {
+  if (url.includes("easylaw.go.kr")) {
+    return (
+      plainText.includes("생활법령 포털 | 찾기 쉬운 생활법령") &&
+      !plainText.includes("생활법령 상세정보")
+    );
+  }
+  return false;
+}
+
+function extractBodyText(html: string, url: string): string {
   const plain = html
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
@@ -60,6 +64,24 @@ function extractBodyText(html: string): string {
     .replace(/&gt;/gi, ">")
     .replace(/\s+/g, " ")
     .trim();
+
+  if (isPortalLandingFallback(url, plain)) {
+    return "";
+  }
+
+  // Jump directly to substantive body marker on known government portals
+  if (url.includes("easylaw.go.kr")) {
+    const markerIdx = plain.indexOf("생활법령 상세정보");
+    if (markerIdx !== -1) {
+      return plain.slice(markerIdx, markerIdx + 4950);
+    }
+  }
+  if (url.includes("nts.go.kr")) {
+    const printMarker = plain.indexOf("글자크기");
+    if (printMarker !== -1) {
+      return plain.slice(printMarker, printMarker + 4950);
+    }
+  }
 
   // Skip leading portal navigation chrome so substantive guide text stays inside excerpt
   if (plain.length > 2000) {
@@ -86,8 +108,8 @@ export async function findLiveOfficialSources(
       : category.includes("세무")
         ? [VERIFIED_OFFICIAL_SOURCES[1]]
         : category.includes("노무")
-          ? [VERIFIED_OFFICIAL_SOURCES[4]]
-          : [VERIFIED_OFFICIAL_SOURCES[3]];
+          ? [VERIFIED_OFFICIAL_SOURCES[3]]
+          : [VERIFIED_OFFICIAL_SOURCES[2]];
 
   const results: LiveOfficialSourceExcerpt[] = [];
 
@@ -103,6 +125,11 @@ export async function findLiveOfficialSources(
         });
         if (!res.ok) return;
         const html = await res.text();
+        const excerptText = extractBodyText(html, item.url);
+        if (excerptText.length < 200) {
+          console.warn(`[LiveOfficialSources] Skipping portal/empty page: ${item.url}`);
+          return;
+        }
         const fullClean = html
           .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
           .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
@@ -111,16 +138,13 @@ export async function findLiveOfficialSources(
           .replace(/&amp;/gi, "&")
           .replace(/\s+/g, " ")
           .trim();
-        const excerptText = extractBodyText(html);
-        if (excerptText.length >= 200) {
-          results.push({
-            organization: item.organization,
-            title: item.title,
-            url: item.url,
-            excerptText,
-            fullTextLower: fullClean.toLocaleLowerCase("ko-KR"),
-          });
-        }
+        results.push({
+          organization: item.organization,
+          title: item.title,
+          url: item.url,
+          excerptText,
+          fullTextLower: fullClean.toLocaleLowerCase("ko-KR"),
+        });
       } catch {
         // Skip unreachable source gracefully
       }

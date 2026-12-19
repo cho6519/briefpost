@@ -198,7 +198,9 @@ ${revisionFeedback!.map((fb, idx) => `${idx + 1}. ${fb}`).join("\n")}
         timestamp: new Date().toISOString(),
       };
     } catch (err) {
-      throw new Error("CONTENT_WRITER_API_ERROR: live content generation failed; no draft was created.", { cause: err });
+      const rawCause = err instanceof Error ? err.message : String(err);
+      const safeCause = rawCause.replace(/key=[^&\s"']+/gi, "key=[REDACTED]").slice(0, 180);
+      throw new Error(`CONTENT_WRITER_API_ERROR (${safeCause}): live content generation failed; no draft was created.`, { cause: err });
     }
   }
 

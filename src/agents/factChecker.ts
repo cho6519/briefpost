@@ -318,9 +318,22 @@ ${fullContent}
 
     if (rejectCount > 0) {
       status = "REJECT";
+      const rejectedDetails = claims
+        .filter((c) => c.status === "REJECT")
+        .slice(0, 4)
+        .map((c) => `[REJECT] "${c.claim.slice(0, 80)}" — ${c.evidence.slice(0, 120)}`);
+      feedback.push(...rejectedDetails);
       feedback.push(`치명적 사실 오류 또는 근거 없는 주장(${rejectCount}건)이 발견되어 폐기 판정되었습니다.`);
     } else if (reviseCount > 0 || unverifiableCount > 0) {
       status = "REVISE_REQUIRED";
+      const problemDetails = claims
+        .filter((c) => c.status === "REVISE" || c.status === "UNVERIFIABLE")
+        .slice(0, 6)
+        .map(
+          (c) =>
+            `[${c.status}] "${c.claim.slice(0, 80)}" — ${c.evidence.slice(0, 120)} (공식 원문에 없는 수치·단정은 삭제하거나 확인 가능한 공식 기준 표현으로 보정)`
+        );
+      feedback.push(...problemDetails);
       feedback.push(
         `수정 필요(${reviseCount}건) 또는 미확인 주장(${unverifiableCount}건)이 있어 Content Writer의 사실 보정이 필요합니다.`
       );
