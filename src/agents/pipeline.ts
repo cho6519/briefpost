@@ -443,6 +443,7 @@ export class AgentPipeline {
         primaryKeyword: selectedKeyword.keyword,
         searchIntent: selectedKeyword.searchIntent,
         policySourcePack,
+        liveOfficialSources,
         requireLiveAI: options.autoPublish === true,
       });
 
@@ -483,6 +484,7 @@ export class AgentPipeline {
           primaryKeyword: selectedKeyword.keyword,
           searchIntent: selectedKeyword.searchIntent,
           policySourcePack,
+          liveOfficialSources,
           requireLiveAI: options.autoPublish === true,
         });
       }

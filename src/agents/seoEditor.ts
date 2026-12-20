@@ -59,6 +59,12 @@ export class SeoEditorAgent {
 
     // STEP 10 준비: 기존 발행 기사 로드하여 내부링크 후보군 마련
     const existingArticles = this.getExistingArticlesForLinking();
+    const hasVerifiedPackEvidence = Boolean(
+      input.policySourcePack?.evidenceEngineOutput &&
+        input.policySourcePack.evidenceEngineOutput.evidences.length > 0
+    );
+    const hasLiveSources = Boolean(input.liveOfficialSources && input.liveOfficialSources.length > 0);
+    const isYouthRentPolicy = input.policySourcePack?.policyKey === "청년월세특별지원";
 
     const prompt = `
 당신은 엄격하고 날카로운 최고 수준의 디지털 미디어 편집장이자 "SEO_EDITOR" 에이전트입니다.
@@ -77,7 +83,21 @@ ${draft.faq && draft.faq.length > 0 ? draft.faq.map((f, i) => `Q${i + 1}. ${f.qu
 [인용된 공식 출처] ${draft.officialSources ? draft.officialSources.join(", ") : "없음"}
 ${
   input.policySourcePack
-    ? `
+    ? hasLiveSources && !hasVerifiedPackEvidence
+      ? `
+[🚨 정책 원천자료 대조 검수 — 실시간 검증 원문 최우선 모드]
+- 공식 제도명: ${input.policySourcePack.officialPolicyName}
+- 유효 상태: ${input.policySourcePack.currentStatus}
+- 실시간 검증 완료 공식 원문:
+${input.liveOfficialSources!.map((s, i) => `  ${i + 1}. ${s.organization} / ${s.title} (${s.url})`).join("\n")}
+
+[🚨 SEO EDITOR 사실 정합성 보호 규칙]:
+1. 현재 POLICY SOURCE PACK의 세부 원문 증거(evidences)가 0건이므로, **실시간 검증 원문에 없는 수치(지원 금액 한도, 대출 기간, 금리, 상시근로자 수 기준, 매출 상한, 접수 날짜 등)가 본문에 생략되어 있다는 이유로 REVISE/REJECT 또는 감점하지 마십시오.**
+2. 확인되지 않은 수치를 지어내지 않고 공식 포털·최신 공고 확인 경로로 정확히 안내했다면 신뢰도 높은 실무 가이드로 긍정 평가하십시오.
+3. FACT CHECKER를 이미 통과한 본문에 미검증 수치를 강제로 보강하라고 요구하지 마십시오.
+4. 공식 출처 없는 임의 수치·과거 기준 단정·허위 날짜가 있을 때만 REVISE 또는 REJECT로 판정하십시오.
+`
+      : `
 [🚨 정책 원천자료 대조 검수 (POLICY SOURCE PACK VERIFICATION)]
 - 공식 제도명: ${input.policySourcePack.officialPolicyName}
 - 유효 상태: ${input.policySourcePack.currentStatus}
@@ -88,14 +108,21 @@ ${
 ${input.policySourcePack.comparisonWithOldPolicy ? input.policySourcePack.comparisonWithOldPolicy.map(c => `- 과거 대비 변경: ${c.fieldName}: 과거 [${c.oldPolicyValue}] -> 현재 [${c.currentPolicyValue}]`).join("\n") : ""}
 
 [🚨 SEO EDITOR 정책 콘텐츠 무관용 차단 규칙 - 아래 중 하나라도 해당되면 반드시 "REVISE" 또는 "REJECT" 판정]:
-1. 최신 신청기간 누락 또는 과거/허위 날짜 기재
+${
+  isYouthRentPolicy
+    ? `1. 최신 신청기간 누락 또는 과거/허위 날짜 기재
 2. 최신 지원기간(최대 24개월) 누락 또는 과거 12개월 기재
 3. 최신 지원금액(월 최대 20만 원, 총 최대 480만 원) 오류 또는 과거 총 240만 원 기재
 4. 과거 정책 수치(12개월, 240만 원, 환산율 2.5%, 합산한도 70만 원)를 현재 유효 기준으로 단정 서술
 5. 제도명/사업 형태 오류 (단순 한시 2차 사업으로 왜곡하고 2026 계속사업 전환 성격 누락)
 6. 핵심 자격조건(소득/재산/연령/원가구 예외 등) 누락
 7. 공식 출처 없는 임의 수치 작성
-8. SOURCE PACK과 본문 내용의 불일치
+8. SOURCE PACK과 본문 내용의 불일치`
+    : `1. 공식 출처 없는 임의 수치·허위 날짜 기재
+2. 이미 종료된 과거 기준을 현재 유효 기준으로 단정 서술
+3. 핵심 제도명 또는 공식 안내처 오류
+4. 확인된 공식 원문 및 SOURCE PACK과 본문 내용의 불일치`
+}
 `
     : ""
 }
@@ -302,8 +329,8 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         draft.conclusion || "",
       ].join(" ");
 
-      // 정책 팩 존재 시 무관용 차단 규칙 점검
-      if (input.policySourcePack) {
+      // 정책 팩 존재 시 무관용 차단 규칙 점검 (청년월세 전용)
+      if (isYouthRentPolicy) {
         const hasOldPolicyClaims =
           (fullText.includes("12개월") || fullText.includes("240만 원") || fullText.includes("240만원")) &&
           !fullText.includes("과거") &&

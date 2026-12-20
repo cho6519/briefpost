@@ -542,6 +542,7 @@ export interface SeoEditorInput {
   searchIntent: SearchIntentType;
   availableInternalLinks?: Array<{ title: string; slug: string; category: string }>;
   policySourcePack?: PolicySourcePack;
+  liveOfficialSources?: LiveOfficialSourceExcerpt[];
   requireLiveAI?: boolean;
 }
 
