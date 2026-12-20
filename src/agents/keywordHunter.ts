@@ -137,21 +137,30 @@ export class KeywordHunterAgent {
     }
 
     const candidateList = Array.from(candidates.values());
+    const explicitSlotSeeds = candidateList.filter((item) => item.source.includes("슬롯 시드"));
     const domainMatched = domainCategory
-      ? candidateList.filter((item) => item.category === domainCategory)
+      ? candidateList.filter((item) => item.category === domainCategory || item.source.includes("슬롯 시드"))
       : candidateList;
     const pool = domainMatched.length >= Math.min(3, count) ? domainMatched : candidateList;
 
     const evergreenCandidates = pool.filter((item) => item.source.startsWith("Google Suggest 에버그린"));
     const timelyCandidates = pool.filter((item) => !item.source.startsWith("Google Suggest 에버그린"));
-    const evergreenQuota = input.preferEvergreen
-      ? evergreenCandidates.length
-      : Math.min(evergreenCandidates.length, Math.ceil(count * 0.7));
-    const huntedKeywords = [
-      ...evergreenCandidates.slice(0, evergreenQuota),
-      ...timelyCandidates.slice(0, Math.max(0, count - evergreenQuota)),
-      ...evergreenCandidates.slice(evergreenQuota),
-    ].slice(0, count);
+    const prioritizedEvergreen = [
+      ...explicitSlotSeeds,
+      ...evergreenCandidates.filter((item) => !item.source.includes("슬롯 시드")),
+    ];
+    const huntedKeywords = (
+      input.preferEvergreen && prioritizedEvergreen.length > 0
+        ? prioritizedEvergreen
+        : [
+            ...prioritizedEvergreen.slice(0, Math.min(prioritizedEvergreen.length, Math.ceil(count * 0.7))),
+            ...timelyCandidates.slice(
+              0,
+              Math.max(0, count - Math.min(prioritizedEvergreen.length, Math.ceil(count * 0.7)))
+            ),
+            ...prioritizedEvergreen.slice(Math.min(prioritizedEvergreen.length, Math.ceil(count * 0.7))),
+          ]
+    ).slice(0, count);
     if (huntedKeywords.length === 0) {
       throw new Error("NO_VERIFIABLE_KEYWORD_SIGNALS: 공식 피드 또는 검색 자동완성에서 후보를 확인하지 못했습니다.");
     }

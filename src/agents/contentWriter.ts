@@ -25,6 +25,11 @@ export class ContentWriterAgent {
 
     const isRevision = Boolean(revisionFeedback && revisionFeedback.length > 0);
     const searchIntent = evaluatedKeyword.searchIntent || "INFORMATIONAL";
+    const hasVerifiedPackEvidence = Boolean(
+      policySourcePack?.evidenceEngineOutput &&
+        policySourcePack.evidenceEngineOutput.evidences.length > 0
+    );
+    const hasLiveSources = Boolean(liveOfficialSources && liveOfficialSources.length > 0);
 
     const prompt = `
 당신은 검색자의 실제 문제를 정확하게 해결하는 한국어 전문 정보 블로그 콘텐츠 에디터입니다.
@@ -67,9 +72,15 @@ ${policySourcePack.importantChanges.map(c => `  * ${c}`).join("\n")}
 ${policySourcePack.officialSources.map(s => `  * ${s.name} (${s.url})`).join("\n")}
 
 [🚨 POLICY SOURCE PACK 절대 준수 원칙]
-1. 본문의 날짜/금액/자격/기간/비율/예외조건은 위 SOURCE PACK의 수치를 100% 최우선 근거로 작성하십시오.
+${
+  hasLiveSources && !hasVerifiedPackEvidence
+    ? `1. ⚠️ 현재 POLICY SOURCE PACK의 세부 원문 검증(evidences)이 0건이므로, **구체적 수치(금액·대출 한도·상환기간·거치기간·금리·비율·상시근로자 수 기준·매출 상한·날짜)는 반드시 아래 [LIVE OFFICIAL SOURCES] 원문에 실제로 존재하는 내용만 단정적으로 작성하십시오.**
+2. [POLICY SOURCE PACK]에만 적혀 있고 [LIVE OFFICIAL SOURCES] 원문에는 없는 수치를 단정하면 팩트체크에서 UNVERIFIABLE로 탈락합니다. 원문에 없는 한도·금리·기간·세부 자격은 임의로 적지 말고, 공식 포털(예: 소상공인정책자금 누리집 ols.semas.or.kr 등)의 최신 공고에서 확인하도록 안내하십시오.
+3. officialSources에는 반드시 [LIVE OFFICIAL SOURCES]의 전체 상세 URL을 그대로 포함하십시오.`
+    : `1. 본문의 날짜/금액/자격/기간/비율/예외조건은 위 SOURCE PACK의 수치를 100% 최우선 근거로 작성하십시오.
 2. Writer의 기존 학습 지식과 SOURCE PACK이 충돌하면 반드시 SOURCE PACK의 최신 공식 자료를 우선하십시오.
-3. 확인되지 않은 정보를 임의로 지어내거나 과거 수치를 혼용하지 마십시오.
+3. 확인되지 않은 정보를 임의로 지어내거나 과거 수치를 혼용하지 마십시오.`
+}
 4. "2차", "한시", "계속사업" 등 정책의 현재 성격을 본문 도입부에서 정확히 명시하십시오. 키워드에 '2차'가 포함되어 있다는 이유만으로 현재 공식 제도명이 '2차'라고 단정하지 말고, 한시 2차 사업을 거쳐 현재 '정례 계속사업'으로 전환·안착된 사업 형태를 정확히 서술하십시오.
 5. [치명적 금지 사항 - 과거 정책 수치 현재 기준으로 단정 절대 금지]:
    - 과거 '12개월' -> 현재 '최대 24개월'
@@ -100,7 +111,7 @@ ${
     ? `[🚨 팩트 검증(FACT CHECK) 및 에디터 재작성/수정 요청 사항 (반드시 100% 반영할 것)]
 ${revisionFeedback!.map((fb, idx) => `${idx + 1}. ${fb}`).join("\n")}
 [이전 초안 제목]: ${previousDraft?.draftTitle || "없음"}
-지침: 위 피드백에 명시된 사실 불일치나 보완 요청을 정부/공공기관 공식 발표 기준으로 정확히 수정하십시오.
+지침: 위 피드백에 명시된 사실 불일치나 보완 요청을 정부/공공기관 공식 발표 기준으로 정확히 수정하십시오. 특히 [UNVERIFIABLE] 또는 [REVISE]로 지적된 수치·기간·한도·자격 문장은 [POLICY SOURCE PACK]에 적혀 있더라도 [LIVE OFFICIAL SOURCES] 원문에 없으면 다시 쓰지 말고 반드시 삭제하거나 "공식 홈페이지/공고에서 확인 필요" 표현으로 완화하십시오.
 `
     : ""
 }

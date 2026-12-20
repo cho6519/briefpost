@@ -233,7 +233,9 @@ async function handlePublishCron(request: NextRequest) {
     const requestedSlot = searchParams.get("slot") || searchParams.get("category");
     const autoPublish = searchParams.get("autoPublish") !== "false";
     const preferEvergreen =
-      searchParams.get("preferEvergreen") === "true" || !requestedSlot;
+      searchParams.get("preferEvergreen") === "true" ||
+      !requestedSlot ||
+      requestedSlot.trim().toLowerCase() === "finance_policy";
     const excludeSeeds = new Set(
       (searchParams.get("excludeSeeds") || "")
         .split(",")

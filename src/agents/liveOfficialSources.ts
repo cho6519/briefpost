@@ -27,7 +27,17 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1963&csmfldClsfSeq=13&itrfldNo=2&itritmNo=3&itrrlNo=1&lang=ko",
   },
   {
-    patterns: [/소상공인/, /창업/, /정책자금/, /이차보전/, /특례보증/, /매출채권/, /경영안정/],
+    patterns: [
+      /정책자금/,
+      /이차보전/,
+      /특례보증/,
+      /신용보증/,
+      /기술보증/,
+      /매출채권/,
+      /경영안정/,
+      /대환대출/,
+      /소상공인.*(?:지원|자금|대출|보증|창업|융자)/,
+    ],
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "소상공인 지원 제도 안내",
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1973&itrfldNo=3&itritmNo=1&itrrlNo=1&lang=ko",
@@ -45,7 +55,7 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1381&csmfldClsfSeq=2&itrfldNo=6&itritmNo=1&itrrlNo=2&lang=ko",
   },
   {
-    patterns: [/해고예고/, /해고근로자/, /5인\s*미만/, /5인\s*이상/, /근로기준/, /근로계약/],
+    patterns: [/해고예고/, /해고근로자/, /5인\s*미만/, /5인\s*이상/],
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "해고근로자 및 해고예고 기준 안내",
     url: "https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=514&csmfldClsfSeq=12&itrfldNo=4&itritmNo=2&itrrlNo=1&lang=ko",
@@ -127,19 +137,24 @@ export async function findLiveOfficialSources(
   keyword: string,
   category: string
 ): Promise<LiveOfficialSourceExcerpt[]> {
-  const haystack = `${keyword} ${category}`;
   const matched = VERIFIED_OFFICIAL_SOURCES.filter((entry) =>
-    entry.patterns.some((rx) => rx.test(haystack))
+    entry.patterns.some((rx) => rx.test(keyword))
   );
 
-  const selected =
-    matched.length > 0
-      ? matched.slice(0, 2)
-      : category.includes("세무")
-        ? [VERIFIED_OFFICIAL_SOURCES[1]]
-        : category.includes("노무")
-          ? [VERIFIED_OFFICIAL_SOURCES[6]]
-          : [VERIFIED_OFFICIAL_SOURCES[3]];
+  let selected: OfficialSourceEntry[] = [];
+  if (matched.length > 0) {
+    selected = matched.slice(0, 2);
+  } else if (category.includes("세무") && /세금|세제|절세|부가|소득|연말정산|법인|경비|승용차|간이과세/.test(keyword)) {
+    selected = [VERIFIED_OFFICIAL_SOURCES[1]];
+  } else if (category.includes("노무") && /해고|연차|5인/.test(keyword)) {
+    selected = [VERIFIED_OFFICIAL_SOURCES[6]];
+  } else if (/정책자금|보증|대출|융자|경영안정|바우처|전기요금|지원금|보조금/.test(keyword)) {
+    selected = [VERIFIED_OFFICIAL_SOURCES[3]];
+  }
+
+  if (selected.length === 0) {
+    return [];
+  }
 
   const results: LiveOfficialSourceExcerpt[] = [];
 

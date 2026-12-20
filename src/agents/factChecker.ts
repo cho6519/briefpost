@@ -40,6 +40,11 @@ export class FactCheckerAgent {
       day: "numeric",
     }).format(new Date());
 
+    const hasVerifiedPackEvidence = Boolean(
+      policySourcePack?.evidenceEngineOutput &&
+        policySourcePack.evidenceEngineOutput.evidences.length > 0
+    );
+
     const prompt = `
 당신은 대한민국 최고 수준의 팩트체크 담당 검수자이자 "FACT_CHECKER" 에이전트입니다.
 CONTENT WRITER가 작성한 블로그 글 초안의 모든 중요 사실 주장(Claim)을 다음 공식 기준에 따라 엄격하게 검증하십시오.
@@ -51,7 +56,11 @@ CONTENT WRITER가 작성한 블로그 글 초안의 모든 중요 사실 주장(
 ${
   policySourcePack
     ? `[🏛️ 정부 공표 공식 정책 팩 (POLICY SOURCE PACK) 대조 기준]
-아래 공식 정책 팩의 수치/기간/내용과 기사 초안이 정확히 일치하는지 전수 대조하십시오.
+${
+  liveOfficialSources && liveOfficialSources.length > 0 && !hasVerifiedPackEvidence
+    ? `* 주의: 현재 POLICY SOURCE PACK의 실시간 원문 증거(evidences)는 0건입니다. 아래 수치 중 [실시간 수집 공식 정부 원문]에 실제로 없는 수치를 기사 본문에 강요하지 말고, 검증은 [실시간 수집 공식 정부 원문]을 최우선 기준으로 수행하십시오.`
+    : `아래 공식 정책 팩의 수치/기간/내용과 기사 초안이 정확히 일치하는지 전수 대조하십시오.`
+}
 - 공식 정책명: ${policySourcePack.officialPolicyName}
 - 유효성 상태: ${policySourcePack.currentStatus}
 - 지원 기간: ${policySourcePack.supportPeriod.value}
@@ -59,7 +68,7 @@ ${
 - 신청 접수 일정: ${policySourcePack.applicationPeriod.value}
 - 신청 자격: ${policySourcePack.eligibility.value}
 ${policySourcePack.comparisonWithOldPolicy ? policySourcePack.comparisonWithOldPolicy.map(c => `- ⚠️ [과거 vs 현재 변경점]: ${c.fieldName} - 과거 [${c.oldPolicyValue}] -> 현재 [${c.currentPolicyValue}] (${c.changeDescription})`).join("\n") : ""}
-* 주의: 기사 본문이 과거 기준(예: 12개월 240만 원 등)을 인용했거나 공식 정책 팩과 다를 경우 반드시 "REVISE"로 판정하고 피드백을 남기십시오.
+* 주의: 기사 본문이 과거 기준(예: 12개월 240만 원 등)을 인용했거나 확인된 공식 원문과 다를 경우 반드시 "REVISE"로 판정하고 피드백을 남기십시오.
 `
     : ""
 }
@@ -111,6 +120,7 @@ ${fullContent}
 [Claim 분리 추출 지침]
 - 본문에 포함된 날짜, 기간, 지원금액, 연령조건, 소득조건, 신청자격, 신청방법, 기관명, 제도명, 법령/정책변경, 숫자 통계, 예외조건, 공식 홈페이지 등 핵심 사실 주장을 8~12개 내외로 분리 추출해 검증하십시오.
 - 위 [실시간 수집 공식 정부 원문] 또는 [POLICY SOURCE PACK]에 근거가 확인되면 해당 공식 페이지의 전체 URL(루트 도메인만이 아닌 세부 URL)을 sourceUrl에 기재하고 status를 "VERIFIED"로 판정하십시오.
+- 본문에 공식 안내 포털(예: https://ols.semas.or.kr 등)이 언급되어 있더라도, 해당 포털 주소가 [실시간 수집 공식 정부 원문] 안에 명시된 것이라면 sourceUrl에는 포털 루트 주소가 아니라 반드시 그 [실시간 수집 공식 정부 원문]의 전체 상세 URL을 기재하십시오.
 
 반드시 아래 JSON 형식으로만 응답하십시오:
 {
@@ -161,9 +171,24 @@ ${fullContent}
       const claims: FactClaim[] = await Promise.all((parsed.claims || []).map(async (c) => {
         let status = c.status || "VERIFIED";
         let evidence = c.evidence;
-        const sourceUrl = c.sourceUrl;
+        let sourceUrl = c.sourceUrl;
 
-        // 1. Root URL 판정: 지정된 공식 포털이 아닌 일반 대표 홈페이지 메인 주소만 인용한 경우에만 REVISE 하향
+        // 1. Root URL 판정: 먼저 실시간 공식 원문 상세 페이지 내부에 명시된 공식 포털인지 확인하여 상세 URL로 자동 승격
+        if (sourceUrl && this.isRootDomainOnly(sourceUrl) && liveOfficialSources && liveOfficialSources.length > 0) {
+          try {
+            const rootHost = new URL(sourceUrl).hostname.toLowerCase();
+            const referencingLive = liveOfficialSources.find((live) =>
+              live.fullTextLower.includes(rootHost)
+            );
+            if (referencingLive) {
+              sourceUrl = referencingLive.url;
+            }
+          } catch {
+            // Keep original sourceUrl if URL parsing fails
+          }
+        }
+
+        // 지정된 공식 포털이 아닌 일반 대표 홈페이지 메인 주소만 인용한 경우에만 REVISE 하향
         const isOfficialPackDomain = policySourcePack?.officialSources?.some((s) => {
           try {
             return new URL(s.url).hostname === new URL(sourceUrl || "").hostname;
