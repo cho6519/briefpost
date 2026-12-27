@@ -278,20 +278,27 @@ async function handlePublishCron(request: NextRequest) {
       return finalPool[Math.floor(Math.random() * finalPool.length)];
     };
 
-    const seedKeyword = pickSeed();
-    const alternateSeeds = target.seedKeywords.filter((s) => s !== seedKeyword && !excludeSeeds.has(s));
-    const seedKeywords = preferEvergreen ? [seedKeyword, ...alternateSeeds.slice(0, 2)] : [seedKeyword];
+    const requestedSeed = searchParams.get("seed")?.trim() || null;
+    const seedKeyword = requestedSeed || pickSeed();
+    const alternateSeeds = requestedSeed
+      ? []
+      : target.seedKeywords.filter((s) => s !== seedKeyword && !excludeSeeds.has(s));
+    const seedKeywords = requestedSeed
+      ? [requestedSeed]
+      : preferEvergreen
+      ? [seedKeyword, ...alternateSeeds.slice(0, 2)]
+      : [seedKeyword];
 
-    console.log(`[QUOTA SELECTION] ${quotaResult.reason} | seed="${seedKeyword}" | preferEvergreen=${preferEvergreen}`);
+    console.log(`[QUOTA SELECTION] ${quotaResult.reason} | seed="${seedKeyword}" | explicit=${Boolean(requestedSeed)} | preferEvergreen=${preferEvergreen}`);
 
     const pipeline = new AgentPipeline();
     const pipelineResult = await pipeline.run({
       domain: target.name,
       seedKeywords,
-      hunterCount: 6,
+      hunterCount: requestedSeed ? 1 : 6,
       targetAudience: target.targetAudience,
       autoPublish,
-      preferEvergreen,
+      preferEvergreen: requestedSeed ? true : preferEvergreen,
       maxDurationMs: Math.max(25_000, 50_000 - (Date.now() - startTime)),
     });
 
