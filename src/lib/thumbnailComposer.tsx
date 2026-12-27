@@ -15,6 +15,7 @@ export interface AccentTheme {
   name: string;
   accent: string;
   accentDark: string;
+  accentLight: string;
   pillBg: string;
   pillBorder: string;
   scrimTop: string;
@@ -31,8 +32,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
   tax: [
     {
       name: "emerald-mist",
-      accent: "#059669",
+      accent: "#10B981",
       accentDark: "#065F46",
+      accentLight: "#A7F3D0",
       pillBg: "#ECFDF5",
       pillBorder: "#A7F3D0",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -41,8 +43,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
     },
     {
       name: "teal-ivory",
-      accent: "#0D9488",
+      accent: "#14B8A6",
       accentDark: "#115E59",
+      accentLight: "#99F6E4",
       pillBg: "#F0FDFA",
       pillBorder: "#99F6E4",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -53,8 +56,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
   subsidy: [
     {
       name: "teal-clean",
-      accent: "#0F766E",
+      accent: "#2DD4BF",
       accentDark: "#115E59",
+      accentLight: "#99F6E4",
       pillBg: "#F0FDFA",
       pillBorder: "#99F6E4",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -63,8 +67,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
     },
     {
       name: "cyan-mist",
-      accent: "#0891B2",
+      accent: "#22D3EE",
       accentDark: "#155E75",
+      accentLight: "#A5F3FC",
       pillBg: "#ECFEFF",
       pillBorder: "#A5F3FC",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -75,8 +80,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
   finance: [
     {
       name: "cobalt-cloud",
-      accent: "#2563EB",
+      accent: "#60A5FA",
       accentDark: "#1E40AF",
+      accentLight: "#BFDBFE",
       pillBg: "#EFF6FF",
       pillBorder: "#BFDBFE",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -85,8 +91,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
     },
     {
       name: "sky-slate",
-      accent: "#0284C7",
+      accent: "#38BDF8",
       accentDark: "#075985",
+      accentLight: "#BAE6FD",
       pillBg: "#F0F9FF",
       pillBorder: "#BAE6FD",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -97,8 +104,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
   operations: [
     {
       name: "amber-cream",
-      accent: "#D97706",
+      accent: "#FBBF24",
       accentDark: "#92400E",
+      accentLight: "#FDE68A",
       pillBg: "#FFFBEB",
       pillBorder: "#FDE68A",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -107,8 +115,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
     },
     {
       name: "rose-warm",
-      accent: "#E11D48",
+      accent: "#FB7185",
       accentDark: "#9F1239",
+      accentLight: "#FECDD3",
       pillBg: "#FFF1F2",
       pillBorder: "#FECDD3",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -119,8 +128,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
   "digital-work": [
     {
       name: "indigo-air",
-      accent: "#4F46E5",
+      accent: "#818CF8",
       accentDark: "#3730A3",
+      accentLight: "#C7D2FE",
       pillBg: "#EEF2FF",
       pillBorder: "#C7D2FE",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -129,8 +139,9 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
     },
     {
       name: "violet-mist",
-      accent: "#7C3AED",
+      accent: "#A78BFA",
       accentDark: "#5B21B6",
+      accentLight: "#DDD6FE",
       pillBg: "#F5F3FF",
       pillBorder: "#DDD6FE",
       scrimTop: "rgba(255,255,255,0.96)",
@@ -159,6 +170,25 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
   const t = `${article.title} ${article.slug}`;
   const cat = resolveBlogCategory(article.category, article.title).slug;
 
+  // 주제별 맞춤 실사 에디토리얼 배경 매칭 (일률적 카페 배경 방지)
+  if (/부모급여|영아|출산|육아|산후|신생아|임산부|첫만남/.test(t)) {
+    return "public/images/posts/welfare-baby-family.jpg";
+  }
+  if (/아동수당|양육수당|초등|어린이|다자녀|학부모|보육료/.test(t)) {
+    return "public/images/posts/welfare-kids-child.jpg";
+  }
+  if (/청년\s*월세|월세\s*지원|주거급여|전세|청약|주택드림|임대주택/.test(t)) {
+    return "public/images/posts/welfare-youth-home.jpg";
+  }
+  if (/근로장려금|자녀장려금|장려금|긴급복지|생계급여|기초생활|민생회복|생활지원/.test(t)) {
+    return "public/images/posts/welfare-tax-credit.jpg";
+  }
+  if (/내일배움카드|직업훈련|취업|일자리|구직|고용촉진/.test(t)) {
+    return "public/images/posts/welfare-job-learning.jpg";
+  }
+  if (/문화누리|여가|도서|공연|영화/.test(t)) {
+    return "public/images/posts/welfare-culture-life.jpg";
+  }
   if (t.includes("키오스크") || t.includes("테이블오더") || t.includes("스마트상점") || t.includes("ERP") || t.includes("POS")) {
     return "public/images/posts/digital-smartstore.jpg";
   }
@@ -168,7 +198,7 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
   if (t.includes("카카오톡") || t.includes("AI") || t.includes("자동화") || t.includes("견적서") || t.includes("도우미")) {
     return "public/images/posts/digital-marketing.jpg";
   }
-  if (t.includes("전기요금") || t.includes("고효율 설비")) {
+  if (t.includes("전기요금") || t.includes("고효율 설비") || t.includes("에너지바우처")) {
     return "public/images/posts/energy-utility.jpg";
   }
   if (t.includes("대환대출") || t.includes("비교") || t.includes("새출발기금") || t.includes("손익분기점")) {
@@ -177,8 +207,8 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
   if (t.includes("직접대출") || t.includes("정책자금") || t.includes("확인서") || t.includes("창업")) {
     return "public/images/posts/finance-policy.jpg";
   }
-  if (t.includes("글로컬") || t.includes("바우처") || t.includes("지원금") || t.includes("보조금") || t.includes("장려금") || t.includes("청년월세") || t.includes("부모급여") || t.includes("아동수당") || t.includes("문화누리") || t.includes("긴급복지") || t.includes("내일배움카드")) {
-    return "public/images/posts/finance-voucher.jpg";
+  if (t.includes("글로컬") || t.includes("바우처") || t.includes("지원금") || t.includes("보조금")) {
+    return "public/images/posts/welfare-tax-credit.jpg";
   }
   if (t.includes("폐업") || t.includes("철거") || t.includes("임대차") || t.includes("희망리턴")) {
     return "public/images/posts/operations-restart.jpg";
@@ -202,7 +232,7 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
     return "public/images/editorial/pillar-tax.jpg";
   }
   if (cat === "tax") return "public/images/posts/tax-vat.jpg";
-  if (cat === "subsidy") return "public/images/posts/finance-voucher.jpg";
+  if (cat === "subsidy") return "public/images/posts/welfare-tax-credit.jpg";
   if (cat === "finance") return "public/images/editorial/pillar-finance.jpg";
   if (cat === "operations") return "public/images/posts/operations-labor.jpg";
   return "public/images/posts/digital-marketing.jpg";
@@ -210,27 +240,31 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
 
 export function splitTwoLineHeadline(title: string): { line1: string; line2: string; fontSize: number } {
   const clean = title
-    .replace(/^2026\s+/i, "")
     .replace(/\s*\([^)]*\)/g, "")
     .replace(/[:|]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/1억\s+400만\s*원/g, "1억\u00A0400만\u00A0원")
-    .replace(/만\s+(50세|60세)/g, "만\u00A0$1")
+    .replace(/(\d[\d,.]*(?:억|천만|백만|만|천)?)\s+(원|명|개월|년|세|시간|일|회|가지|편)/g, "$1\u00A0$2")
+    .replace(/(월|연|만|최대|최장|최소)\s+(\d)/g, "$1\u00A0$2")
     .replace(/5인\s+미만/g, "5인\u00A0미만")
     .replace(/10인\s+미만/g, "10인\u00A0미만");
 
-  const words = clean.split(" ");
-  const totalLen = clean.replace(/\u00A0/g, " ").length;
-  let targetSplit = Math.ceil(words.length / 2);
+  const words = clean.split(" ").filter(Boolean);
+  if (words.length <= 2) {
+    const joined = words.join(" ").replace(/\u00A0/g, " ");
+    return { line1: joined, line2: "", fontSize: joined.length > 14 ? 64 : 74 };
+  }
 
-  let bestDiff = Infinity;
+  let targetSplit = Math.ceil(words.length / 2);
+  let bestScore = Infinity;
   for (let i = 1; i < words.length; i++) {
     const l1 = words.slice(0, i).join(" ").length;
     const l2 = words.slice(i).join(" ").length;
-    const diff = Math.abs(l1 - l2);
-    if (diff < bestDiff) {
-      bestDiff = diff;
+    const commaBonus = words[i - 1].endsWith(",") ? 4 : 0;
+    const score = Math.abs(l1 - l2) - commaBonus;
+    if (score < bestScore) {
+      bestScore = score;
       targetSplit = i;
     }
   }
@@ -239,12 +273,13 @@ export function splitTwoLineHeadline(title: string): { line1: string; line2: str
   const line2 = words.slice(targetSplit).join(" ").replace(/\u00A0/g, " ");
   const maxLineLen = Math.max(line1.length, line2.length);
 
-  let fontSize = 42;
-  if (maxLineLen > 20 || totalLen > 38) fontSize = 33;
-  else if (maxLineLen > 17 || totalLen > 32) fontSize = 36;
-  else if (maxLineLen > 14) fontSize = 39;
+  let fontSize = 70;
+  if (maxLineLen > 24) fontSize = 48;
+  else if (maxLineLen > 20) fontSize = 54;
+  else if (maxLineLen > 16) fontSize = 60;
+  else if (maxLineLen > 13) fontSize = 66;
 
-  return { line1, line2: line2 || "핵심 기준과 절차", fontSize };
+  return { line1, line2, fontSize };
 }
 
 export function extractSubtitle(article: ThumbnailArticleInput): string {
@@ -363,17 +398,19 @@ export function extractBottomRibbon(article: ThumbnailArticleInput): { tag: stri
   return { tag: "실무 체크", message: "2026 공식 기관 공고 및 최신 기준 대조 완료" };
 }
 
+/**
+ * BriefPost 표준 썸네일 렌더러 규칙 (2026-12 확정):
+ * - 배지(2026 실무 가이드), 부제, KPI 카드, 하단 리본(신청 체크 등), 워터마크(briefpost.kr) 등 작은 텍스트를 일체 넣지 않는다.
+ * - 배경은 일률적인 카페 이미지 대신 글 내용(육아·아동·주거·장려금·취업·문화 등)에 맞는 실사 이미지를 사용한다.
+ * - 과하게 하얀 배경을 피하고, 어두운 반투명 스크림 위에 선명한 흰색/밝은 강조색 제목만 정중앙에 크게 배치한다.
+ */
 export function renderNaverThumbElement(params: {
   article: ThumbnailArticleInput;
   theme: AccentTheme;
   bgDataUri?: string;
 }): React.ReactElement {
   const { article, theme, bgDataUri } = params;
-  const category = resolveBlogCategory(article.category, article.title);
   const { line1, line2, fontSize } = splitTwoLineHeadline(article.title);
-  const subtitle = extractSubtitle(article);
-  const kpis = extractKpiCards(article);
-  const ribbon = extractBottomRibbon(article);
 
   return React.createElement(
     "div",
@@ -382,12 +419,13 @@ export function renderNaverThumbElement(params: {
         width: "1200px",
         height: "675px",
         display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
         position: "relative",
         fontFamily: "Pretendard, sans-serif",
-        backgroundColor: bgDataUri ? "#F8FAFC" : "transparent",
+        backgroundColor: bgDataUri ? "#0F172A" : "transparent",
       },
     },
-    // Optional embedded full-bleed background scene when rendered directly in Next.js API route
     bgDataUri
       ? React.createElement("img", {
           src: bgDataUri,
@@ -401,11 +439,11 @@ export function renderNaverThumbElement(params: {
             width: "1200px",
             height: "675px",
             objectFit: "cover",
-            objectPosition: "right center",
+            objectPosition: "center",
           },
         })
       : null,
-    // Frosted Light-Tone Directional Scrim
+    // Rich translucent dark scrim: keeps photo vivid & editorial while white headline pops sharply
     React.createElement("div", {
       style: {
         position: "absolute",
@@ -414,199 +452,62 @@ export function renderNaverThumbElement(params: {
         width: "1200px",
         height: "675px",
         display: "flex",
-        background: `linear-gradient(90deg, ${theme.scrimTop} 0%, ${theme.scrimMid} 44%, rgba(255,255,255,0.48) 59%, rgba(255,255,255,0.06) 76%, rgba(255,255,255,0) 100%)`,
+        background:
+          "linear-gradient(180deg, rgba(15, 23, 42, 0.30) 0%, rgba(15, 23, 42, 0.62) 50%, rgba(15, 23, 42, 0.42) 100%)",
       },
     }),
-    // Left Editorial Panel (safe inset x:58..665, y:46..629)
+    // Minimal centered headline block ONLY (no small text, no pills, no ribbon, no watermark)
     React.createElement(
       "div",
       {
         style: {
           position: "relative",
-          width: "670px",
-          height: "675px",
+          width: "1060px",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "46px 24px 46px 58px",
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+          padding: "0 24px",
           boxSizing: "border-box",
         },
       },
-      React.createElement(
-        "div",
-        { style: { display: "flex", flexDirection: "column" } },
-        React.createElement(
-          "div",
-          {
-            style: {
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              alignSelf: "flex-start",
-              padding: "7px 16px",
-              borderRadius: "999px",
-              backgroundColor: theme.pillBg,
-              border: `1.5px solid ${theme.pillBorder}`,
-              color: theme.accentDark,
-              fontSize: "17px",
-              fontWeight: 700,
-              marginBottom: "18px",
-            },
-          },
-          React.createElement("span", {
-            style: {
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              backgroundColor: theme.accent,
-            },
-          }),
-          React.createElement("span", null, `2026 ${category.shortName} 실무 가이드`)
-        ),
-        React.createElement(
-          "div",
-          {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              fontSize: `${fontSize}px`,
-              fontWeight: 700,
-              lineHeight: 1.24,
-              letterSpacing: "-1.1px",
-              marginBottom: "14px",
-              wordBreak: "keep-all",
-            },
-          },
-          React.createElement("span", { style: { color: "#0F172A" } }, line1),
-          React.createElement("span", { style: { color: theme.accent, marginTop: "3px" } }, line2)
-        ),
-        React.createElement(
-          "div",
-          {
-            style: {
-              display: "flex",
-              fontSize: "19px",
-              fontWeight: 700,
-              color: "#475569",
-              lineHeight: 1.45,
-              wordBreak: "keep-all",
-            },
-          },
-          subtitle
-        )
-      ),
-      React.createElement(
-        "div",
-        {
-          style: {
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "12px",
-            marginTop: "10px",
-            marginBottom: "10px",
-          },
-        },
-        ...kpis.map((kpi, idx) =>
-          React.createElement(
-            "div",
-            {
-              key: idx,
-              style: {
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                padding: "13px 18px",
-                borderRadius: "14px",
-                backgroundColor: "rgba(255, 255, 255, 0.94)",
-                border: `1.5px solid ${theme.pillBorder}`,
-                boxShadow: "0 4px 14px rgba(15, 23, 42, 0.06)",
-                minWidth: "178px",
-              },
-            },
-            React.createElement(
-              "span",
-              {
-                style: {
-                  fontSize: "13px",
-                  fontWeight: 700,
-                  color: "#64748B",
-                  marginBottom: "4px",
-                },
-              },
-              kpi.label
-            ),
-            React.createElement(
-              "span",
-              {
-                style: {
-                  fontSize: "22px",
-                  fontWeight: 700,
-                  color: idx === 0 ? theme.accentDark : "#0F172A",
-                  letterSpacing: "-0.4px",
-                },
-              },
-              kpi.value
-            )
-          )
-        )
-      ),
-      React.createElement(
-        "div",
-        {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "11px 18px",
-            borderRadius: "12px",
-            backgroundColor: theme.ribbonBg,
-            color: "#FFFFFF",
-            fontSize: "15px",
-            fontWeight: 700,
-            boxShadow: "0 4px 12px rgba(15, 23, 42, 0.12)",
-          },
-        },
-        React.createElement(
-          "div",
-          { style: { display: "flex", alignItems: "center", gap: "10px" } },
-          React.createElement(
-            "span",
-            {
-              style: {
-                padding: "3px 9px",
-                borderRadius: "6px",
-                backgroundColor: "rgba(255,255,255,0.22)",
-                fontSize: "13px",
-              },
-            },
-            ribbon.tag
-          ),
-          React.createElement("span", null, ribbon.message)
-        )
-      )
-    ),
-    React.createElement(
-      "div",
-      {
+      React.createElement("div", {
         style: {
-          position: "absolute",
-          right: "54px",
-          bottom: "36px",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          padding: "7px 14px",
+          width: "88px",
+          height: "7px",
           borderRadius: "999px",
-          backgroundColor: "rgba(255, 255, 255, 0.90)",
-          border: "1px solid rgba(203, 213, 225, 0.9)",
-          color: "#0F172A",
-          fontSize: "14px",
-          fontWeight: 700,
-          boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+          backgroundColor: theme.accent,
+          marginBottom: "30px",
+          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.35)",
         },
-      },
-      React.createElement("span", { style: { color: theme.accent } }, "●"),
-      React.createElement("span", null, "briefpost.kr")
+      }),
+      React.createElement(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            fontSize: `${fontSize}px`,
+            fontWeight: 700,
+            lineHeight: 1.28,
+            letterSpacing: "-1.5px",
+            wordBreak: "keep-all",
+            textShadow: "0 4px 24px rgba(0, 0, 0, 0.58)",
+          },
+        },
+        React.createElement("span", { style: { color: "#FFFFFF" } }, line1),
+        line2
+          ? React.createElement(
+              "span",
+              { style: { color: theme.accentLight, marginTop: "8px" } },
+              line2
+            )
+          : null
+      )
     )
   );
 }

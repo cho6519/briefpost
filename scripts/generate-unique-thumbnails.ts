@@ -48,7 +48,7 @@ async function prepareBackgroundCrop(sceneRelPath: string, variant: number): Pro
   const v = variant % 4;
   if (v === 0) {
     return sharp(absPath)
-      .resize(1200, 675, { fit: "cover", position: "right" })
+      .resize(1200, 675, { fit: "cover", position: "center" })
       .modulate({ brightness: 1.03, saturation: 1.04 })
       .toBuffer();
   }

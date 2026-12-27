@@ -282,15 +282,20 @@ export function getCategoryCoverImage(
   title = "",
   dbThumbnailUrl?: string | null
 ): string {
-  if (
-    dbThumbnailUrl &&
-    (dbThumbnailUrl.startsWith("/images/thumbs/") || dbThumbnailUrl.startsWith("/api/thumb"))
-  ) {
-    return dbThumbnailUrl;
+  if (dbThumbnailUrl && dbThumbnailUrl.startsWith("/images/thumbs/")) {
+    return dbThumbnailUrl.includes("v=")
+      ? dbThumbnailUrl.replace(/([?&])v=[^&]+/, "$1v=3")
+      : `${dbThumbnailUrl}${dbThumbnailUrl.includes("?") ? "&" : "?"}v=3`;
+  }
+
+  if (dbThumbnailUrl && dbThumbnailUrl.startsWith("/api/thumb")) {
+    return dbThumbnailUrl.includes("v=")
+      ? dbThumbnailUrl.replace(/([?&])v=[^&]+/, "$1v=3")
+      : `${dbThumbnailUrl}${dbThumbnailUrl.includes("?") ? "&" : "?"}v=3`;
   }
 
   if (slug && slug.trim().length > 0) {
-    return `/api/thumb?slug=${encodeURIComponent(slug.trim())}`;
+    return `/api/thumb?slug=${encodeURIComponent(slug.trim())}&v=3`;
   }
 
   const lower = `${title} ${slug}`.toLowerCase();

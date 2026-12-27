@@ -36,7 +36,7 @@ async function loadSceneDataUri(relPath: string): Promise<string> {
 }
 
 /**
- * 신규 발행 글이나 정적 파일 생성 전 글에 대해 네이버 블로그형 실사+KPI 썸네일을 즉시 생성합니다.
+ * 신규 발행 글 및 동적 썸네일: 작은 부가 텍스트 없이 제목만 정중앙에 크게 배치해 생성합니다.
  */
 export async function GET(req: NextRequest) {
   try {
