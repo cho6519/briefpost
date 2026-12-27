@@ -8,6 +8,7 @@ import {
 } from "./types";
 import { callGemini } from "./geminiClient";
 import getDatabase from "../lib/db";
+import { cleanseHeadline, normalizeArticleSlug } from "../lib/articleValidator";
 
 /**
  * STEP 6 & STEP 10. SEO EDITOR AGENT
@@ -48,11 +49,14 @@ export class SeoEditorAgent {
         timestamp: new Date().toISOString(),
       };
     }
-    if (/30초\s*컷|총정리|꿀팁/.test(draft.draftTitle) || /\[30초\s*컷\]/.test(fullDraftText)) {
+    if (
+      /완벽\s*가이드|완벽\s*정리|핵심\s*가이드|필독\s*가이드|30초\s*컷|3분\s*컷|총정리|꿀팁|A\s*to\s*Z|무조건/i.test(draft.draftTitle) ||
+      /\[30초\s*컷\]/.test(fullDraftText)
+    ) {
       return {
         status: "REVISE",
         reviewScore: 72,
-        reviewFeedback: ["'[30초 컷]', '총정리', '꿀팁' 등 양산형 AI 템플릿 표현을 제거하고 실무적인 문체로 재작성하세요."],
+        reviewFeedback: ["'완벽 가이드', '완벽 정리', '총정리', '꿀팁', '30초 컷' 등 반복되는 AI 템플릿 수식어를 제거하고 자연스러운 서술형·질문형·비교형 제목으로 재작성하세요."],
         timestamp: new Date().toISOString(),
       };
     }
@@ -135,9 +139,9 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
    - "PUBLISH": 본문 품질, 공식 출처, 논리 전개, SEO 요건이 85점 이상으로 완벽함
    - "REVISE": 검색의도 부합도나 소주제 설명이 다소 미흡하여 Content Writer의 보강이 필요함 (70~84점)
    - "REJECT": 내용이 너무 빈약하거나 신뢰할 수 없는 정보로 가득 차 발행 부적합함 (70점 미만)
-2. 헤드라인(headline): 타깃 키워드를 앞쪽에 자연스럽게 배치한 클릭률 높은 제목
+2. 헤드라인(headline): 타깃 키워드를 앞쪽에 배치하되, '완벽 가이드·완벽 정리·총정리·꿀팁·필독·A to Z' 같은 반복 접미사를 금지하고 글 내용에 맞는 자연스러운 서술형·질문형·비교형 제목으로 작성
 3. 메타 디스크립션(metaDescription): 130~160자 사이의 검색 스니펫 요약문
-4. 영문 슬러그(slug): 소문자 영문과 하이픈(-)만 사용 (예: ${this.generateFallbackSlug(primaryKeyword)})
+4. 영문 슬러그(slug): 소문자 영문과 하이픈(-)만 사용하되 '-guide', '-total', '-summary', '-complete-guide', '-perfect-guide', '-overview' 같은 반복 접미사는 절대 금지 (예: child-allowance-age-region-rates)
 5. 관련 내부링크(internalLinks): 기존 기사 중 연관도 높은 1~2개 기사를 추천하고 앵커텍스트 제시
 
 반드시 아래 JSON 형식으로만 응답하십시오:
@@ -153,7 +157,7 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
     "headline": "완성형 헤드라인",
     "subHeadline": "부제",
     "metaDescription": "130~160자 메타 디스크립션",
-    "slug": "url-friendly-slug",
+    "slug": "child-allowance-age-region-rates",
     "targetKeywords": ["키워드1", "키워드2"],
     "tags": ["태그1", "태그2"],
     "finalMarkdownContent": "완성 마크다운 전문 (H2, H3, 공식 출처 블록 포함)",
@@ -266,8 +270,13 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         finalMarkdown += disclaimerMarkdown;
       }
 
+      const sanitizedHeadline = cleanseHeadline(rawArticle?.headline || draft.draftTitle || primaryKeyword);
+      const sanitizedSlug =
+        normalizeArticleSlug(rawArticle?.slug || draft.slug || "") ||
+        this.generateFallbackSlug(primaryKeyword);
+
       const checklist: SeoChecklist = {
-        keywordInTitle: (rawArticle?.headline || draft.draftTitle).includes(primaryKeyword),
+        keywordInTitle: sanitizedHeadline.includes(primaryKeyword),
         keywordInFirst100Words: finalMarkdown.slice(0, 300).includes(primaryKeyword),
         properHeadingStructure: finalMarkdown.includes("## "),
         metaDescriptionValid:
@@ -293,12 +302,12 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
       }
 
       const article: SeoOptimizedArticle = {
-        headline: rawArticle?.headline || `[심층분석] ${primaryKeyword}, 산업의 판도를 어떻게 바꿀 것인가`,
-        subHeadline: rawArticle?.subHeadline || "핵심 메커니즘 분석부터 도입 시 고려사항까지",
+        headline: sanitizedHeadline,
+        subHeadline: rawArticle?.subHeadline || "핵심 기준과 신청·확인 절차",
         metaDescription:
           rawArticle?.metaDescription ||
-          `${primaryKeyword}의 핵심 분석과 공식 데이터 동향을 살펴보고 실무 적용 인사이트를 제공합니다.`,
-        slug: rawArticle?.slug || this.generateFallbackSlug(primaryKeyword),
+          `${primaryKeyword}의 핵심 기준과 공식 자료를 바탕으로 필요한 조건과 절차를 정리합니다.`,
+        slug: sanitizedSlug,
         targetKeywords: rawArticle?.targetKeywords || [primaryKeyword, `${primaryKeyword} 전망`, category],
         tags: rawArticle?.tags || [primaryKeyword.replace(/\s+/g, ""), category.replace(/\s+/g, "")],
         finalMarkdownContent: finalMarkdown,
@@ -368,11 +377,11 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
       }
 
       const fallbackLinks = this.matchInternalLinks(category, primaryKeyword, existingArticles);
-      const headline = draft.draftTitle || `[심층분석] ${primaryKeyword}, 미래 비즈니스를 주도할 핵심 아키텍처`;
-      const subHeadline = "공식 데이터 기반 심층 분석 및 실무 고려사항";
+      const headline = cleanseHeadline(draft.draftTitle || `${primaryKeyword} 기준과 확인 절차`);
+      const subHeadline = "공식 자료 기반 핵심 기준 및 실무 체크포인트";
       const metaDescription =
         draft.metaDescription ||
-        `${primaryKeyword}의 최신 트렌드와 공식 출처 데이터를 집중 분석합니다. 기업 도입 시 반드시 점검해야 할 핵심 쟁점을 확인하세요.`;
+        `${primaryKeyword}의 최신 기준과 공식 출처 자료를 바탕으로 필요한 조건과 신청 절차를 정리합니다.`;
 
       let markdown = this.buildFallbackMarkdown(draft, primaryKeyword, category);
       if (fallbackLinks.length > 0) {
@@ -397,7 +406,7 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
         headline,
         subHeadline,
         metaDescription,
-        slug: draft.slug || this.generateFallbackSlug(primaryKeyword),
+        slug: normalizeArticleSlug(draft.slug || "") || this.generateFallbackSlug(primaryKeyword),
         targetKeywords: [primaryKeyword, `${primaryKeyword} 분석`, category],
         tags: [primaryKeyword.replace(/\s+/g, ""), category.replace(/\s+/g, ""), "테크인사이트"],
         finalMarkdownContent: markdown,

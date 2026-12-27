@@ -244,7 +244,7 @@ export function splitTwoLineHeadline(title: string): { line1: string; line2: str
   else if (maxLineLen > 17 || totalLen > 32) fontSize = 36;
   else if (maxLineLen > 14) fontSize = 39;
 
-  return { line1, line2: line2 || "핵심 실무 총정리", fontSize };
+  return { line1, line2: line2 || "핵심 기준과 절차", fontSize };
 }
 
 export function extractSubtitle(article: ThumbnailArticleInput): string {

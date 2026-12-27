@@ -471,9 +471,54 @@ export function enforceHeadingHierarchy(html: string): string {
 
 
 
+const REPETITIVE_TITLE_SUFFIX_RX =
+  /\s*(?:[:：\-—·]\s*)?(?:완벽\s*가이드|완벽\s*정리|핵심\s*가이드|핵심\s*정리|실전\s*가이드|실무\s*가이드|필독\s*가이드|총정리|꿀팁\s*정리|꿀팁\s*모음|꿀팁|A\s*to\s*Z|핵심\s*쟁점과\s*향후\s*전망|향후\s*전망과\s*핵심\s*쟁점|종합\s*분석|심층\s*분석)\s*$/gi;
+
 /**
- * 기계적인 제목 태그([심층 분석] 등) 및 접미사(: 핵심 쟁점과 향후 전망 등)를 완벽 제거하고
- * 자연스러운 정통 뉴스 헤드라인으로 정제
+ * 반복적인 AI/SEO 제목 접미사(완벽 가이드, 완벽 정리, 총정리, 꿀팁 등)를 제거합니다.
+ * 기존 발행 글은 건드리지 않고 신규 생성/검수 단계에서만 적용합니다.
+ */
+export function stripRepetitiveTitleSuffix(title: string): string {
+  if (!title) return "";
+  let out = title.trim();
+  let prev = "";
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(REPETITIVE_TITLE_SUFFIX_RX, "").trim();
+    out = out.replace(/\s*(?:[:：\-—·,]+)\s*$/, "").trim();
+  }
+  return out || title.trim();
+}
+
+/**
+ * 영문 슬러그 끝의 반복 접미사(-guide, -total, -summary 등)를 제거하고 정규화합니다.
+ */
+export function normalizeArticleSlug(rawSlug: string): string {
+  const cleaned = (rawSlug || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (!cleaned) return "";
+
+  const stripped = cleaned
+    .replace(
+      /(?:-(?:ultimate|complete|perfect|full|total|comprehensive|practical|essential|detailed))?-(?:guide|summary|total|overview|all-in-one|tips)$/i,
+      ""
+    )
+    .replace(/-(?:complete|perfect|total|guide|summary)$/i, "")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return stripped.length >= 6 ? stripped : cleaned;
+}
+
+/**
+ * 기계적인 제목 태그([심층 분석] 등) 및 접미사(: 핵심 쟁점과 향후 전망, 완벽 가이드, 총정리 등)를 제거하고
+ * 자연스러운 서술형 헤드라인으로 정제
  */
 export function cleanseHeadline(title: string): string {
   if (!title) return "";
@@ -482,10 +527,9 @@ export function cleanseHeadline(title: string): string {
     .replace(/^\[(?:심층\s*분석|긴급\s*점검|속보|단독|기획|종합|포토|단독보도|특징주|해설|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고|기자수첩|취재수첩)\]\s*/i, "")
     .replace(/^【(?:심층\s*분석|긴급\s*점검|속보|단독|기획|종합|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고)】\s*/i, "")
     .replace(/^\((?:심층\s*분석|긴급\s*점검|속보|단독|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고)\)\s*/i, "")
-    .replace(/^(?:칼럼|사설|오피니언|시론|기고)\s*[:：]\s*/i, "")
-    // 제목 뒤에 붙는 ': 핵심 쟁점과 향후 전망', ': 총정리' 등 기계적 접미사 제거
-    .replace(/\s*:\s*(?:핵심\s*쟁점과\s*향후\s*전망|향후\s*전망과\s*핵심\s*쟁점|핵심\s*정리|총정리|종합\s*분석|심층\s*분석)\s*$/gi, "")
-    .replace(/\s+핵심\s*쟁점과\s*향후\s*전망\s*$/gi, "");
+    .replace(/^(?:칼럼|사설|오피니언|시론|기고)\s*[:：]\s*/i, "");
+
+  clean = stripRepetitiveTitleSuffix(clean);
 
   // 언론사/포털 태그 제거
   clean = stripMediaAndPortalTags(clean);
@@ -497,6 +541,7 @@ export function cleanseHeadline(title: string): string {
   }
 
   // 앞뒤 기호 및 불완전한 말줄임표/절삭 꼬리 정리 (예: "...최대 70...", "…최대 70...")
+  clean = stripRepetitiveTitleSuffix(clean);
   clean = clean.replace(/^[.…:\-\s]+/, "").trim();
   clean = clean.replace(/\.{2,}[^\n]*$/g, "").trim();
   clean = clean.replace(/…\s*[0-9가-힣\s]{1,10}\.{2,}$/g, "").trim();

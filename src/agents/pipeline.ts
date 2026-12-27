@@ -11,7 +11,7 @@ import { officialSourceEvidenceEngine } from "./officialSourceEvidenceEngine";
 import { pipelineStore } from "./pipelineStore";
 import { isPublishingEnabled } from "../lib/publishingControl";
 import { hasDailyPublishCapacity } from "../lib/automationSettings";
-import { verifyAndSanitizeArticle } from "../lib/articleValidator";
+import { normalizeArticleSlug, verifyAndSanitizeArticle } from "../lib/articleValidator";
 import {
   KeywordHunterInput,
   PipelineExecutionResult,
@@ -602,6 +602,7 @@ export class AgentPipeline {
       }
 
       article.headline = sanitizedGate.sanitized.title;
+      article.slug = normalizeArticleSlug(article.slug) || article.slug;
       article.finalMarkdownContent = sanitizedGate.sanitized.content;
       article.metaDescription = sanitizedGate.sanitized.metaDescription || article.metaDescription;
 
