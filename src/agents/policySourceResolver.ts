@@ -13,7 +13,8 @@ export const POLICY_KEYWORDS: string[] = [
   "정책", "지원금", "보조금", "복지", "청년", "월세", "주거", "주택드림", "디딤돌",
   "근로장려금", "자녀장려금", "실업급여", "구직급여", "국민연금", "조기노령연금", "기초연금",
   "건강보험", "피부양자", "보험료", "세금", "연말정산", "소득세", "종합소득세", "부모급여",
-  "아동수당", "소득요건", "소득기준", "재산요건", "재산기준", "신청자격", "수급자격",
+  "아동수당", "문화누리카드", "국민내일배움카드", "긴급복지지원", "생계급여", "주거급여",
+  "소득요건", "소득기준", "재산요건", "재산기준", "신청자격", "수급자격",
   "바우처", "에너지바우처", "대출", "정책자금", "대환대출", "시행령", "시행규칙", "고시",
   "개정안", "감액률", "상한액", "하한액", "지원기간", "신청기간", "지급일", "환산액", "환산율",
   "법률", "개정법"
@@ -461,9 +462,9 @@ const OFFICIAL_POLICY_MASTERS: OfficialPolicyMaster[] = [
       sourceDate: "2026-01-05"
     },
     supportAmount: {
-      value: "점포 철거 및 원상복구 비용 평당 13만 원 (최대 250만 원 한도, 부가세 제외) 및 재취업 전직장려수당 최대 100만 원",
-      source: "소진공 사업계획",
-      sourceUrl: "https://hope.semas.or.kr",
+      value: "점포 철거 및 원상복구 비용 전용면적 3.3㎡당 지원 (최대 600만 원 한도, 부가세 제외) 및 재취업·재기 패키지 연계",
+      source: "대한민국 정책브리핑·중소벤처기업부",
+      sourceUrl: "https://www.korea.kr/news/policyNewsView.do?newsId=148946818",
       sourceDate: "2026-01-05"
     },
     supportPeriod: {
@@ -741,9 +742,9 @@ const OFFICIAL_POLICY_MASTERS: OfficialPolicyMaster[] = [
       sourceDate: "2026-01-02"
     },
     incomeCriteria: {
-      value: "단독가구: 연간 총소득 2,200만 원 미만 / 홑벌이가구: 연간 총소득 3,200만 원 미만 / 맞벌이가구: 연간 총소득 3,800만 원 미만",
-      source: "조세특례제한법 제100조의3",
-      sourceUrl: "https://www.law.go.kr",
+      value: "단독가구: 연간 총소득 2,200만 원 미만 / 홑벌이가구: 연간 총소득 3,200만 원 미만 / 맞벌이가구: 연간 총소득 4,400만 원 미만",
+      source: "국세청 근로·자녀장려금 신청자격 안내",
+      sourceUrl: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2452&cntntsId=7783",
       sourceDate: "2026-01-01"
     },
     assetCriteria: {

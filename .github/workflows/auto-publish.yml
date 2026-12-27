@@ -17,7 +17,7 @@ on:
       slots:
         description: '실행할 슬롯 목록 (쉼표 구분, 기본 5슬롯 전체)'
         required: false
-        default: 'tax,finance_policy,finance_trend,operations,digital-work'
+        default: 'tax,subsidy,finance_policy,operations,digital-work'
 
 jobs:
   morning-publish:
@@ -29,7 +29,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://briefpost.kr' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
-          SLOTS: ${{ github.event.inputs.slots || 'tax,finance_policy,finance_trend,operations,digital-work' }}
+          SLOTS: ${{ github.event.inputs.slots || 'tax,subsidy,finance_policy,operations,digital-work' }}
         run: |
           RESULTS_FILE="/tmp/slot-results.jsonl"
           : > "$RESULTS_FILE"

@@ -50,6 +50,28 @@ const ACCENT_THEMES: Record<string, AccentTheme[]> = {
       ribbonBg: "#0F766E",
     },
   ],
+  subsidy: [
+    {
+      name: "teal-clean",
+      accent: "#0F766E",
+      accentDark: "#115E59",
+      pillBg: "#F0FDFA",
+      pillBorder: "#99F6E4",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(240,253,250,0.82)",
+      ribbonBg: "#0F766E",
+    },
+    {
+      name: "cyan-mist",
+      accent: "#0891B2",
+      accentDark: "#155E75",
+      pillBg: "#ECFEFF",
+      pillBorder: "#A5F3FC",
+      scrimTop: "rgba(255,255,255,0.96)",
+      scrimMid: "rgba(236,254,255,0.82)",
+      ribbonBg: "#0E7490",
+    },
+  ],
   finance: [
     {
       name: "cobalt-cloud",
@@ -155,7 +177,7 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
   if (t.includes("직접대출") || t.includes("정책자금") || t.includes("확인서") || t.includes("창업")) {
     return "public/images/posts/finance-policy.jpg";
   }
-  if (t.includes("글로컬") || t.includes("바우처")) {
+  if (t.includes("글로컬") || t.includes("바우처") || t.includes("지원금") || t.includes("보조금") || t.includes("장려금") || t.includes("청년월세") || t.includes("부모급여") || t.includes("아동수당") || t.includes("문화누리") || t.includes("긴급복지") || t.includes("내일배움카드")) {
     return "public/images/posts/finance-voucher.jpg";
   }
   if (t.includes("폐업") || t.includes("철거") || t.includes("임대차") || t.includes("희망리턴")) {
@@ -180,6 +202,7 @@ export function selectBaseSceneFile(article: ThumbnailArticleInput): string {
     return "public/images/editorial/pillar-tax.jpg";
   }
   if (cat === "tax") return "public/images/posts/tax-vat.jpg";
+  if (cat === "subsidy") return "public/images/posts/finance-voucher.jpg";
   if (cat === "finance") return "public/images/editorial/pillar-finance.jpg";
   if (cat === "operations") return "public/images/posts/operations-labor.jpg";
   return "public/images/posts/digital-marketing.jpg";
@@ -289,6 +312,11 @@ export function extractKpiCards(article: ThumbnailArticleInput): KpiItem[] {
       { label: "구분", value: "개인사업자 세무" },
       { label: "접수·조회", value: "국세청 홈택스" },
       { label: "점검 포인트", value: "증빙·공제 요건" },
+    ],
+    subsidy: [
+      { label: "지원 구분", value: "정부지원금·바우처" },
+      { label: "확인 경로", value: "복지로·정부24·소상공인24" },
+      { label: "핵심 점검", value: "소득·자격·마감일" },
     ],
     finance: [
       { label: "지원 구분", value: "소상공인 정책자금" },

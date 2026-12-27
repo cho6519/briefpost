@@ -11,9 +11,9 @@ import { getSiteUrl } from "@/lib/siteUrl";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "1인 사업자·소상공인 세무·금융·노무 실무 블로그",
+  title: "세무·정부지원금·정책자금·노무 실무 블로그",
   description:
-    "부가세·종소세 절세, 정책자금 조건 비교, 1인 사업자 건강보험·주휴수당 계산, AI 경영 자동화까지 검증된 실무 가이드를 제공합니다.",
+    "부가세·종소세 절세, 정부지원금·바우처·복지 혜택, 정책자금 조건 비교, 1인 사업자 건강보험·주휴수당 계산, AI 경영 자동화까지 검증된 실무 가이드를 제공합니다.",
 };
 
 interface HomePageProps {
@@ -77,7 +77,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     name: "BriefPost",
     url: siteUrl,
     description:
-      "1인 사업자·프리랜서·소상공인을 위한 세무, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그",
+      "1인 사업자·프리랜서·소상공인과 국민을 위한 세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그",
     potentialAction: {
       "@type": "SearchAction",
       target: `${siteUrl}/blog?q={search_term_string}`,
@@ -96,7 +96,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             BRIEFING
           </span>
           <span className="font-semibold">
-            2027년 1월 부가가치세 확정신고 대비 · 2026 최저임금 10,320원 · 노란우산공제 연 납입한도 1,800만 원 기준 반영
+            2027년 1월 부가가치세 확정신고 대비 · 2026 정부지원금·복지(청년월세·부모급여·아동수당·장려금) · 최저임금 10,320원 반영
           </span>
         </div>
         <Link href="/editorial-policy" className="font-bold text-blue-700 dark:text-sky-400 hover:underline shrink-0">
@@ -111,10 +111,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             BRIEFPOST PRACTICAL BLOG
           </span>
           <h1 className="font-editorial text-2xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.24] break-keep">
-            1인 사업자와 소상공인의 돈과 시간을 아끼는 실전 블로그
+            사업자와 생활자의 돈과 시간을 아끼는 정부지원금·실무 블로그
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
-            국세청·소진공·고용노동부 공식 기준과 실제 계산 예시를 바탕으로, 사업 현장에서 바로 대조하고 실행할 수 있는 가이드와 시뮬레이터를 제공합니다.
+            국세청·복지로·정부24·소진공·고용노동부 공식 기준과 실제 계산 예시를 바탕으로, 정부지원금·복지 혜택부터 세무·자금·노무까지 바로 실행할 수 있는 가이드를 제공합니다.
           </p>
         </div>
 
@@ -124,7 +124,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             id="home-blog-search"
             type="search"
             name="q"
-            placeholder="검색어를 입력하세요 (예: 매입세액 불공제, 1인 법인 전환, 건강보험료 조정)"
+            placeholder="검색어를 입력하세요 (예: 청년월세, 근로장려금, 전기요금 특별지원, 부가세 신고)"
             className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-hidden"
           />
           <button
@@ -209,7 +209,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <AdUnit placement="home" format="horizontal" />
 
-      {/* 4. 4대 핵심 분야별 블로그 아카이브 */}
+      {/* 4. 5대 핵심 분야별 블로그 아카이브 */}
       <section aria-label="분야별 블로그 글" className="space-y-10 pt-4 border-t border-slate-200 dark:border-slate-800">
         {BLOG_CATEGORIES.map((cat, index) => {
           const items = categoryResults[index]?.articles || [];

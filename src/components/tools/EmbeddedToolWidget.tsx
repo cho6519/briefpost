@@ -26,6 +26,18 @@ export default function EmbeddedToolWidget({ category, title }: EmbeddedToolWidg
     }
     return <WeeklyHolidayPayCalculator />;
   }
+  if (resolved.slug === "subsidy") {
+    if (/두루누리|4대보험|고용보험/i.test(title)) {
+      return <DurunuriCalculator />;
+    }
+    if (/1인\s*사업자|건강보험|건보료/i.test(title)) {
+      return <SoloBizInsuranceCalculator />;
+    }
+    if (/대출|대환|융자/i.test(title)) {
+      return <LoanRefinanceCalculator />;
+    }
+    return null;
+  }
   if (resolved.slug === "digital-work") {
     return <AiRoiCalculator />;
   }

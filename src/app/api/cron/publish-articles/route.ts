@@ -11,12 +11,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * 일일 5건 블로그 자동 발행을 위한 5개 전략 슬롯 (4대 고CPC 카테고리 기반)
- * 1. tax: 세무·절세 (에버그린 + 시즌 세무)
- * 2. finance_policy: 정책자금·사업자금융 (대출/자금 공고 해부)
- * 3. finance_trend: 정책자금·사업자금융 (아침 트렌드/지원금·바우처 실수요)
- * 4. operations: 노무·매장운영 (4대보험·주휴수당·임대차·재기)
- * 5. digital-work: 디지털·AI 실무 (스마트상점·AI 자동화·마케팅)
+ * 일일 5건 블로그 자동 발행을 위한 5개 전략 슬롯 (5대 핵심 카테고리 기반)
+ * 1. tax: 세무·절세 실무 (에버그린 + 시즌 세무)
+ * 2. subsidy: 정부지원금·바우처 (소상공인 지원금 + 일반 국민 복지·생활지원금)
+ * 3. finance_policy: 사업자 금융·정책자금 (대출/자금 공고 해부)
+ * 4. operations: 노무·1인사업자 운영 (4대보험·주휴수당·임대차·재기)
+ * 5. digital-work: AI·디지털 경영 자동화 (스마트상점·AI 자동화·마케팅)
  */
 export interface CategoryQuotaSpec {
   id: string;
@@ -51,15 +51,22 @@ export const QUOTA_CATEGORIES: CategoryQuotaSpec[] = [
     targetAudience: "저금리 운전자금 확보와 고금리 대환이 필요한 소상공인 및 시니어 창업자",
   },
   {
-    id: "finance_trend",
-    name: "사업자 금융·정책자금",
-    aliases: ["정부지원금·바우처", "지원금·바우처", "지원금", "바우처", "전기요금", "에너지바우처"],
+    id: "subsidy",
+    name: "정부지원금·바우처",
+    aliases: ["정부지원금·바우처", "정부 지원금·바우처", "지원금·바우처", "지원금/바우처", "정부지원금", "지원금", "바우처", "보조금", "장려금", "복지", "전기요금", "에너지바우처", "finance_trend"],
     seedKeywords: [
+      "근로장려금 자녀장려금 소득 재산 요건과 신청 방법",
+      "청년월세 지원사업 계속사업 신청 자격과 보증금 환산 기준",
+      "2026년 부모급여 아동수당 확대 기준과 어린이집 차액 계산",
+      "에너지바우처 신청 자격과 지원 금액 확인 방법",
+      "희망리턴패키지 점포철거비 지원 자격과 사전 신청 주의사항",
       "소상공인 전기요금 특별지원 신청 자격 및 지원 한도",
       "소상공인 경영안정 바우처 및 고정비 지원 요건",
-      "지자체 소상공인 이차보전 특례보증 확인 방법",
+      "국민내일배움카드 지원 한도와 자영업자·구직자 발급 조건",
+      "문화누리카드 발급 대상과 연간 지원 금액 사용처",
+      "긴급복지지원제도 위기상황 소득·재산 기준과 신청 절차",
     ],
-    targetAudience: "고정비 절감과 정부·지자체 지원 제도를 확인하는 자영업자",
+    targetAudience: "정부지원금·바우처·복지 혜택을 빠짐없이 확인하려는 소상공인과 일반 국민",
   },
   {
     id: "operations",
@@ -109,8 +116,8 @@ async function selectQuotaCategory(requestedSlotOrCategory?: string | null): Pro
 
   const counts: Record<string, number> = {
     tax: 0,
+    subsidy: 0,
     finance_policy: 0,
-    finance_trend: 0,
     operations: 0,
     "digital-work": 0,
   };
@@ -155,7 +162,7 @@ async function selectQuotaCategory(requestedSlotOrCategory?: string | null): Pro
   return {
     selected,
     counts,
-    reason: `4대 블로그 카테고리 균등 쿼터 배정: '${selected.id}' (${selected.name}, 최근 ${minCount}건)`,
+    reason: `5대 블로그 카테고리 균등 쿼터 배정: '${selected.id}' (${selected.name}, 최근 ${minCount}건)`,
   };
 }
 
@@ -165,10 +172,10 @@ function classifyItem(category: string, title: string, counts: Record<string, nu
     counts.tax = (counts.tax || 0) + 1;
   } else if (/스마트상점|키오스크|ai|디지털|스마트플레이스|ict/.test(combined)) {
     counts["digital-work"] = (counts["digital-work"] || 0) + 1;
-  } else if (/두루누리|4대보험|인건비|주휴수당|폐업|철거|희망리턴|재기|노무/.test(combined)) {
+  } else if (/바우처|전기요금|지원금|보조금|장려금|청년월세|청년 월세|부모급여|아동수당|문화누리|긴급복지|내일배움카드|희망리턴|점포철거|두루누리|고효율 설비|민생회복/.test(combined)) {
+    counts.subsidy = (counts.subsidy || 0) + 1;
+  } else if (/4대보험|인건비|주휴수당|폐업|재기|노무/.test(combined)) {
     counts.operations = (counts.operations || 0) + 1;
-  } else if (/바우처|전기요금|지원금|보조금/.test(combined)) {
-    counts.finance_trend = (counts.finance_trend || 0) + 1;
   } else {
     counts.finance_policy = (counts.finance_policy || 0) + 1;
   }
@@ -235,7 +242,8 @@ async function handlePublishCron(request: NextRequest) {
     const preferEvergreen =
       searchParams.get("preferEvergreen") === "true" ||
       !requestedSlot ||
-      requestedSlot.trim().toLowerCase() === "finance_policy";
+      requestedSlot.trim().toLowerCase() === "finance_policy" ||
+      requestedSlot.trim().toLowerCase() === "subsidy";
     const excludeSeeds = new Set(
       (searchParams.get("excludeSeeds") || "")
         .split(",")

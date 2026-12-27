@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "전체 블로그 가이드",
-  description: "세무·절세, 정책자금·금융, 노무·매장운영, 디지털·AI 실무 등 소상공인에게 꼭 필요한 블로그 가이드를 한곳에서 찾아보세요.",
+  description: "세무·절세, 정부지원금·바우처·복지, 정책자금·금융, 노무·매장운영, 디지털·AI 실무 등 꼭 필요한 실전 가이드를 한곳에서 찾아보세요.",
   alternates: {
     canonical: `${getSiteUrl()}/blog`,
   },
@@ -60,7 +60,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             type="search"
             name="q"
             defaultValue={search || ""}
-            placeholder="예: 부가세 신고, 대환대출, 주휴수당, 점포철거비"
+            placeholder="예: 청년월세, 근로장려금, 전기요금 특별지원, 부가세 신고, 대환대출"
             className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-500 focus:outline-hidden"
           />
           <button

@@ -1,5 +1,5 @@
 export interface BlogCategoryConfig {
-  slug: "tax" | "finance" | "operations" | "digital-work";
+  slug: "tax" | "subsidy" | "finance" | "operations" | "digital-work";
   name: string;
   shortName: string;
   eyebrow: string;
@@ -56,6 +56,44 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     ],
   },
   {
+    slug: "subsidy",
+    name: "정부지원금·바우처",
+    shortName: "정부지원금",
+    eyebrow: "GRANTS & WELFARE",
+    description:
+      "소상공인 전기요금·경영안정 바우처·점포철거비·고용장려금부터 청년월세, 근로·자녀장려금, 에너지바우처, 부모급여·아동수당, 긴급복지까지 공식 공고 기준을 정리합니다.",
+    seoTitle: "정부지원금·바우처 — 소상공인 지원금 및 생활·복지 혜택 가이드",
+    seoDescription:
+      "소상공인 지원금·국비 바우처와 청년월세, 근로장려금, 자녀장려금, 에너지바우처, 부모급여·아동수당, 국민내일배움카드 등 2026 정부지원금 자격 요건과 신청 절차를 안내합니다.",
+    accentColor: "#0F766E",
+    badgeBg: "bg-teal-50 dark:bg-teal-950/50",
+    badgeText: "text-teal-800 dark:text-teal-300",
+    coverImages: [
+      "/images/posts/finance-voucher.jpg",
+      "/images/posts/energy-utility.jpg",
+      "/images/covers/finance-fund.svg",
+      "/images/editorial/pillar-finance.jpg",
+    ],
+    recommendedToolSlug: "durunuri-calculator",
+    recommendedToolLabel: "두루누리 사회보험료 지원 계산기",
+    ymylNotice:
+      "정부지원금·바우처·복지 제도는 예산 소진 여부, 기준 중위소득, 가구·매출 요건 및 지자체별 추가 공고에 따라 조건과 일정이 수시로 달라집니다. 신청 전 복지로·정부24·소상공인24·국세청 등 주관 기관의 최신 공고를 반드시 확인해 주세요.",
+    aliases: [
+      "정부지원금·바우처",
+      "정부 지원금·바우처",
+      "지원금/바우처",
+      "지원금·바우처",
+      "정부지원금",
+      "지원금",
+      "바우처",
+      "보조금",
+      "복지·지원금",
+      "생활지원금",
+      "복지지원금",
+      "청년지원",
+    ],
+  },
+  {
     slug: "finance",
     name: "사업자 금융·정책자금",
     shortName: "정책자금·금융",
@@ -91,12 +129,6 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
       "대출",
       "정책·지원금",
       "금융·경제",
-      "정부지원금·바우처",
-      "정부 지원금·바우처",
-      "지원금/바우처",
-      "지원금·바우처",
-      "지원금",
-      "바우처",
     ],
   },
   {
@@ -192,12 +224,16 @@ export function getBlogCategoryBySlug(slug: string): BlogCategoryConfig | undefi
 }
 
 /**
- * DB에 저장된 레거시/현재 카테고리 문자열을 4대 핵심 블로그 카테고리로 정규화합니다.
+ * DB에 저장된 레거시/현재 카테고리 문자열을 5대 핵심 블로그 카테고리로 정규화합니다.
  */
 export function resolveBlogCategory(rawCategory?: string | null, title = ""): BlogCategoryConfig {
   const normalizedTitle = title.toLowerCase();
   if (/스마트상점|키오스크|테이블오더|ai\s*도우미|ai\s*자동화|소상공인365|디지털|자동화|스마트플레이스|스마트스토어|배달앱|클라우드\s*erp|crm|saas/i.test(normalizedTitle)) {
     return SLUG_MAP.get("digital-work")!;
+  }
+
+  if (/정부\s*지원금|지원금|바우처|보조금|장려금|전기요금\s*특별지원|고효율\s*설비|희망리턴패키지|점포\s*철거|청년\s*월세|월세\s*특별지원|청년\s*도약계좌|국민내일배움카드|내일배움카드|부모급여|아동수당|출산\s*지원|육아\s*지원|긴급복지|주거급여|생계급여|기초연금|문화누리|민생회복|두루누리|국비\s*지원/i.test(normalizedTitle)) {
+    return SLUG_MAP.get("subsidy")!;
   }
 
   if (rawCategory) {
@@ -207,6 +243,9 @@ export function resolveBlogCategory(rawCategory?: string | null, title = ""): Bl
 
     if (key.includes("세금") || key.includes("절세") || key.includes("세무") || key.includes("부가세")) {
       return SLUG_MAP.get("tax")!;
+    }
+    if (key.includes("지원금") || key.includes("바우처") || key.includes("보조금") || key.includes("장려금") || key.includes("복지")) {
+      return SLUG_MAP.get("subsidy")!;
     }
     if (key.includes("인건비") || key.includes("보험") || key.includes("폐업") || key.includes("재기") || key.includes("고용") || key.includes("노무") || key.includes("임대차")) {
       return SLUG_MAP.get("operations")!;
@@ -269,6 +308,14 @@ export function getCategoryCoverImage(
   }
   if (/종합소득세|소득세|법인|노란우산|필요경비|프리랜서|3\.3%|절세/i.test(lower)) {
     const pool = ["/images/editorial/pillar-tax.jpg", "/images/covers/tax-guide.svg", "/images/posts/tax-income.jpg"];
+    return pool[idx % pool.length];
+  }
+  if (/전기요금|에너지바우처|고효율\s*설비|난방비/i.test(lower)) {
+    const pool = ["/images/posts/energy-utility.jpg", "/images/posts/finance-voucher.jpg", "/images/covers/finance-fund.svg"];
+    return pool[idx % pool.length];
+  }
+  if (/정부지원금|지원금|바우처|보조금|장려금|청년월세|부모급여|아동수당|문화누리|긴급복지|내일배움카드|민생회복/i.test(lower)) {
+    const pool = ["/images/posts/finance-voucher.jpg", "/images/covers/finance-fund.svg", "/images/editorial/pillar-finance.jpg"];
     return pool[idx % pool.length];
   }
   if (/대환|금리|이차보전|융자|포용금융|정책자금|refinanc/i.test(lower)) {

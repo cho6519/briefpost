@@ -22,10 +22,10 @@ export default function Header() {
               </span>
             </Link>
 
-            <nav aria-label="주요 블로그 카테고리" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="주요 블로그 카테고리" className="hidden lg:flex items-center gap-0.5">
               <Link
                 href="/blog"
-                className="rounded-lg px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-slate-900 hover:text-blue-600 dark:hover:text-sky-400 transition-colors whitespace-nowrap"
+                className="rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-blue-50/70 dark:hover:bg-slate-900 hover:text-blue-600 dark:hover:text-sky-400 transition-colors whitespace-nowrap"
               >
                 전체 글
               </Link>
@@ -33,20 +33,20 @@ export default function Header() {
                 <Link
                   key={cat.slug}
                   href={`/category/${cat.slug}`}
-                  className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-blue-50/70 dark:hover:bg-slate-900 hover:text-blue-600 dark:hover:text-sky-400 transition-colors whitespace-nowrap"
+                  className="rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-blue-50/70 dark:hover:bg-slate-900 hover:text-blue-600 dark:hover:text-sky-400 transition-colors whitespace-nowrap"
                 >
                   {cat.shortName}
                 </Link>
               ))}
               <Link
                 href="/tools"
-                className="rounded-lg px-3 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors whitespace-nowrap"
+                className="rounded-lg px-2.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors whitespace-nowrap"
               >
                 실무 계산기
               </Link>
               <Link
                 href="/editorial-policy"
-                className="rounded-lg px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors whitespace-nowrap"
+                className="rounded-lg px-2.5 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors whitespace-nowrap"
               >
                 작성 기준
               </Link>
@@ -64,7 +64,7 @@ export default function Header() {
                 id="header-blog-search"
                 type="search"
                 name="q"
-                placeholder="부가세, 정책자금, 4대보험"
+                placeholder="부가세, 정부지원금, 정책자금"
                 className="w-full min-w-0 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden"
               />
               <button type="submit" aria-label="검색" className="text-slate-500 hover:text-blue-600 cursor-pointer pl-1">

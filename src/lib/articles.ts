@@ -49,7 +49,7 @@ export interface PaginatedArticles {
 }
 
 /**
- * 4대 고수익 블로그 카테고리(표준) + 레거시 호환
+ * 5대 핵심 블로그 카테고리(표준) + 레거시 호환
  */
 export const PRIMARY_CATEGORIES = BLOG_CATEGORIES.map((c) => c.name);
 
@@ -74,14 +74,8 @@ export function getCategoryAliases(category: string): string[] {
   if (norm.includes("정책자금") || norm.includes("대출") || norm === "정책·지원금") {
     return getBlogCategoryBySlug("finance")!.aliases;
   }
-  if (norm.includes("지원금") || norm.includes("바우처")) {
-    return [
-      "정부지원금·바우처",
-      "정부 지원금·바우처",
-      "지원금/바우처",
-      "지원금·바우처",
-      "지원금",
-    ];
+  if (norm.includes("지원금") || norm.includes("바우처") || norm.includes("보조금") || norm.includes("복지")) {
+    return Array.from(new Set([getBlogCategoryBySlug("subsidy")!.name, ...getBlogCategoryBySlug("subsidy")!.aliases]));
   }
   if (norm.includes("세금") || norm.includes("절세") || norm.includes("세무")) {
     return getBlogCategoryBySlug("tax")!.aliases;
@@ -101,6 +95,7 @@ export function estimateReadingMinutes(content: string): number {
 }
 
 const BLOG_TAG_DICTIONARY: Array<{ tag: string; slug: string; patterns: RegExp[] }> = [
+  { tag: "정부지원금·바우처", slug: "gov-subsidy", patterns: [/정부\s*지원금/, /지원금/, /바우처/, /보조금/, /장려금/, /국비\s*지원/, /전기요금\s*특별지원/, /고효율\s*설비/, /두루누리/, /희망리턴/] },
   { tag: "부가가치세", slug: "vat", patterns: [/부가가치세/, /부가세/, /간이과세/, /매입세액/, /세금계산서/] },
   { tag: "종합소득세·법인", slug: "income-tax", patterns: [/종합소득세/, /필요경비/, /1인\s*법인/, /프리랜서/, /절세/] },
   { tag: "노란우산공제", slug: "yellow-umbrella", patterns: [/노란우산/] },
@@ -108,6 +103,7 @@ const BLOG_TAG_DICTIONARY: Array<{ tag: string; slug: string; patterns: RegExp[]
   { tag: "1인사업자·4대보험", slug: "labor-insurance", patterns: [/4대보험/, /두루누리/, /주휴수당/, /고용보험/, /건강보험/, /산재보험/] },
   { tag: "폐업·임대차", slug: "restart-support", patterns: [/폐업/, /점포\s*철거/, /희망리턴/, /새출발기금/, /임대차/] },
   { tag: "AI·경영자동화", slug: "smart-store-ai", patterns: [/스마트상점/, /키오스크/, /AI/i, /자동화/, /소상공인365/, /ERP/i, /스마트플레이스/] },
+  { tag: "복지·생활지원금", slug: "welfare-support", patterns: [/청년\s*월세/, /월세\s*특별지원/, /부모급여/, /아동수당/, /문화누리/, /긴급복지/, /기초생활/, /주거급여/, /생계급여/, /내일배움카드/, /청년\s*도약계좌/, /민생회복/, /근로장려금/, /자녀장려금/] },
 ];
 
 export function extractArticleTags(article: Pick<Article, "title" | "category" | "summary">): Array<{ tag: string; slug: string }> {
@@ -142,14 +138,21 @@ export function getArticles(options: GetArticlesOptions = {}): PaginatedArticles
   if (category && category !== "all") {
     const aliases = getCategoryAliases(category);
     const isDigital = category === "digital-work" || category.includes("디지털");
+    const isSubsidy = category === "subsidy" || category.includes("지원금") || category.includes("바우처");
     if (isDigital) {
       clauses.push(
         `(category IN (${aliases.map(() => "?").join(",")}) OR title LIKE '%스마트상점%' OR title LIKE '%키오스크%' OR title LIKE '%AI%' OR title LIKE '%ICT%' OR title LIKE '%디지털%')`
       );
+      params.push(...aliases);
+    } else if (isSubsidy) {
+      clauses.push(
+        `(category IN (${aliases.map(() => "?").join(",")}) OR title LIKE '%지원금%' OR title LIKE '%바우처%' OR title LIKE '%보조금%' OR title LIKE '%장려금%' OR title LIKE '%전기요금%' OR title LIKE '%고효율 설비%' OR title LIKE '%희망리턴패키지%' OR title LIKE '%점포 철거%' OR title LIKE '%점포철거%' OR title LIKE '%두루누리%' OR title LIKE '%청년월세%' OR title LIKE '%청년 월세%' OR title LIKE '%청년도약계좌%' OR title LIKE '%내일배움카드%' OR title LIKE '%부모급여%' OR title LIKE '%아동수당%' OR title LIKE '%긴급복지%' OR title LIKE '%주거급여%' OR title LIKE '%생계급여%' OR title LIKE '%기초연금%' OR title LIKE '%문화누리%' OR title LIKE '%민생회복%' OR title LIKE '%국비 지원%' OR title LIKE '%국비지원%')`
+      );
+      params.push(...aliases);
     } else {
       clauses.push(`category IN (${aliases.map(() => "?").join(",")})`);
+      params.push(...aliases);
     }
-    params.push(...aliases);
   } else if (options.blogOnly) {
     const allowed = getAllLegacyCategoryAliases();
     clauses.push(`category IN (${allowed.map(() => "?").join(",")})`);
@@ -832,6 +835,14 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
         if (category && category !== "all") {
           const aliases = getCategoryAliases(category);
           const isDigital = category === "digital-work" || category.includes("디지털");
+          const isSubsidy = category === "subsidy" || category.includes("지원금") || category.includes("바우처");
+          const subsidyTitlePatterns = [
+            "%지원금%", "%바우처%", "%보조금%", "%장려금%", "%전기요금%", "%고효율 설비%",
+            "%희망리턴패키지%", "%점포 철거%", "%점포철거%", "%두루누리%",
+            "%청년월세%", "%청년 월세%", "%청년도약계좌%", "%내일배움카드%",
+            "%부모급여%", "%아동수당%", "%긴급복지%", "%주거급여%", "%생계급여%",
+            "%기초연금%", "%문화누리%", "%민생회복%", "%국비 지원%", "%국비지원%",
+          ];
           const countRes = isDigital
             ? await sql`
                 SELECT COUNT(*)::int as count 
@@ -839,6 +850,15 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 WHERE status = 'PUBLISHED'
                   AND LENGTH(content) >= 1500
                   AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+              `
+            : isSubsidy
+            ? await sql`
+                SELECT COUNT(*)::int as count 
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (category = ANY(${aliases}) OR title ILIKE ANY(${subsidyTitlePatterns}))
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `
             : await sql`
@@ -863,6 +883,23 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 WHERE status = 'PUBLISHED'
                   AND LENGTH(content) >= 1500
                   AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
+                  AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
+                ORDER BY created_at DESC, id DESC 
+                LIMIT ${limit} OFFSET ${offset}
+              `
+            : isSubsidy
+            ? await sql`
+                SELECT 
+                  id, title, slug, content, summary, category, status,
+                  meta_title as "metaTitle", meta_description as "metaDescription",
+                  thumbnail_url as "thumbnailUrl", source_url as "sourceUrl",
+                  cta_type as "ctaType", image_theme as "imageTheme",
+                  highlight_badge as "highlightBadge", card_title,
+                  created_at as "createdAt", updated_at as "updatedAt"
+                FROM articles 
+                WHERE status = 'PUBLISHED'
+                  AND LENGTH(content) >= 1500
+                  AND (category = ANY(${aliases}) OR title ILIKE ANY(${subsidyTitlePatterns}))
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}

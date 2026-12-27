@@ -21,6 +21,48 @@ const VERIFIED_OFFICIAL_SOURCES: OfficialSourceEntry[] = [
     url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693",
   },
   {
+    patterns: [/근로장려금/, /근로·자녀장려금/, /장려금\s*신청자격/, /자녀장려금/],
+    organization: "국세청 (NTS)",
+    title: "근로장려금·자녀장려금 제도 소개 및 지급 기준",
+    url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2450&cntntsId=7781",
+  },
+  {
+    patterns: [/근로장려금/, /자녀장려금/, /장려금\s*자격/],
+    organization: "국세청 (NTS)",
+    title: "근로·자녀장려금 소득·재산 신청자격 기준",
+    url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2452&cntntsId=7783",
+  },
+  {
+    patterns: [/자녀장려금/],
+    organization: "국세청 (NTS)",
+    title: "자녀장려금 소개 및 가구별 지급 기준",
+    url: "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2451&cntntsId=7782",
+  },
+  {
+    patterns: [/청년\s*월세/, /월세\s*특별지원/, /월세\s*지원사업/],
+    organization: "대한민국 정책브리핑·국토교통부",
+    title: "청년월세 지원사업 계속사업 전환 및 신청 접수 안내",
+    url: "https://www.korea.kr/news/policyNewsView.do?newsId=148961039",
+  },
+  {
+    patterns: [/부모급여/, /영아기\s*지원/, /출산\s*육아\s*지원/],
+    organization: "대한민국 정책브리핑·보건복지부",
+    title: "2026년 부모급여 지원 기준 안내",
+    url: "https://www.korea.kr/news/policyFocusView.do?newsId=148957936&pkgId=49500831",
+  },
+  {
+    patterns: [/아동수당/],
+    organization: "대한민국 정책브리핑·보건복지부",
+    title: "2026년 아동수당 확대 지원 안내",
+    url: "https://www.korea.kr/multi/visualNewsView.do?newsId=148963446",
+  },
+  {
+    patterns: [/희망리턴패키지/, /점포\s*철거/, /철거비\s*지원/, /원스톱\s*폐업/],
+    organization: "대한민국 정책브리핑·중소벤처기업부",
+    title: "폐업 소상공인 재기 지원 및 점포 철거비 최대 600만 원 안내",
+    url: "https://www.korea.kr/news/policyNewsView.do?newsId=148946818",
+  },
+  {
     patterns: [/에너지바우처/],
     organization: "법제처 찾기쉬운 생활법령정보",
     title: "에너지바우처 지원 기준 안내",
@@ -147,9 +189,9 @@ export async function findLiveOfficialSources(
   } else if (category.includes("세무") && /세금|세제|절세|부가|소득|연말정산|법인|경비|승용차|간이과세/.test(keyword)) {
     selected = [VERIFIED_OFFICIAL_SOURCES[1]];
   } else if (category.includes("노무") && /해고|연차|5인/.test(keyword)) {
-    selected = [VERIFIED_OFFICIAL_SOURCES[6]];
+    selected = [VERIFIED_OFFICIAL_SOURCES[13]];
   } else if (/정책자금|보증|대출|융자|경영안정|바우처|전기요금|지원금|보조금/.test(keyword)) {
-    selected = [VERIFIED_OFFICIAL_SOURCES[3]];
+    selected = [VERIFIED_OFFICIAL_SOURCES[10]];
   }
 
   if (selected.length === 0) {

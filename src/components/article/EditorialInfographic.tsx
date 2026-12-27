@@ -59,6 +59,53 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
     );
   }
 
+  if (resolved.slug === "subsidy") {
+    return (
+      <figure className="my-8 rounded-2xl border border-teal-200/80 dark:border-teal-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              GRANT &amp; WELFARE CHECKLIST
+            </span>
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+              정부지원금·바우처 신청 전 필수 4단계 점검
+            </h3>
+          </div>
+          <span className="rounded-full bg-teal-50 dark:bg-teal-950/60 px-2.5 py-1 text-[11px] font-bold text-teal-800 dark:text-teal-300">
+            복지로·정부24·소상공인24
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-4">
+          {[
+            { step: "01", title: "대상·소득 요건", desc: "기준 중위소득·재산·연매출 및 가구원 수 기준 사전 대조" },
+            { step: "02", title: "중복 수급 확인", desc: "유사 지자체·중앙정부 사업 기수급 및 제외 대상 점검" },
+            { step: "03", title: "증빙·사전 신청", desc: "임대차·고지서·과세증명 준비 및 착공/집행 전 접수 여부" },
+            { step: "04", title: "공식 누리집 접수", desc: "복지로·정부24·홈택스·소상공인24에서 마감일 내 신청" },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="rounded-xl border border-teal-100 dark:border-slate-800 bg-teal-50/40 dark:bg-slate-950/70 p-3.5 space-y-1.5"
+            >
+              <span className="inline-block font-mono text-[11px] font-extrabold text-teal-700 dark:text-teal-400">
+                STEP {item.step}
+              </span>
+              <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                {item.title}
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+        <figcaption className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+          * 정부지원금·바우처·복지 제도는 예산 소진 시 조기 마감되므로 신청 전 주관 기관의 최신 공고문을 확인하세요.
+        </figcaption>
+      </figure>
+    );
+  }
+
   if (resolved.slug === "finance") {
     return (
       <figure className="my-8 rounded-2xl border border-blue-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">

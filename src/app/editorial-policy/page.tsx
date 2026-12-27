@@ -35,7 +35,7 @@ export default function EditorialPolicyPage() {
             <span className="font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-400">STEP 01</span>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">1차 공식 자료 우선</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
-              단순 언론 요약이나 확인되지 않은 글을 옮겨 쓰지 않고, 국가법령정보센터·국세청 홈택스·소진공·고용노동부 공고문 원문을 1차 근거로 사용합니다.
+              단순 언론 요약이나 확인되지 않은 글을 옮겨 쓰지 않고, 국가법령정보센터·국세청 홈택스·복지로·정부24·소진공·고용노동부 공고문 원문을 1차 근거로 사용합니다.
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-xs">

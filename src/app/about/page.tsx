@@ -6,7 +6,7 @@ import { getSiteUrl } from "@/lib/siteUrl";
 export const metadata: Metadata = {
   title: "블로그 소개",
   description:
-    "1인 사업자·프리랜서·소상공인을 위한 세무, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그 BriefPost의 주요 분야와 작성 기준을 소개합니다.",
+    "세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화를 다루는 실무 블로그 BriefPost의 주요 분야와 작성 기준을 소개합니다.",
   alternates: {
     canonical: `${getSiteUrl()}/about`,
   },
@@ -29,7 +29,7 @@ export default function AboutPage() {
 
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 border-l-4 border-blue-600 pl-3">
-          1. 다루는 4대 핵심 분야
+          1. 다루는 5대 핵심 분야
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {BLOG_CATEGORIES.map((cat) => (
