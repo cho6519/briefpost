@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "세무·정부지원금·정책자금·노무 실무 블로그",
   description:
-    "부가세·종소세 절세, 정부지원금·바우처·복지 혜택, 정책자금 조건 비교, 1인 사업자 건강보험·주휴수당 계산, AI 경영 자동화까지 검증된 실무 가이드를 제공합니다.",
+    "부가세·종소세 절세, 정부지원금·바우처·복지, 정책자금 조건 비교, 1인 사업자 건강보험·주휴수당 계산, AI 경영 자동화까지 공식 기준으로 풀어 쓴 실무 블로그예요.",
 };
 
 interface HomePageProps {
@@ -114,7 +114,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             사업자와 생활자의 돈과 시간을 아끼는 정부지원금·실무 블로그
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
-            국세청·복지로·정부24·소진공·고용노동부 공식 기준과 실제 계산 예시를 바탕으로, 정부지원금·복지 혜택부터 세무·자금·노무까지 바로 실행할 수 있는 가이드를 제공합니다.
+            국세청·복지로·정부24·소진공·고용노동부 공고문을 먼저 읽어 보고, 실제 계산 예시와 함께 쉬운 말로 풀어 드려요.
           </p>
         </div>
 

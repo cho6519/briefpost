@@ -23,10 +23,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     shortName: "세무·절세",
     eyebrow: "TAX & ACCOUNTING",
     description:
-      "부가가치세, 종합소득세, 1인 법인 전환 손익, 적격증빙과 매입세액 불공제 기준 등 사업자 세무 실무를 다룹니다.",
-    seoTitle: "세무·절세 실무 — 부가세·종소세·법인전환 가이드",
+      "부가가치세, 종합소득세, 1인 법인 전환 손익, 적격증빙과 매입세액 불공제처럼 사업자 세무에서 자주 막히는 부분을 정리해요.",
+    seoTitle: "세무·절세 실무 — 부가세·종소세·법인전환 정리",
     seoDescription:
-      "개인사업자·프리랜서·소상공인을 위한 부가가치세 신고, 종합소득세 경비처리, 노란우산공제 및 가산세 예방 실무 가이드를 제공합니다.",
+      "개인사업자·프리랜서·소상공인이 부가가치세 신고와 종합소득세 경비처리, 노란우산공제, 가산세 예방까지 바로 챙길 수 있게 풀었어요.",
     accentColor: "#047857",
     badgeBg: "bg-emerald-50 dark:bg-emerald-950/50",
     badgeText: "text-emerald-800 dark:text-emerald-300",
@@ -40,7 +40,7 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     recommendedToolSlug: "vat-estimator",
     recommendedToolLabel: "부가가치세 간이 예상 계산기",
     ymylNotice:
-      "본 세무 콘텐츠는 국세청 안내 및 현행 세법 기준을 토대로 정리한 일반 실무 정보입니다. 과세유형, 업종코드, 공제 요건에 따라 실제 세액이 달라질 수 있으므로 신고 전 홈택스 또는 세무 대리인의 최종 확인을 권장합니다.",
+      "세무 글은 국세청 안내와 현행 세법을 토대로 알기 쉽게 정리한 참고 자료예요. 과세유형, 업종코드, 공제 요건에 따라 실제 세액이 달라질 수 있으니 신고 전에는 홈택스나 담당 세무사에게 한 번 더 확인해 주세요.",
     aliases: [
       "세무·절세 실무",
       "세무·절세 가이드",
@@ -61,10 +61,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     shortName: "정부지원금",
     eyebrow: "GRANTS & WELFARE",
     description:
-      "소상공인 전기요금·경영안정 바우처·점포철거비·고용장려금부터 청년월세, 근로·자녀장려금, 에너지바우처, 부모급여·아동수당, 긴급복지까지 공식 공고 기준을 정리합니다.",
-    seoTitle: "정부지원금·바우처 — 소상공인 지원금 및 생활·복지 혜택 가이드",
+      "소상공인 전기요금·경영안정 바우처·점포철거비부터 청년월세, 장려금, 부모급여·아동수당, 긴급복지까지 공식 공고 기준으로 정리해요.",
+    seoTitle: "정부지원금·바우처 — 소상공인·생활 복지 혜택 정리",
     seoDescription:
-      "소상공인 지원금·국비 바우처와 청년월세, 근로장려금, 자녀장려금, 에너지바우처, 부모급여·아동수당, 국민내일배움카드 등 2026 정부지원금 자격 요건과 신청 절차를 안내합니다.",
+      "소상공인 지원금·바우처와 청년월세, 근로·자녀장려금, 에너지바우처, 부모급여·아동수당 등 2026 지원금 자격과 신청 순서를 풀었어요.",
     accentColor: "#0F766E",
     badgeBg: "bg-teal-50 dark:bg-teal-950/50",
     badgeText: "text-teal-800 dark:text-teal-300",
@@ -77,7 +77,7 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     recommendedToolSlug: "durunuri-calculator",
     recommendedToolLabel: "두루누리 사회보험료 지원 계산기",
     ymylNotice:
-      "정부지원금·바우처·복지 제도는 예산 소진 여부, 기준 중위소득, 가구·매출 요건 및 지자체별 추가 공고에 따라 조건과 일정이 수시로 달라집니다. 신청 전 복지로·정부24·소상공인24·국세청 등 주관 기관의 최신 공고를 반드시 확인해 주세요.",
+      "지원금·바우처·복지 제도는 예산 소진 여부와 소득·가구·매출 요건, 지자체 추가 공고에 따라 일정이 수시로 바뀌어요. 신청 전에는 복지로·정부24·소상공인24·국세청 최신 공고를 꼭 확인해 주세요.",
     aliases: [
       "정부지원금·바우처",
       "정부 지원금·바우처",
@@ -99,10 +99,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     shortName: "정책자금·금융",
     eyebrow: "FINANCE & FUNDING",
     description:
-      "소상공인 정책자금 직접대출, 정책우선도평가 대비, 저금리 대환대출, 새출발기금과 신용보증 심사 구조를 비교 분석합니다.",
-    seoTitle: "사업자 금융·정책자금 — 대출 금리 비교 및 지원제도 가이드",
+      "소상공인 정책자금 직접대출, 정책우선도평가 대비, 저금리 대환대출, 새출발기금과 신용보증 심사 구조를 알기 쉽게 비교해요.",
+    seoTitle: "사업자 금융·정책자금 — 대출 금리 비교와 심사 기준",
     seoDescription:
-      "소상공인시장진흥공단 정책자금, 대환대출, 신용보증, 채무조정 제도의 자격 조건과 심사 탈락 예방 기준을 상세히 정리합니다.",
+      "소상공인시장진흥공단 정책자금, 대환대출, 신용보증, 채무조정 제도의 자격과 심사에서 탈락하기 쉬운 부분을 정리했어요.",
     accentColor: "#2563EB",
     badgeBg: "bg-blue-50 dark:bg-blue-950/50",
     badgeText: "text-blue-700 dark:text-blue-300",
@@ -116,7 +116,7 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     recommendedToolSlug: "loan-calculator",
     recommendedToolLabel: "대환대출 이자 절감 계산기",
     ymylNotice:
-      "정책자금 및 사업자 금융 조건(금리, 한도, 예산 소진 여부)은 분기별 공고와 신용등급에 따라 수시로 변경됩니다. 신청 전 소상공인24 및 소상공인정책자금 공식 공고를 반드시 확인하시기 바랍니다.",
+      "정책자금과 사업자 금융 조건(금리, 한도, 예산 소진 여부)은 분기별 공고와 신용등급에 따라 수시로 바뀌어요. 신청 전에는 소상공인24와 소상공인정책자금 공식 공고를 꼭 확인해 주세요.",
     aliases: [
       "사업자 금융·정책자금",
       "정책자금·사업자금융",
@@ -137,10 +137,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     shortName: "노무·운영",
     eyebrow: "LABOR & SOLO BIZ",
     description:
-      "2026년 최저임금 10,320원 기준 주휴수당, 1인 사업자 건강보험·산재·고용보험, 상가임대차보호법, 폐업·재기 절차를 다룹니다.",
-    seoTitle: "노무·1인사업자 운영 — 인건비·4대보험·임대차 실무 가이드",
+      "2026년 최저임금 10,320원 기준 주휴수당, 1인 사업자 건강보험·산재·고용보험, 상가임대차, 폐업·재기 절차를 정리해요.",
+    seoTitle: "노무·1인사업자 운영 — 인건비·4대보험·임대차 실무",
     seoDescription:
-      "5인 미만 사업장 근로계약, 주휴수당, 1인 사업자 건보료·산재보험, 두루누리 80% 지원 및 폐업 점포철거 실무를 제공합니다.",
+      "5인 미만 사업장 근로계약, 주휴수당, 1인 사업자 건보료·산재보험, 두루누리 80% 지원, 점포철거 절차를 알기 쉽게 풀었어요.",
     accentColor: "#B45309",
     badgeBg: "bg-amber-50 dark:bg-amber-950/50",
     badgeText: "text-amber-800 dark:text-amber-300",
@@ -154,7 +154,7 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     recommendedToolSlug: "weekly-holiday-pay",
     recommendedToolLabel: "주휴수당·실질 시급 계산기",
     ymylNotice:
-      "근로기준법·4대보험 및 임대차·재기지원 규정은 상시근로자 수, 가입 이력, 환산보증금에 따라 적용이 달라집니다. 개별 노무·법률 판단은 고용노동부(1350) 및 노무사 상담을 우선하시기 바랍니다.",
+      "근로기준법·4대보험과 임대차·재기지원 규정은 상시근로자 수, 가입 이력, 환산보증금에 따라 적용이 달라져요. 개별 사안은 고용노동부(1350)나 노무사에게 먼저 물어보는 편이 정확해요.",
     aliases: [
       "노무·1인사업자 운영",
       "노무·매장운영 실무",
@@ -176,10 +176,10 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     shortName: "AI·디지털 경영",
     eyebrow: "AX & AUTOMATION",
     description:
-      "소상공인365 AI 활용, 영수증·세무 정리 자동화, 클라우드 ERP·POS 비용 비교, 스마트플레이스 및 키오스크 도입 실무를 안내합니다.",
-    seoTitle: "AI·디지털 경영 자동화 — 1인기업·소상공인 AX 실전 가이드",
+      "소상공인365 AI 활용, 영수증·세무 정리 자동화, 클라우드 ERP·POS 비용 비교, 스마트플레이스와 키오스크 도입 실무를 정리해요.",
+    seoTitle: "AI·디지털 경영 자동화 — 소상공인·1인기업 실무",
     seoDescription:
-      "소상공인과 1인 사업자를 위한 AI 업무 자동화, 클라우드 ERP 비교, 스마트상점 국비지원 및 온라인 채널 운영 실무를 다룹니다.",
+      "소상공인과 1인 사업자를 위한 AI 업무 자동화, 클라우드 ERP 비교, 스마트상점 국비지원과 온라인 채널 운영을 풀었어요.",
     accentColor: "#4338CA",
     badgeBg: "bg-indigo-50 dark:bg-indigo-950/50",
     badgeText: "text-indigo-800 dark:text-indigo-300",
@@ -193,7 +193,7 @@ export const BLOG_CATEGORIES: BlogCategoryConfig[] = [
     recommendedToolSlug: "ai-roi-calculator",
     recommendedToolLabel: "AI 업무 자동화 절감액 계산기",
     ymylNotice:
-      "클라우드 소프트웨어 요금제, 플랫폼 수수료 및 정부 디지털 바우처 지원 비율은 공급사 정책과 연도별 공고에 따라 변동됩니다. 도입 전 공식 홈페이지의 최신 약관과 단가를 확인해 주세요.",
+      "클라우드 소프트웨어 요금제, 플랫폼 수수료, 정부 디지털 바우처 지원 비율은 공급사 정책과 연도별 공고에 따라 달라져요. 도입 전에는 공식 홈페이지에서 최신 약관과 단가를 확인해 주세요.",
     aliases: [
       "AI·디지털 경영 자동화",
       "디지털·AI 장사 실무",

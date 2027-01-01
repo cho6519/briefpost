@@ -9,6 +9,7 @@ import {
 import { callGemini } from "./geminiClient";
 import getDatabase from "../lib/db";
 import { cleanseHeadline, normalizeArticleSlug } from "../lib/articleValidator";
+import { analyzeHumanize, buildHumanizeFeedbackLines } from "../lib/humanizeGuard";
 
 /**
  * STEP 6 & STEP 10. SEO EDITOR AGENT
@@ -50,13 +51,31 @@ export class SeoEditorAgent {
       };
     }
     if (
-      /완벽\s*가이드|완벽\s*정리|핵심\s*가이드|필독\s*가이드|30초\s*컷|3분\s*컷|총정리|꿀팁|A\s*to\s*Z|무조건/i.test(draft.draftTitle) ||
+      /완벽\s*가이드|완벽\s*정리|핵심\s*가이드|실무\s*가이드|신청\s*가이드|필독\s*가이드|30초\s*컷|3분\s*컷|총정리|꿀팁|A\s*to\s*Z|무조건|^\[[^\]]+소식\]/i.test(draft.draftTitle) ||
       /\[30초\s*컷\]/.test(fullDraftText)
     ) {
       return {
         status: "REVISE",
         reviewScore: 72,
-        reviewFeedback: ["'완벽 가이드', '완벽 정리', '총정리', '꿀팁', '30초 컷' 등 반복되는 AI 템플릿 수식어를 제거하고 자연스러운 서술형·질문형·비교형 제목으로 재작성하세요."],
+        reviewFeedback: ["'완벽 가이드', '완벽 정리', '실무 가이드', '총정리', '꿀팁', '30초 컷', '[지역소식]' 등 반복되는 AI 템플릿 수식어를 제거하고 자연스러운 서술형·질문형·비교형 제목으로 재작성하세요."],
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    // connect-ai-writer 기준 문체/번역투/리듬 하드 검수
+    const humanizeReport = analyzeHumanize(fullDraftText);
+    const hasMixedRegister = humanizeReport.rhythm.some((r) => r.id === "mixed-register");
+    if (
+      input.requireLiveAI &&
+      (humanizeReport.score > 7.5 || humanizeReport.bannedHits.length >= 2 || hasMixedRegister)
+    ) {
+      return {
+        status: "REVISE",
+        reviewScore: 76,
+        reviewFeedback: [
+          `문체가 AI처럼 딱딱하게 읽힙니다 (AI-tell 점수 ${humanizeReport.score}/1,000자, 목표 4 이하). 팩트는 그대로 두고 말투만 자연스러운 해요체로 다시 풀어 주세요.`,
+          ...buildHumanizeFeedbackLines(humanizeReport, 6),
+        ],
         timestamp: new Date().toISOString(),
       };
     }
@@ -143,9 +162,10 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
 3. 메타 디스크립션(metaDescription): 130~160자 사이의 검색 스니펫 요약문 (딱딱한 공문체 대신 자연스러운 말투)
 4. 영문 슬러그(slug): 소문자 영문과 하이픈(-)만 사용하되 '-guide', '-total', '-summary', '-complete-guide', '-perfect-guide', '-overview' 같은 반복 접미사는 절대 금지 (예: child-allowance-age-region-rates)
 5. 관련 내부링크(internalLinks): 기존 기사 중 연관도 높은 1~2개 기사를 추천하고 앵커텍스트 제시
-6. 문체 보호 (매우 중요 — 휴먼 터치 유지):
-   - 본문의 부드럽고 친근한 블로그 말투(~해요, ~해 보세요, ~거든요, ~인 셈이죠)를 절대 딱딱한 보도자료·공문서체(~합니다, ~제공됩니다, "개요 및 배경", "결론 및 실무 시사점")로 고치지 마십시오.
-   - 오히려 "살펴보겠습니다", "알아보겠습니다", "결론적으로", "요약하자면", "이처럼", "이에 따라", "반드시 확인하시기 바랍니다" 같은 AI 티 나는 상투적 표현이 많다면 자연스러운 사람 말투로 다듬으십시오.
+6. 문체 보호 (매우 중요 — BriefPost 해요체 휴먼 터치):
+   - 본문의 부드럽고 차분한 해요체(~해요, ~돼요, ~거든요, ~해 보세요)를 절대 딱딱한 보도자료·공문서체(~합니다, ~제공됩니다, "개요 및 배경", "결론 및 실무 시사점")로 고치지 마십시오.
+   - 한 글 안에서 합니다체와 해요체를 섞지 말고 해요체 하나로 통일하십시오. (인용문·표 셀 명사구만 예외)
+   - 번역투("~에 대해", "~을 통해", "~에 있어서", "되어지다", "~하는 것이 가능합니다"), 상투어("살펴보겠습니다", "알아보겠습니다", "결론적으로", "요약하자면", "다음과 같습니다"), 과장("혁신적", "획기적", "극대화"), 모호한 주어("다양한", "많은 분들이"), 굵은 글씨(**...**) 도배, 본문 이모지, 긴 대시(—)가 보이면 사실을 바꾸지 않은 채 자연스러운 사람 말투로 다듬으십시오.
 
 반드시 아래 JSON 형식으로만 응답하십시오:
 {
@@ -443,19 +463,19 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
     const lines = [
       `# ${draft.draftTitle || primaryKeyword}`,
       "",
-      `> 카테고리: **${category}** | 핵심 토픽: **${primaryKeyword}**`,
+      `> 분야: ${category} | 주제: ${primaryKeyword}`,
       "",
-      "## 📌 핵심 요약",
+      "## 핵심만 먼저 보기",
       ...(draft.keyTakeaways || []).map((t) => `- ${t}`),
       "",
-      "## 개요 및 배경",
+      "## 왜 요즘 이 기준을 챙겨야 할까",
       draft.introduction || "",
       "",
       ...(draft.sections || []).map((s) => `## ${s.subheading}\n\n${s.content}\n`),
     ];
 
     if (draft.faq && draft.faq.length > 0) {
-      lines.push("## 자주 묻는 질문 (FAQ)");
+      lines.push("## 자주 묻는 질문");
       lines.push("");
       for (const item of draft.faq) {
         lines.push(`### Q. ${item.question}`);
@@ -465,15 +485,15 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
     }
 
     lines.push(
-      "## 결론 및 실무 시사점",
+      "## 신청 전에 한 번 더",
       draft.conclusion || "",
       "",
-      "## 공식 출처 및 기준일자",
-      "- **기준일자**: 2026년 최신 고시 및 공고 기준",
+      "## 참고한 공식 출처",
+      "- 기준 확인: 2026년 최신 고시·공고 기준",
       ...(draft.officialSources || ["소상공인시장진흥공단 소상공인정책자금 누리집", "중소벤처기업부 공식 보도자료"]).map((s) => `- ${s}`),
       "",
-      "> **[⚠️ YMYL 안내 및 법적 면책 고지]**",
-      "> 본 가이드는 중소벤처기업부 및 소상공인시장진흥공단의 2026년도 최신 공식 공고를 바탕으로 정보 제공 목적으로 작성되었습니다. 정책자금의 최종 승인 여부, 세부 금리 및 지원 한도는 접수 시점의 예산 소진 상황 및 보증재단·금융기관의 개별 신용도 심사 결과에 따라 달라질 수 있으며, 본 사이트는 개별 대출 승인 및 금융 계약 결과에 대해 법적 책임을 지지 않습니다."
+      "> **참고 안내**",
+      "> 이 글은 일반적인 실무 참고용으로 정리했어요. 지원 조건이나 금리, 한도, 신청 일정은 예산 상황이나 심사 기준에 따라 바뀔 수 있으니 실제 신청 전에는 연결된 공식 공고를 꼭 한 번 더 확인해 주세요."
     );
 
     return lines.join("\n");

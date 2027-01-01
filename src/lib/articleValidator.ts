@@ -472,7 +472,7 @@ export function enforceHeadingHierarchy(html: string): string {
 
 
 const REPETITIVE_TITLE_SUFFIX_RX =
-  /\s*(?:[:：\-—·]\s*)?(?:완벽\s*가이드|완벽\s*정리|핵심\s*가이드|핵심\s*정리|실전\s*가이드|실무\s*가이드|필독\s*가이드|총정리|꿀팁\s*정리|꿀팁\s*모음|꿀팁|A\s*to\s*Z|핵심\s*쟁점과\s*향후\s*전망|향후\s*전망과\s*핵심\s*쟁점|종합\s*분석|심층\s*분석)\s*$/gi;
+  /\s*(?:[:：\-—·]\s*)?(?:완벽\s*가이드|완벽\s*정리|핵심\s*가이드|핵심\s*정리|실전\s*가이드|실무\s*가이드|신청\s*가이드|필독\s*가이드|총정리|꿀팁\s*정리|꿀팁\s*모음|꿀팁|A\s*to\s*Z|핵심\s*쟁점과\s*향후\s*전망|향후\s*전망과\s*핵심\s*쟁점|종합\s*분석|심층\s*분석)\s*$/gi;
 
 /**
  * 반복적인 AI/SEO 제목 접미사(완벽 가이드, 완벽 정리, 총정리, 꿀팁 등)를 제거합니다.
@@ -523,8 +523,8 @@ export function normalizeArticleSlug(rawSlug: string): string {
 export function cleanseHeadline(title: string): string {
   if (!title) return "";
   let clean = title
-    // [심층 분석], [긴급 점검], [속보], [단독], [김희철칼럼], [사설], [오피니언] 등 고정 말머리 말뚝 태그 제거
-    .replace(/^\[(?:심층\s*분석|긴급\s*점검|속보|단독|기획|종합|포토|단독보도|특징주|해설|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고|기자수첩|취재수첩)\]\s*/i, "")
+    // [심층 분석], [긴급 점검], [속보], [단독], [부산소식], [칼럼], [사설] 등 고정 말머리 말뚝 태그 제거
+    .replace(/^\[(?:심층\s*분석|긴급\s*점검|속보|단독|기획|종합|포토|단독보도|특징주|해설|[가-힣]{2,6}소식|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고|기자수첩|취재수첩)\]\s*/i, "")
     .replace(/^【(?:심층\s*분석|긴급\s*점검|속보|단독|기획|종합|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고)】\s*/i, "")
     .replace(/^\((?:심층\s*분석|긴급\s*점검|속보|단독|[가-힣a-zA-Z0-9\s]*칼럼|사설|오피니언|시론|기고)\)\s*/i, "")
     .replace(/^(?:칼럼|사설|오피니언|시론|기고)\s*[:：]\s*/i, "");
@@ -675,15 +675,15 @@ export function normalizeThreeLineSummary(
     const l1 =
       validLines[0] ||
       contentSentences[0] ||
-      `${cleanTitle} 관련 최신 공식 발표와 핵심 동향이 집중 조명되고 있습니다.`;
+      `${cleanTitle} 관련 최신 공식 발표 내용을 정리했어요.`;
     const l2 =
       validLines[1] ||
       contentSentences[1] ||
-      `주요 시장 지표 및 관련 업계 전반에 미칠 구체적인 영향과 쟁점이 다각도로 논의되고 있습니다.`;
+      `바뀐 기준과 실제 적용 조건을 하나씩 확인할 수 있어요.`;
     const l3 =
       validLines[2] ||
       contentSentences[2] ||
-      `향후 세부 추진 일정과 공식 가이드라인 발표에 시장과 대중의 관심이 집중되고 있습니다.`;
+      `신청이나 신고 전에는 연결된 공식 공고에서 최신 일정을 꼭 확인해 보세요.`;
 
     lines = [l1, l2, l3];
   }
@@ -771,7 +771,7 @@ export function repairMismatchedHeadings(
       (intro.includes("더게임스") || intro.includes("연합인포맥스") || intro.includes("v.daum.net"))
     ) {
       wasRepaired = true;
-      const cleanIntro = `${cleanTitle} 관련 최신 주요 발표와 시장 동향이 언론과 업계의 뜨거운 주목을 받고 있습니다. 이번 사안과 관련한 핵심 쟁점과 향후 전망을 심층 분석합니다.`;
+      const cleanIntro = `${cleanTitle} 관련 새 공고가 나왔어요. 바뀐 기준과 꼭 챙겨야 할 내용을 차례대로 정리했어요.`;
       result = `${cleanIntro}\n\n${result.slice(firstHeadingIdx).trim()}`;
     }
   } else if (firstHeadingIdx === -1) {

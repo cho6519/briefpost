@@ -22,7 +22,7 @@ export default function EditorialPolicyPage() {
           BriefPost 콘텐츠 작성 및 검증 기준
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
-          세금, 대출, 4대보험, 상가 임대차 등 사업자의 재무와 생계에 직접적인 영향을 미치는 주제는 정확성과 최신성이 중요합니다. BriefPost는 모든 블로그 글을 다음 기준에 따라 작성·대조·정정합니다.
+          세금, 대출, 4대보험, 상가 임대차처럼 사업자 지갑에 바로 닿는 주제는 틀리면 곤란해요. BriefPost는 모든 글을 아래 세 가지 기준으로 쓰고 고쳐요.
         </p>
       </header>
 
@@ -60,9 +60,9 @@ export default function EditorialPolicyPage() {
           2. 중복·저품질 글 배제 원칙
         </h2>
         <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc list-inside leading-relaxed">
-          <li>단순 행사·수상 보도자료나 사업자 실무와 무관한 일반 뉴스는 게시하지 않습니다.</li>
-          <li>동일한 주제를 제목만 바꾸어 반복 발행하지 않으며, 하나의 대표 가이드에 비교표·예시·FAQ를 통합합니다.</li>
-          <li>모든 수치·공식 링크·예외 조건은 발행 전 교차 대조와 가독성 검수를 거칩니다.</li>
+          <li>단순 행사·수상 보도자료나 사업자 실무와 거리가 먼 일반 뉴스는 올리지 않아요.</li>
+          <li>같은 주제를 제목만 바꿔 반복해 올리지 않고, 대표 글 하나에 비교표·예시·FAQ를 모아요.</li>
+          <li>수치·공식 링크·예외 조건은 발행 전에 교차 확인하고, AI처럼 딱딱한 번역투 문장은 덜어 내요.</li>
         </ul>
       </section>
 
@@ -71,11 +71,11 @@ export default function EditorialPolicyPage() {
           3. 광고 독립성 및 오류 정정 요청
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
-          BriefPost는 제3자 광고(Google AdSense 등)를 통해 무료 콘텐츠와 계산기 도구를 운영합니다. 광고는 글의 내용, 비교 기준, 계산기 산식에 어떠한 영향도 미치지 않습니다. 본문 중 개정 누락이나 오탈자를 발견하시면{" "}
+          BriefPost는 제3자 광고(Google AdSense 등)로 무료 글과 계산기 도구를 운영해요. 광고가 글 내용이나 비교 기준, 계산기 식에 영향을 주지는 않아요. 본문에 바뀐 규정이 빠졌거나 오탈자가 보이면{" "}
           <Link href="/contact" className="font-bold text-blue-600 dark:text-sky-400 underline">
             문의 및 정정 요청 페이지
           </Link>
-          로 제보해 주시면 영업일 기준 48시간 이내 확인 후 반영합니다.
+          로 알려 주세요. 영업일 기준 48시간 안에 확인해서 반영해요.
         </p>
       </section>
     </article>

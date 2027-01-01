@@ -49,7 +49,7 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             {search ? `“${search}” 검색 결과` : "소상공인 실무 블로그 전체 글"}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            총 {listing.total}편의 검증된 실전 가이드를 주제별·키워드별로 탐색할 수 있습니다.
+            공식 기준으로 정리한 {listing.total}편의 글을 주제별·키워드별로 찾아볼 수 있어요.
           </p>
         </div>
 
@@ -104,9 +104,9 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexProps) {
             </div>
           ) : (
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center space-y-3">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">검색 결과가 없습니다</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">찾는 글이 아직 없어요</h2>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                다른 검색어나 카테고리로 다시 확인해 보세요.
+                다른 검색어나 카테고리로 한 번 더 찾아보세요.
               </p>
               <Link href="/blog" className="inline-block text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">
                 전체 글 목록 보기 →

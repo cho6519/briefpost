@@ -25,10 +25,10 @@ export default function RelatedArticles({
       <div className="flex items-center justify-between mb-5 gap-3">
         <div>
           <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-            이어서 읽기 좋은 실전 가이드
+            같이 읽어 보면 좋은 글
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            &lsquo;{resolvedCurrent.name}&rsquo; 및 연관 주제에서 함께 확인하면 좋은 글입니다.
+            &lsquo;{resolvedCurrent.name}&rsquo; 분야에서 이어서 볼 만한 글을 골랐어요.
           </p>
         </div>
 

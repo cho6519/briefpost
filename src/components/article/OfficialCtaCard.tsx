@@ -63,7 +63,7 @@ export function resolveOfficialDestination(
         url: linkUrl,
         buttonText: `[공식 접수처] ${linkText} 바로가기 ↗`,
         agencyName: linkText,
-        description: `본문 안내에 명시된 공식 온라인 접수 누리집(${linkUrl})으로 안전하게 바로 연결됩니다.`,
+        description: `본문에 적힌 공식 온라인 접수처(${linkUrl})로 바로 이동해요.`,
       };
     }
   }
@@ -77,7 +77,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 스마트공장 사업관리시스템 바로가기 ↗",
       agencyName: "스마트공장 사업관리시스템",
       description:
-        "중소기업 스마트공장 구축 및 고효율 설비 지원사업 온라인 신청·접수는 스마트공장 사업관리시스템 공식 포털에서 안전하게 진행하실 수 있습니다.",
+        "중소기업 스마트공장 구축과 고효율 설비 지원사업 신청은 스마트공장 사업관리시스템 공식 포털에서 진행할 수 있어요.",
     };
   }
 
@@ -88,7 +88,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 서울시 청년몽땅정보통 바로가기 ↗",
       agencyName: "서울시 청년몽땅정보통",
       description:
-        "서울시 청년 복지·문화 혜택 자격 조회 및 정식 온라인 신청·접수는 서울시 청년 종합 플랫폼 청년몽땅정보통에서 안전하게 진행하실 수 있습니다.",
+        "서울시 청년 복지·문화 혜택 자격 조회와 신청은 청년몽땅정보통에서 바로 진행할 수 있어요.",
     };
   }
 
@@ -102,7 +102,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 서민금융진흥원 누리집 바로가기 ↗",
       agencyName: "서민금융진흥원 (청년도약계좌)",
       description:
-        "자격 요건 충족 여부 모의 조회 및 정부 기여금 온라인 신청은 서민금융진흥원 및 협약 시중은행 비대면 포털에서 안전하게 진행하실 수 있습니다.",
+        "자격 조회와 정부 기여금 신청은 서민금융진흥원이나 협약 시중은행 비대면 포털에서 진행할 수 있어요.",
     };
   }
 
@@ -113,7 +113,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 온통청년 포털 바로가기 ↗",
       agencyName: "온통청년 (청년포털)",
       description:
-        "청년 맞춤형 종합 정책 혜택 조회 및 세부 사업 온라인 신청은 대한민국 청년포털 온통청년에서 바로 진행하실 수 있습니다.",
+        "청년 정책 조회와 세부 사업 신청은 대한민국 청년포털 온통청년에서 진행할 수 있어요.",
     };
   }
 
@@ -127,7 +127,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 소상공인정책자금 누리집 바로가기 ↗",
       agencyName: "소상공인정책자금 (소진공)",
       description:
-        "자격 요건 충족 여부 모의 조회 및 정식 온라인 신청·접수는 중소벤처기업부 산하 소상공인정책자금 공식 누리집에서 안전하게 진행하실 수 있습니다.",
+        "자격 조회와 온라인 신청은 소상공인정책자금 공식 누리집에서 진행할 수 있어요.",
     };
   }
 
@@ -138,7 +138,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 중소벤처기업부 기업마당 바로가기 ↗",
       agencyName: "중소벤처기업부 기업마당",
       description:
-        "중소기업·벤처기업 지원사업 및 정책 보조금 상세 공고 조회와 정식 온라인 접수는 기업마당 공식 포털에서 안전하게 진행하실 수 있습니다.",
+        "중소기업·벤처기업 지원사업 공고 조회와 온라인 접수는 기업마당 공식 포털에서 진행할 수 있어요.",
     };
   }
 
@@ -149,7 +149,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 보건복지부 복지로 바로가기 ↗",
       agencyName: "보건복지부 복지로",
       description:
-        "사회복지 혜택 및 보조금 온라인 신청·접수는 대한민국 복지 포털 복지로에서 안전하게 진행하실 수 있습니다.",
+        "사회복지 혜택과 보조금 신청은 복지로 포털에서 바로 진행할 수 있어요.",
     };
   }
 
@@ -163,7 +163,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] LH 청약플러스 누리집 바로가기 ↗",
       agencyName: "LH 청약플러스 / 주택도시기금",
       description:
-        "청약 자격 확인 및 청년 주택드림 통장·공공분양 세부 접수는 LH 청약플러스 및 주택도시기금 공식 포털에서 안전하게 진행하실 수 있습니다.",
+        "청약 자격 확인과 주택드림 통장·공공분양 접수는 LH 청약플러스와 주택도시기금 공식 포털에서 진행할 수 있어요.",
     };
   }
 
@@ -174,7 +174,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 고용노동부 고용24 바로가기 ↗",
       agencyName: "고용노동부 고용24",
       description:
-        "취업지원금 및 직무역량 바우처 온라인 신청은 고용노동부 공식 포털 고용24에서 안전하게 진행하실 수 있습니다.",
+        "취업지원금과 직무역량 바우처 신청은 고용노동부 공식 포털 고용24에서 진행할 수 있어요.",
     };
   }
 
@@ -185,7 +185,7 @@ export function resolveOfficialDestination(
       buttonText: "[공식 접수처] 정부24 바로가기 ↗",
       agencyName: "대한민국 정부24",
       description:
-        "지원 자격 확인 및 온라인 민원 신청·접수는 대한민국 정부 공식 포털 정부24에서 안전하게 진행하실 수 있습니다.",
+        "지원 자격 확인과 온라인 민원 신청은 정부24에서 바로 진행할 수 있어요.",
     };
   }
 

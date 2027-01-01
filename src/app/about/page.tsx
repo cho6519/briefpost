@@ -23,7 +23,7 @@ export default function AboutPage() {
           사업 현장의 세무·자금·노무 고민을<br className="hidden sm:inline" /> 근거 중심으로 풀어내는 실무 블로그
         </h1>
         <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
-          BriefPost(브리프포스트)는 1인 사업자, 프리랜서, 소상공인이 세금 신고와 정책자금 비교, 인건비·4대보험 정산, 디지털 도구 도입 과정에서 겪는 실무 문제를 공식 법령·공고 원문 대조와 무료 계산기 도구로 정리하는 정보 블로그입니다.
+          BriefPost(브리프포스트)는 1인 사업자와 프리랜서, 소상공인이 세금 신고나 정책자금 비교, 인건비·4대보험 정산, 디지털 도구 선택에서 막힐 때 펼쳐 보기 좋은 블로그예요. 공고문과 법령 원문을 직접 대조해 쉬운 말로 풀어 쓰고, 바로 계산해 볼 수 있는 무료 도구도 함께 엮어 둬요.
         </p>
       </header>
 
@@ -56,7 +56,7 @@ export default function AboutPage() {
           <p>• <strong>블로그명:</strong> BriefPost (브리프포스트)</p>
           <p>• <strong>공식 도메인:</strong> https://briefpost.kr</p>
           <p>• <strong>문의 및 정정 제보:</strong> contact.briefpost@gmail.com</p>
-          <p>• <strong>면책 안내:</strong> 모든 글과 계산기 결과는 일반 실무 참고용이며, 개별 과세·법률·여신 판단은 주관 기관 공식 공고 및 전문가 검토를 우선합니다.</p>
+          <p>• <strong>면책 안내:</strong> 모든 글과 계산기 결과는 일반 실무 참고용이에요. 개별 세금·법률·대출 판단은 주관 기관 공식 공고와 전문가 확인을 먼저 거쳐 주세요.</p>
         </div>
         <div className="pt-2 flex flex-wrap gap-4">
           <Link
