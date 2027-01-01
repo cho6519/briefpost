@@ -7,7 +7,7 @@ function formatWon(value: number): string {
 }
 
 export default function WeeklyHolidayPayCalculator() {
-  const [hourlyWage, setHourlyWage] = useState(10320);
+  const [hourlyWage, setHourlyWage] = useState(10700);
   const [weeklyHours, setWeeklyHours] = useState(20);
 
   const result = useMemo(() => {

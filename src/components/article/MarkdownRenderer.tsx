@@ -662,6 +662,8 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           // 인용구(blockquote): 문맥에 맞는 콜아웃 박스 (라이트/다크 대응)
           blockquote: ({ node, children, ...props }) => {
             const text = extractNodeText(children).trim();
+            const isEditorNote =
+              text.includes("에디터 시선") || text.includes("편집팀 메모");
             const isYmyl =
               text.includes("YMYL") ||
               text.includes("면책 고지") ||
@@ -673,6 +675,54 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
               text.includes("일반적인 정보 제공");
             const isSummary = text.includes("핵심 지원 요약") || text.includes("핵심 요약") || text.includes("지원 요약");
             const isWarning = text.includes("브로커") || text.includes("사기") || text.includes("주의");
+
+            if (isEditorNote) {
+              const normalizedNote = text.replace(/\s+/g, " ").trim();
+              const noteMatch = normalizedNote.match(
+                /^\[?(에디터\s*시선|편집팀\s*메모)\]?\s*:?\s*(.+)$/
+              );
+              const noteLabel = noteMatch
+                ? noteMatch[1].replace(/\s+/g, " ").trim()
+                : "에디터 시선";
+              const noteBody = noteMatch ? noteMatch[2].trim() : null;
+
+              return (
+                <aside
+                  aria-label={noteLabel}
+                  className="w-full rounded-xl border border-amber-200/80 dark:border-amber-800/60 bg-amber-50/55 dark:bg-amber-950/30 px-4 py-3.5 my-6 text-slate-700 dark:text-slate-200 text-[14.5px] sm:text-[15px] leading-relaxed"
+                  {...props}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                      className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-[4px]"
+                    >
+                      <path
+                        d="M13.5 3.5L16.5 6.5L7 16H4V13L13.5 3.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <div className="flex-1 min-w-0 break-keep [&>p]:m-0">
+                      {noteBody ? (
+                        <p className="m-0">
+                          <strong className="font-bold text-amber-900 dark:text-amber-300">
+                            {noteLabel}:
+                          </strong>{" "}
+                          {noteBody}
+                        </p>
+                      ) : (
+                        children
+                      )}
+                    </div>
+                  </div>
+                </aside>
+              );
+            }
 
             if (isYmyl) {
               const normalizedNotice = text.replace(/\s+/g, " ").trim();

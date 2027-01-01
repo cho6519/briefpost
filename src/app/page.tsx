@@ -113,7 +113,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-100 dark:border-slate-800 bg-blue-50/60 dark:bg-slate-900 px-3.5 sm:px-4 py-2 text-xs">
         <p className="text-slate-700 dark:text-slate-300 font-medium truncate">
           <span className="font-bold text-blue-700 dark:text-sky-400 mr-1.5">기준 안내</span>
-          2027년 1월 부가가치세 신고 · 2026 최저임금 10,320원 반영
+          2027년 1월 부가가치세 신고 · 2027 최저임금 10,700원 반영
         </p>
         <Link href="/editorial-policy" className="font-bold text-blue-700 dark:text-sky-400 hover:underline shrink-0">
           작성 기준 →

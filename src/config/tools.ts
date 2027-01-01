@@ -39,12 +39,12 @@ export const BUSINESS_TOOLS: BusinessToolMeta[] = [
   },
   {
     slug: "weekly-holiday-pay",
-    title: "2026 최저임금 기준 주휴수당·인건비 계산기",
+    title: "2027 최저임금 기준 주휴수당·인건비 계산기",
     shortTitle: "주휴수당·인건비 계산기",
     categorySlug: "operations",
     categoryLabel: "노무·1인사업자 운영",
     summary:
-      "2026년 최저시급 10,320원 기준으로 주 15시간 이상 근무 시 발생하는 주휴수당, 실질 시급, 월 예상 인건비를 계산합니다.",
+      "2027년 최저시급 10,700원 기준으로 주 15시간 이상 근무 시 발생하는 주휴수당, 실질 시급, 월 예상 인건비를 계산합니다.",
     badge: "노무·인건비",
   },
   {

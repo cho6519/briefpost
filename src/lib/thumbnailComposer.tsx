@@ -314,7 +314,7 @@ export function extractKpiCards(article: ThumbnailArticleInput): KpiItem[] {
 
   const candidates: Array<{ label: string; regex: RegExp }> = [
     { label: "적용 기준", regex: /(연매출\s*1억\s*400만\s*원|1억\s*400만\s*원|1억\s*4만\s*원\s*이하)/ },
-    { label: "2026 최저시급", regex: /(10,320원)/ },
+    { label: "2027 최저시급", regex: /(10,700원)/ },
     { label: "신용 요건", regex: /(NCB\s*839점\s*이하|839점\s*이하)/ },
     { label: "지원 비율", regex: /(최대\s*\d+(?:~\d+)?%|\d+%\s*(?:국비\s*)?지원|\d+%\s*감면)/ },
     { label: "지원 한도", regex: /(최대\s*[\d,.]+\s*(?:만\s*원|천만\s*원|억\s*원|억원|만원))/ },

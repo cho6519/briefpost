@@ -60,7 +60,7 @@ export default function AiRoiCalculator() {
           </span>
           <input
             type="number"
-            min={10320}
+            min={10700}
             step={1000}
             value={hourlyValueWon}
             onChange={(e) => setHourlyValueWon(Number(e.target.value) || 0)}

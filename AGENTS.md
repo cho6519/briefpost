@@ -11,6 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## BriefPost 콘텐츠·시각 자료 규칙
 
 - **문체**: 모든 글과 UI 카피는 `docs/voice.md`의 해요체 기준을 따르고, 발행 전 `src/lib/humanizeGuard.ts`(`score <= 2.0`, 금지 표현·말투 혼용 0건)를 통과해야 합니다.
+- **관점·휴먼터치(Information Gain)**: 단순 정보 나열을 피하고, 모든 글에 공식 팩트 기반의 `> **에디터 시선:** ...` 판단 콜아웃, 공고문 행간 함정 최소 1개, 상황별 A vs B 선택 기준을 포함합니다(가짜 1인칭 체험담·허위 수치 금지).
 - **본문 이미지·시각 자료**: 모든 발행 글은 `docs/visual-policy.md`를 따릅니다.
   1. 대표 썸네일(`/api/thumb?slug=...`)
   2. 글별 실제 수치·H2 흐름을 자동 시각화하는 `EditorialInfographic`
