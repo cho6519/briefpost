@@ -7,6 +7,7 @@ import FAQSection from "@/components/article/FAQSection";
 import RelatedArticles from "@/components/article/RelatedArticles";
 import MarkdownRenderer from "@/components/article/MarkdownRenderer";
 import EditorialInfographic from "@/components/article/EditorialInfographic";
+import ArticleInlinePhoto, { matchToolCapture } from "@/components/article/ArticleInlinePhoto";
 import ReadingProgressBar from "@/components/article/ReadingProgressBar";
 import TableOfContents from "@/components/article/TableOfContents";
 import ShareAndActionsBar from "@/components/blog/ShareAndActionsBar";
@@ -187,6 +188,7 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
   const relatedArticles = await getRelatedArticlesAsync(article.slug, article.category, 3);
   const sourceName = getSourceDisplayName(article.sourceUrl, article.title, article.category);
+  const toolCapture = matchToolCapture(article.title, article.slug);
 
   const formattedPublished = new Date(article.createdAt || article.updatedAt).toLocaleDateString("ko-KR", {
     year: "numeric",
@@ -367,11 +369,32 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           <div className="article-content text-slate-800 dark:text-slate-200 break-keep">
             <MarkdownRenderer content={mdPart1} />
-            <EditorialInfographic category={article.category} title={article.title} />
+            <EditorialInfographic category={article.category} title={article.title} content={cleanMarkdown} />
             <AdUnit placement="mid" format="fluid" className="my-8" />
             {mdPart2 && <MarkdownRenderer content={mdPart2} />}
+            <ArticleInlinePhoto category={article.category} title={article.title} slug={article.slug} />
             <AdUnit placement="bottom" format="rectangle" className="my-8" />
             {mdPart3 && <MarkdownRenderer content={mdPart3} />}
+            {toolCapture && (
+              <figure className="my-8 overflow-hidden rounded-2xl border border-blue-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+                <Link href={toolCapture.href} className="block relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden group">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={toolCapture.src}
+                    alt={toolCapture.label}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.01]"
+                  />
+                </Link>
+                <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
+                  <span>{toolCapture.label}</span>
+                  <Link href={toolCapture.href} className="font-bold text-blue-600 dark:text-sky-400 hover:underline">
+                    직접 계산해 보기 →
+                  </Link>
+                </figcaption>
+              </figure>
+            )}
           </div>
 
           <div className="pt-2">
