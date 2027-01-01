@@ -17,8 +17,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
       <figure className="my-8 rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              TAX WORKFLOW DIAGRAM
+            <span className="text-[11px] font-extrabold tracking-wide text-emerald-700 dark:text-emerald-400">
+              세무 처리 순서
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               개인사업자 세무 신고·절세 4단계 실무 흐름
@@ -64,8 +64,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
       <figure className="my-8 rounded-2xl border border-teal-200/80 dark:border-teal-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-              GRANT &amp; WELFARE CHECKLIST
+            <span className="text-[11px] font-extrabold tracking-wide text-teal-700 dark:text-teal-400">
+              지원금·복지 점검표
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               정부지원금·바우처 신청 전 필수 4단계 점검
@@ -111,8 +111,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
       <figure className="my-8 rounded-2xl border border-blue-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-              POLICY FUNDING MATRIX
+            <span className="text-[11px] font-extrabold tracking-wide text-blue-600 dark:text-sky-400">
+              정책자금 심사 점검
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               정책자금·대환대출 심사 통과를 위한 사전 점검 4요소
@@ -158,8 +158,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
       <figure className="my-8 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-              AX AUTOMATION STACK
+            <span className="text-[11px] font-extrabold tracking-wide text-indigo-700 dark:text-indigo-400">
+              디지털 자동화 단계
             </span>
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               소상공인·1인기업 디지털 경영 자동화 4단계 로드맵
@@ -204,8 +204,8 @@ export default function EditorialInfographic({ category, title }: EditorialInfog
     <figure className="my-8 rounded-2xl border border-amber-200/80 dark:border-amber-900/60 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-            LABOR &amp; SOLO BIZ CHECKLIST
+          <span className="text-[11px] font-extrabold tracking-wide text-amber-700 dark:text-amber-400">
+            노무·사회보험 점검표
           </span>
           <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
             노무·사회보험·사업 운영 핵심 법적 기준 (2026)

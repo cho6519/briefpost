@@ -273,10 +273,10 @@ function InteractiveTaskItem({ children, defaultChecked }: { children: React.Rea
           setIsChecked(!isChecked);
         }
       }}
-      className={`group flex items-start text-slate-800 font-medium text-[15px] sm:text-[15.5px] leading-relaxed gap-3 p-3 sm:p-3.5 rounded-xl border my-2.5 shadow-2xs transition-all duration-200 cursor-pointer select-none ${
+      className={`group flex items-start font-medium text-[15px] sm:text-[15.5px] leading-relaxed gap-3 p-3 sm:p-3.5 rounded-xl border my-2.5 shadow-2xs transition-all duration-200 cursor-pointer select-none ${
         isChecked
-          ? "bg-emerald-50/90 border-emerald-300 text-emerald-950 shadow-xs"
-          : "bg-white hover:bg-slate-50/90 border-slate-200/90 hover:border-blue-300"
+          ? "bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200 shadow-xs"
+          : "bg-white dark:bg-slate-900 hover:bg-slate-50/90 dark:hover:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 hover:border-blue-300 dark:hover:border-sky-600 text-slate-800 dark:text-slate-200"
       }`}
     >
       <span
@@ -307,7 +307,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
   let h3Count = 0;
 
   return (
-    <div className={`article-markdown-body space-y-6 text-slate-800 font-normal leading-relaxed text-[16px] sm:text-[17px] break-keep ${className}`}>
+    <div className={`article-markdown-body space-y-6 text-slate-800 dark:text-slate-200 font-normal leading-relaxed text-[16px] sm:text-[17px] break-keep ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
@@ -319,7 +319,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             return (
               <h2
                 id={`toc-heading-${h2Count}`}
-                className="block border-l-[4px] border-blue-600 pl-3.5 py-0.5 text-[21px] sm:text-[23px] font-bold text-slate-900 mt-10 mb-4 tracking-tight leading-snug scroll-mt-24"
+                className="block border-l-[4px] border-blue-600 dark:border-sky-500 pl-3.5 py-0.5 text-[21px] sm:text-[23px] font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 tracking-tight leading-snug scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -341,7 +341,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
               <h2
                 id={finalId}
                 data-toc-id={`toc-heading-${h2Count}`}
-                className="block border-l-[4px] border-blue-600 pl-3.5 py-0.5 text-[21px] sm:text-[23px] font-bold text-slate-900 mt-10 mb-4 tracking-tight leading-snug scroll-mt-24"
+                className="block border-l-[4px] border-blue-600 dark:border-sky-500 pl-3.5 py-0.5 text-[21px] sm:text-[23px] font-bold text-slate-900 dark:text-slate-100 mt-10 mb-4 tracking-tight leading-snug scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -385,7 +385,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
               return (
                 <div className="mt-8 mb-3 p-3.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border-l-4 border-amber-500">
                   <h3
-                    className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-amber-950 m-0 tracking-tight leading-snug"
+                    className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-amber-950 dark:text-amber-200 m-0 tracking-tight leading-snug"
                     id={headingId}
                     {...props}
                   >
@@ -398,9 +398,9 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
 
             if (isChecklist) {
               return (
-                <div className="mt-8 mb-3 p-3.5 rounded-xl bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border-l-4 border-blue-600">
+                <div className="mt-8 mb-3 p-3.5 rounded-xl bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent border-l-4 border-blue-600 dark:border-sky-500">
                   <h3
-                    className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-slate-900 m-0 tracking-tight leading-snug"
+                    className="flex items-center gap-2 text-[17.5px] sm:text-[19px] font-extrabold text-slate-900 dark:text-slate-100 m-0 tracking-tight leading-snug"
                     id={headingId}
                     {...props}
                   >
@@ -413,7 +413,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
 
             return (
               <h3
-                className="block text-[17px] sm:text-[18.5px] font-bold text-slate-900 mt-7 mb-2.5 tracking-tight leading-snug"
+                className="block text-[17px] sm:text-[18.5px] font-bold text-slate-900 dark:text-slate-100 mt-7 mb-2.5 tracking-tight leading-snug"
                 id={headingId}
                 {...props}
               >
@@ -493,11 +493,11 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           },
           // 수평 구분선(hr): 은은한 그레이 구분선
           hr: ({ node, ...props }) => (
-            <hr className="my-8 border-t border-slate-200" {...props} />
+            <hr className="my-8 border-t border-slate-200 dark:border-slate-800" {...props} />
           ),
-          // 볼드(strong): 선명한 본문 다크 텍스트
+          // 볼드(strong): 선명한 본문 텍스트
           strong: ({ node, ...props }) => (
-            <strong className="font-bold text-slate-900" {...props} />
+            <strong className="font-bold text-slate-900 dark:text-slate-50" {...props} />
           ),
           // 순서 없는 리스트(ul)
           ul: ({ node, ...props }) => (
@@ -505,7 +505,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           ),
           // 순서 있는 리스트(ol)
           ol: ({ node, ...props }) => (
-            <ol className="my-5 space-y-3 list-decimal pl-5 text-slate-800" {...props} />
+            <ol className="my-5 space-y-3 list-decimal pl-5 text-slate-800 dark:text-slate-200" {...props} />
           ),
           // 체크박스(input type=checkbox) 커스텀 렌더링
           input: ({ node, ...props }) => {
@@ -618,53 +618,48 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             // 일반 불릿
             return (
               <li
-                className="flex items-start text-slate-700 font-medium leading-relaxed gap-2 my-1"
+                className="flex items-start text-slate-700 dark:text-slate-300 font-medium leading-relaxed gap-2 my-1"
                 {...props}
               >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 text-blue-600 mt-2.5 shrink-0 mr-1" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400 mt-2.5 shrink-0 mr-1" />
                 <div className="flex-1">{children}</div>
               </li>
             );
           },
-          // 비교표(Table) 스타일 화이트 톤앤매너로 교체:
-          // 테이블 외곽선: border border-slate-200 rounded-xl overflow-hidden shadow-sm
+          // 비교표(Table) — 라이트/다크 모두 선명한 대비 확보
           table: ({ node, ...props }) => (
-            <div role="region" aria-label="가로로 스크롤할 수 있는 비교표" tabIndex={0} className="w-full my-5 overflow-x-auto overscroll-x-contain border border-slate-200 rounded-xl shadow-xs bg-white focus-visible:outline-2 focus-visible:outline-blue-500 sm:my-6">
+            <div role="region" aria-label="가로로 스크롤할 수 있는 비교표" tabIndex={0} className="w-full my-5 overflow-x-auto overscroll-x-contain border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs bg-white dark:bg-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500 sm:my-6">
               <table className="w-full min-w-[440px] text-[12px] sm:text-sm border-collapse text-left m-0" {...props} />
             </div>
           ),
           thead: ({ node, ...props }) => (
-            <thead className="bg-slate-100 border-b border-slate-200" {...props} />
+            <thead className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700" {...props} />
           ),
           tbody: ({ node, ...props }) => (
-            <tbody className="bg-white divide-y divide-slate-100" {...props} />
+            <tbody className="bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800" {...props} />
           ),
-          // 표 상단 캡션/제목: text-slate-900 font-bold text-base mb-3
           caption: ({ node, ...props }) => (
             <caption
-              className="text-slate-900 font-bold text-base mb-3 text-left caption-top px-1"
+              className="text-slate-900 dark:text-slate-100 font-bold text-base mb-3 text-left caption-top px-1"
               {...props}
             />
           ),
-          // 표 헤더(<th>): bg-slate-100 text-slate-900 font-semibold py-3 px-4 text-center border-b border-slate-200
           th: ({ node, ...props }) => (
             <th
-              className="bg-slate-100 text-slate-900 font-semibold py-2.5 px-2.5 sm:py-3 sm:px-4 text-center border-b border-slate-200 whitespace-nowrap tracking-tight"
+              className="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold py-2.5 px-2.5 sm:py-3 sm:px-4 text-center border-b border-slate-200 dark:border-slate-700 whitespace-nowrap tracking-tight"
               {...props}
             />
           ),
-          // 표 데이터 셀(<td>): bg-white text-slate-800 py-3 px-4 text-sm border-b border-slate-100 even:bg-slate-50/50
           td: ({ node, ...props }) => (
             <td
-              className="bg-white text-slate-800 py-2.5 px-2.5 sm:py-3 sm:px-4 text-[12px] sm:text-sm border-b border-slate-100 even:bg-slate-50/50 leading-relaxed"
+              className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 py-2.5 px-2.5 sm:py-3 sm:px-4 text-[12px] sm:text-sm border-b border-slate-100 dark:border-slate-800 leading-relaxed"
               {...props}
             />
           ),
-          // 표 행(tr): 호버 및 교차 배경색 지원
           tr: ({ node, ...props }) => (
-            <tr className="transition-colors hover:bg-slate-50/80 even:bg-slate-50/50" {...props} />
+            <tr className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/60" {...props} />
           ),
-          // 인용구(blockquote): 문맥에 맞는 콜아웃 박스 (YMYL 면책고지, 핵심 요약, 브로커 경고 등)
+          // 인용구(blockquote): 문맥에 맞는 콜아웃 박스 (라이트/다크 대응)
           blockquote: ({ node, children, ...props }) => {
             const text = extractNodeText(children);
             const isYmyl = text.includes("YMYL") || text.includes("면책 고지") || text.includes("법적 책임");
@@ -674,7 +669,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             if (isYmyl) {
               return (
                 <aside
-                  className="w-full bg-slate-50/95 border-l-4 border-slate-400 p-4 sm:p-4.5 rounded-r-xl my-6 text-slate-700 text-[13.5px] sm:text-[14px] shadow-2xs leading-relaxed"
+                  className="w-full bg-slate-50/95 dark:bg-slate-900 border-l-4 border-slate-400 dark:border-slate-600 p-4 sm:p-4.5 rounded-r-xl my-6 text-slate-700 dark:text-slate-300 text-[13.5px] sm:text-[14px] shadow-2xs leading-relaxed"
                   {...props}
                 >
                   {children}
@@ -685,7 +680,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             if (isSummary) {
               return (
                 <aside
-                  className="w-full bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-transparent border-l-4 border-blue-600 p-4 sm:p-5 rounded-r-xl my-6 text-slate-800 text-sm sm:text-[15px] shadow-2xs leading-relaxed"
+                  className="w-full bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-transparent dark:from-blue-950/50 dark:via-slate-900 dark:to-transparent border-l-4 border-blue-600 dark:border-sky-500 p-4 sm:p-5 rounded-r-xl my-6 text-slate-800 dark:text-slate-200 text-sm sm:text-[15px] shadow-2xs leading-relaxed"
                   {...props}
                 >
                   {children}
@@ -696,7 +691,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             if (isWarning) {
               return (
                 <aside
-                  className="w-full bg-amber-50/90 border-l-4 border-amber-500 p-4 sm:p-4.5 rounded-r-xl my-6 text-amber-950 text-sm shadow-2xs leading-relaxed"
+                  className="w-full bg-amber-50/90 dark:bg-amber-950/40 border-l-4 border-amber-500 p-4 sm:p-4.5 rounded-r-xl my-6 text-amber-950 dark:text-amber-200 text-sm shadow-2xs leading-relaxed"
                   {...props}
                 >
                   {children}
@@ -706,7 +701,7 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
 
             return (
               <aside
-                className="w-full bg-slate-50/80 border-l-4 border-blue-500 p-4 rounded-r-xl my-5 text-slate-800 text-sm shadow-2xs leading-relaxed"
+                className="w-full bg-slate-50/80 dark:bg-slate-900/90 border-l-4 border-blue-500 dark:border-sky-500 p-4 rounded-r-xl my-5 text-slate-800 dark:text-slate-200 text-sm shadow-2xs leading-relaxed"
                 {...props}
               >
                 {children}

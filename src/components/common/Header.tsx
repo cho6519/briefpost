@@ -9,15 +9,19 @@ export default function Header() {
         <div className="flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link href="/" className="inline-flex items-center gap-2.5 shrink-0" aria-label="BriefPost 홈">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-white font-editorial text-lg font-bold shadow-xs shadow-blue-600/20">
-                B
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xs shadow-blue-600/25">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 4h9a3 3 0 0 1 3 3v13l-6-3-6 3V7a3 3 0 0 1 0-3z" />
+                  <path d="M9.5 9h5" />
+                  <path d="M9.5 12.5h3.5" />
+                </svg>
               </span>
               <span className="flex flex-col leading-none">
                 <strong className="text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                   BriefPost
                 </strong>
                 <small className="text-[10px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
-                  소상공인 실무 블로그
+                  사업자·생활자 실무 블로그
                 </small>
               </span>
             </Link>

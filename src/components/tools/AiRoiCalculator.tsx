@@ -32,8 +32,8 @@ export default function AiRoiCalculator() {
   return (
     <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-2xs">
       <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-          AX PRODUCTIVITY CALCULATOR
+        <span className="text-[11px] font-extrabold tracking-wide text-indigo-700 dark:text-indigo-400">
+          업무 자동화 손익 계산
         </span>
         <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
           AI 업무 자동화 시간·비용 절감 계산기
@@ -121,7 +121,7 @@ export default function AiRoiCalculator() {
       </div>
 
       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-        * 영수증 분류, 세금계산서 대사, 리뷰 답글, 단골 안내 등 반복 작업 시간 기준으로 계산되며, 초기 세팅 기간(1~2주)을 감안해 보수적 절감률(40~60%) 적용을 권장합니다.
+        * 영수증 분류, 세금계산서 대사, 리뷰 답글, 단골 안내 등 반복 작업 시간 기준으로 계산돼요. 초기 세팅 기간(1~2주)을 감안해 절감률은 40~60%로 보수적으로 잡아 보세요.
       </p>
     </section>
   );

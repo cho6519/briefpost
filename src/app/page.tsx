@@ -50,24 +50,44 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   }
 
   const [latestListing, popularArticles, categoryResults] = await Promise.all([
-    getArticlesAsync({ page: 1, limit: 10, blogOnly: true }),
-    getPopularArticlesAsync(5),
+    getArticlesAsync({ page: 1, limit: 8, blogOnly: true }),
+    getPopularArticlesAsync(6),
     Promise.all(
       BLOG_CATEGORIES.map((cat) =>
-        getArticlesAsync({ limit: 3, category: cat.slug, blogOnly: true }).catch(() => ({
+        getArticlesAsync({ limit: 6, category: cat.slug, blogOnly: true }).catch(() => ({
           articles: [],
           total: 0,
           page: 1,
-          limit: 3,
+          limit: 6,
           totalPages: 1,
         }))
       )
     ),
   ]);
 
+  // 홈 전체에서 같은 글이 중복 노출되지 않도록 ID 추적
+  const usedIds = new Set<number>();
+
   const featuredLead = latestListing.articles[0];
-  const featuredSide = latestListing.articles.slice(1, 4);
-  const recentFeed = latestListing.articles.slice(4, 9);
+  if (featuredLead) usedIds.add(featuredLead.id);
+
+  const featuredSide = latestListing.articles
+    .filter((a) => !usedIds.has(a.id))
+    .slice(0, 3);
+  for (const a of featuredSide) usedIds.add(a.id);
+
+  const dedupedCategoryItems = BLOG_CATEGORIES.map((cat, index) => {
+    const raw = categoryResults[index]?.articles || [];
+    const targetCount = cat.slug === "subsidy" || cat.slug === "operations" ? 3 : 3;
+    const picked = raw.filter((a) => !usedIds.has(a.id)).slice(0, targetCount);
+    for (const a of picked) usedIds.add(a.id);
+    return picked;
+  });
+
+  const sidebarPopular = popularArticles
+    .filter((a) => !usedIds.has(a.id))
+    .slice(0, 4);
+
   const tags = getTagDictionary().slice(0, 8);
   const siteUrl = getSiteUrl();
 
@@ -77,7 +97,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     name: "BriefPost",
     url: siteUrl,
     description:
-      "1인 사업자·프리랜서·소상공인과 국민을 위한 세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그",
+      "1인 사업자·프리랜서·소상공인과 생활자를 위한 세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그",
     potentialAction: {
       "@type": "SearchAction",
       target: `${siteUrl}/blog?q={search_term_string}`,
@@ -86,62 +106,55 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   };
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 sm:space-y-11">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
 
-      {/* 1. 시즌 실무 브리핑 스트립 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 dark:border-slate-800 bg-blue-50/60 dark:bg-slate-900 px-4 py-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-2.5 text-slate-700 dark:text-slate-300">
-          <span className="rounded-md bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
-            BRIEFING
-          </span>
-          <span className="font-semibold">
-            2027년 1월 부가가치세 확정신고 대비 · 2026 정부지원금·복지(청년월세·부모급여·아동수당·장려금) · 최저임금 10,320원 반영
-          </span>
-        </div>
+      {/* 1. 간결한 시즌 안내 1줄 */}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-100 dark:border-slate-800 bg-blue-50/60 dark:bg-slate-900 px-3.5 sm:px-4 py-2 text-xs">
+        <p className="text-slate-700 dark:text-slate-300 font-medium truncate">
+          <span className="font-bold text-blue-700 dark:text-sky-400 mr-1.5">기준 안내</span>
+          2027년 1월 부가가치세 신고 · 2026 최저임금 10,320원 반영
+        </p>
         <Link href="/editorial-policy" className="font-bold text-blue-700 dark:text-sky-400 hover:underline shrink-0">
-          공식 출처·작성 기준 →
+          작성 기준 →
         </Link>
       </div>
 
-      {/* 2. 블로그 헤더 & 통합 검색 */}
-      <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-2xs space-y-6">
-        <div className="max-w-3xl space-y-3">
-          <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-slate-800 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-300">
-            BRIEFPOST PRACTICAL BLOG
-          </span>
-          <h1 className="font-editorial text-2xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.24] break-keep">
-            사업자와 생활자의 돈과 시간을 아끼는 정부지원금·실무 블로그
+      {/* 2. 간결한 히어로 (모바일 첫 화면에 대표 글이 걸리도록 밀도 조정) */}
+      <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8 shadow-2xs space-y-4">
+        <div className="max-w-3xl space-y-2.5">
+          <h1 className="font-editorial text-[22px] sm:text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.26] break-keep">
+            사업자와 생활자의 돈과 시간을 아끼는 실무 블로그
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
+          <p className="text-[13.5px] sm:text-[15.5px] text-slate-600 dark:text-slate-300 leading-relaxed break-keep">
             국세청·복지로·정부24·소진공·고용노동부 공고문을 먼저 읽어 보고, 실제 계산 예시와 함께 쉬운 말로 풀어 드려요.
           </p>
         </div>
 
-        <form action="/blog" role="search" className="flex max-w-2xl flex-col sm:flex-row gap-2.5">
-          <label htmlFor="home-blog-search" className="sr-only">블로그 글 검색</label>
+        {/* 데스크톱 헤더에 이미 검색창이 있으므로 모바일 전용 검색만 노출 */}
+        <form action="/blog" role="search" className="flex md:hidden gap-2 pt-0.5">
+          <label htmlFor="home-mobile-search" className="sr-only">블로그 글 검색</label>
           <input
-            id="home-blog-search"
+            id="home-mobile-search"
             type="search"
             name="q"
-            placeholder="검색어를 입력하세요 (예: 청년월세, 근로장려금, 전기요금 특별지원, 부가세 신고)"
-            className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-hidden"
+            placeholder="부가세, 대환대출, 주휴수당 검색"
+            className="flex-1 min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-hidden"
           />
           <button
             type="submit"
-            className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white hover:bg-blue-700 transition-colors cursor-pointer shrink-0 shadow-xs shadow-blue-600/20"
+            className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition-colors cursor-pointer shrink-0"
           >
-            글 찾기 →
+            검색
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">주요 실무 토픽</span>
-          {tags.map((t) => (
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {tags.map((t, idx) => (
             <Link
               key={t.slug}
               href={`/tag/${t.slug}`}
-              className="rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-sky-400 transition-colors"
+              className={`${idx >= 4 ? "hidden sm:inline-flex" : "inline-flex"} rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:text-sky-400 transition-colors`}
             >
               #{t.tag}
             </Link>
@@ -149,10 +162,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </section>
 
-      {/* 3. 비대칭 2컬럼 히어로: 좌(대표 가이드) / 우(핵심 글 + 계산기 허브) */}
+      {/* 3. 대표 가이드 + 최신 글 3선 + 계산기 6종 */}
       {featuredLead && (
         <section
-          aria-label="주요 실무 가이드 및 계산기"
+          aria-label="대표 글과 실무 계산기"
           className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.9fr)] gap-6 items-start"
         >
           <BlogCard article={featuredLead} variant="featured" priority />
@@ -160,16 +173,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <div className="space-y-5">
             <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-2xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-sky-400">
-                    ESSENTIAL GUIDES
-                  </p>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                    꼭 챙겨야 할 핵심 글
-                  </h2>
-                </div>
-                <Link href="/blog" className="text-xs font-bold text-slate-500 hover:text-blue-600">
-                  전체 →
+                <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                  최근 올라온 글
+                </h2>
+                <Link href="/blog" className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400">
+                  전체 보기 →
                 </Link>
               </div>
               <div>
@@ -181,14 +189,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
             <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-2xs">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  실전 시뮬레이터 6종
+                <h2 className="text-xs font-extrabold tracking-wide text-emerald-700 dark:text-emerald-400">
+                  무료 실무 계산기 6종
                 </h2>
                 <Link href="/tools" className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline">
                   모두 열기 →
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {BUSINESS_TOOLS.map((tool) => (
                   <Link
                     key={tool.slug}
@@ -209,83 +217,71 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       <AdUnit placement="home" format="horizontal" />
 
-      {/* 4. 5대 핵심 분야별 블로그 아카이브 */}
-      <section aria-label="분야별 블로그 글" className="space-y-10 pt-4 border-t border-slate-200 dark:border-slate-800">
-        {BLOG_CATEGORIES.map((cat, index) => {
-          const items = categoryResults[index]?.articles || [];
-          if (!items.length) return null;
-          return (
-            <div key={cat.slug} className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {cat.eyebrow}
-                  </p>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                    {cat.name}
-                  </h2>
+      {/* 4. 5대 분야별 글 — 그리드형과 리스트형을 번갈아 배치해 썸네일 피로감 완화 */}
+      <section aria-label="분야별 블로그 글" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="space-y-10 min-w-0">
+          {BLOG_CATEGORIES.map((cat, index) => {
+            const items = dedupedCategoryItems[index] || [];
+            if (!items.length) return null;
+            const useListStyle = cat.slug === "subsidy" || cat.slug === "operations";
+
+            return (
+              <div key={cat.slug} className="space-y-4">
+                <div className="flex items-end justify-between gap-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`inline-block h-2.5 w-2.5 rounded-full`} style={{ backgroundColor: cat.accentColor }} aria-hidden="true" />
+                    <h2 className="font-editorial text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                      {cat.name}
+                    </h2>
+                  </div>
+                  <Link
+                    href={`/category/${cat.slug}`}
+                    className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0"
+                  >
+                    {cat.shortName} 더보기 →
+                  </Link>
                 </div>
-                <Link
-                  href={`/category/${cat.slug}`}
-                  className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0"
-                >
-                  {cat.shortName} 전체 보기 →
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {items.map((article) => (
-                  <BlogCard key={article.id} article={article} variant="grid" />
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </section>
 
-      {/* 5. 최신 블로그 피드 + 사이드바 */}
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-8 items-start pt-6 border-t border-slate-200 dark:border-slate-800">
-        <div className="space-y-4 min-w-0">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                LATEST POSTS
-              </p>
-              <h2 className="font-editorial text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                최근 올라온 실무 가이드
-              </h2>
-            </div>
-            <Link href="/blog" className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0">
-              전체 글 보기 →
-            </Link>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 sm:px-6 divide-y divide-slate-100 dark:divide-slate-800 shadow-2xs">
-            {recentFeed.map((article) => (
-              <BlogCard key={article.id} article={article} variant="row" />
-            ))}
-          </div>
+                {useListStyle ? (
+                  <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 sm:px-6 divide-y divide-slate-100 dark:divide-slate-800 shadow-2xs">
+                    {items.map((article) => (
+                      <BlogCard key={article.id} article={article} variant="row" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    {items.map((article) => (
+                      <BlogCard key={article.id} article={article} variant="grid" />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24">
-          <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-2xs">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              분야별 대표 가이드
-            </h2>
-            {popularArticles.map((article) => (
-              <BlogCard key={article.id} article={article} variant="compact" />
-            ))}
-          </section>
+          {sidebarPopular.length > 0 && (
+            <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2 shadow-2xs">
+              <h2 className="text-xs font-extrabold tracking-wide text-slate-500 dark:text-slate-400">
+                함께 보면 좋은 글
+              </h2>
+              {sidebarPopular.map((article) => (
+                <BlogCard key={article.id} article={article} variant="compact" />
+              ))}
+            </section>
+          )}
 
           <section className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-2xs">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              작성 및 출처 기준
+            <h2 className="text-xs font-extrabold tracking-wide text-slate-500 dark:text-slate-400">
+              작성·출처 기준
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
-              BriefPost의 모든 글은 세법·고시·기관 원문 대조를 거쳐 작성되며, 제도 개편 시 기준일과 수치를 함께 갱신합니다.
+              BriefPost의 모든 글은 세법·고시·기관 원문을 대조해 작성하고, 제도가 바뀌면 기준일과 수치를 함께 갱신해요.
             </p>
             <div className="flex flex-wrap gap-3 text-xs font-bold">
               <Link href="/editorial-policy" className="text-blue-600 dark:text-sky-400 hover:underline">
-                작성 원칙 보기 →
+                작성 기준 보기 →
               </Link>
               <Link href="/about" className="text-slate-600 dark:text-slate-300 hover:underline">
                 블로그 소개

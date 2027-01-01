@@ -11,16 +11,20 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-200 dark:border-slate-800">
           <div className="space-y-3 md:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white font-editorial text-base font-bold">
-                B
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 4h9a3 3 0 0 1 3 3v13l-6-3-6 3V7a3 3 0 0 1 0-3z" />
+                  <path d="M9.5 9h5" />
+                  <path d="M9.5 12.5h3.5" />
+                </svg>
               </span>
               <strong className="text-base font-extrabold text-slate-900 dark:text-slate-100">BriefPost</strong>
             </Link>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed break-keep">
-              1인 사업자·프리랜서·소상공인·생활자를 위한 세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그입니다.
+              1인 사업자·프리랜서·소상공인·생활자를 위한 세무, 정부지원금·바우처, 정책금융, 노무·사회보험, AI 경영 자동화 실무 블로그예요.
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-500">
-              모든 글은 법령·기관 원문 공고 기준을 대조하여 정리합니다.
+              모든 글은 법령·기관 원문 공고 기준을 대조해 정리해요.
             </p>
           </div>
 
