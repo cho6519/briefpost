@@ -24,3 +24,11 @@
 - `src/agents/contentWriter.ts`: 간결한 H2 소제목·확인된 수치 작성 지침 및 외부 가짜 이미지 금지.
 - `src/agents/seoEditor.ts`: 깨진 이미지 마크다운·비공식 외부 이미지 URL 포함 시 `REVISE` 반려.
 - 렌더링 보증: `src/app/blog/[slug]/page.tsx`가 위 1·2·3·4번 요소를 모든 발행 글에 자동 삽입하므로 DB 본문에 이미지를 억지로 박지 않아도 일관되게 유지돼요.
+
+## 4. 본문 목록·안내 박스 가독성 규칙
+- **불릿 기호와 텍스트 한 줄 정렬**: 느슨한 마크다운 목록(항목 사이 빈 줄)에서 `<li>` 내부가 `<p>`로 감싸져도 기호와 첫 줄 텍스트가 위아래로 갈라지지 않도록 항상 같은 높이에 나란히 배치해요.
+  - `src/app/globals.css`: `.article-content li p`, `aside p`, `blockquote p`의 `margin-block`을 `0`으로 초기화하고, 번호 목록(`ol > li`)은 `display: list-item` 유지 + 파란 점 기호 숨김 처리.
+  - `src/components/article/MarkdownRenderer.tsx`: 일반 불릿은 `gap-2.5 my-1.5` + `mt-[0.65em] shrink-0`, 모든 `li` 텍스트 래퍼(일반 불릿·체크리스트·카드형)는 `min-w-0 [&>p]:m-0` 적용.
+- **정보 이용 안내 박스**: 파란 세로 막대(`border-l-4 border-blue-500`) 대신 둥근 슬레이트 테두리 카드 + 원형 `i` 아이콘(SVG)을 쓰고, 본문은 **`정보 이용 안내:` 이 글은 …**처럼 콜론(`:`)을 포함한 볼드 라벨로 시작해요.
+  - `src/agents/contentWriter.ts`·`src/agents/seoEditor.ts`의 기본 안내 문구도 `> **정보 이용 안내:** 이 글은 ...` 한 줄 형식으로 고정해요.
+- **출처 링크 점검**: 공식 출처 URL은 `https://www.korea.kr/...`처럼 도메인이 온전한 전체 주소만 넣어요(`https:///` 같은 빈 호스트 금지).

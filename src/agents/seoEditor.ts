@@ -302,8 +302,7 @@ ${JSON.stringify(existingArticles.slice(0, 8), null, 2)}
       if (!finalMarkdown.includes("정보 이용 안내") && !finalMarkdown.includes("면책 고지")) {
         const disclaimerMarkdown = [
           "",
-          "> **참고 안내**",
-          `> 이 글은 실무 참고용으로 알기 쉽게 정리한 내용이에요. 제도와 조건은 수시로 바뀔 수 있으니 실제 신청이나 신고 전에는 공식 원문과 담당 기관의 최신 공고를 한 번 더 확인해 주세요.`,
+          "> **정보 이용 안내:** 이 글은 실무 참고용으로 알기 쉽게 정리한 내용이에요. 제도와 조건은 수시로 바뀔 수 있으니 실제 신청이나 신고 전에는 공식 원문과 담당 기관의 최신 공고를 한 번 더 확인해 주세요.",
         ].join("\n");
         finalMarkdown += disclaimerMarkdown;
       }

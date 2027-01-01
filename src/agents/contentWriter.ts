@@ -196,9 +196,9 @@ ${revisionFeedback!.map((fb, idx) => `${idx + 1}. ${fb}`).join("\n")}
       };
 
       // YMYL 면책 조항 안전장치 (결론에 누락 시 자동 보완)
-      const ymylNotice = `\n\n> **참고 안내**\n> 이 글은 일반적인 정보 참고용으로 정리했어요. 지원 조건이나 세법, 신청 일정은 수시로 바뀔 수 있으니 신청·계약 전에는 연결된 공식 원문과 담당 기관의 최신 공고를 꼭 한 번 더 확인해 주세요.`;
+      const ymylNotice = `\n\n> **정보 이용 안내:** 이 글은 일반적인 정보 참고용으로 정리했어요. 지원 조건이나 세법, 신청 일정은 수시로 바뀔 수 있으니 신청·계약 전에는 연결된 공식 원문과 담당 기관의 최신 공고를 꼭 한 번 더 확인해 주세요.`;
       let finalConclusion = parsed.draft.conclusion || "";
-      if (!finalConclusion.includes("면책 고지") && !finalConclusion.includes("YMYL")) {
+      if (!finalConclusion.includes("정보 이용 안내") && !finalConclusion.includes("면책 고지") && !finalConclusion.includes("YMYL")) {
         finalConclusion += ymylNotice;
       }
 

@@ -39,6 +39,29 @@ body {
   margin-block: 1.3em;
 }
 
+.article-content li p,
+.article-content aside p,
+.article-content blockquote p {
+  margin-block: 0;
+}
+
+.article-content li p + p {
+  margin-top: 0.45em;
+}
+
+.article-content aside p + p,
+.article-content blockquote p + p {
+  margin-top: 0.65em;
+}
+
+.article-content ol > li {
+  display: list-item;
+}
+
+.article-content ol > li > span.rounded-full {
+  display: none;
+}
+
 .article-content h2 {
   margin: 2.3em 0 0.85em;
   padding-top: 0.8em;

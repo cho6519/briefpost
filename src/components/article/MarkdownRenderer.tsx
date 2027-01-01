@@ -288,7 +288,7 @@ function InteractiveTaskItem({ children, defaultChecked }: { children: React.Rea
       >
         ✓
       </span>
-      <div className="flex-1 min-w-0 flex flex-col gap-1">{children}</div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1 [&>p]:m-0">{children}</div>
       {isChecked && (
         <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/90 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0 self-start mt-0.5 animate-in fade-in">
           적합 확인
@@ -530,25 +530,25 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             // 1. 단계별 신청 절차 3줄 포맷
             if (text.startsWith("소요 기간:") || text.includes("소요 기간:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-100/90 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/40 border border-indigo-100/90 dark:border-indigo-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-600 text-white text-xs font-bold shrink-0 mt-0.5">⏱️</span>
-                  <div className="flex-1 font-medium">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("준비물 및 서류:") || text.includes("준비물 및 서류:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-blue-50/50 border border-blue-100/90 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/40 border border-blue-100/90 dark:border-blue-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold shrink-0 mt-0.5">📑</span>
-                  <div className="flex-1 font-medium">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("자주 하는 실수:") || text.includes("자주 하는 실수:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/80 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-rose-600 text-white text-xs font-bold shrink-0 mt-0.5">⚠️</span>
-                  <div className="flex-1 font-medium text-rose-950">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium text-rose-950 dark:text-rose-200 [&>p]:m-0">{children}</div>
                 </li>
               );
             }
@@ -556,25 +556,25 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             // 2. 탈락·부결 방지 3단 구조
             if (text.startsWith("왜 문제가 되는가:") || text.includes("왜 문제가 되는가:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-600 text-white text-xs font-bold shrink-0 mt-0.5">🚨</span>
-                  <div className="flex-1 font-medium text-amber-950">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium text-amber-950 dark:text-amber-200 [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("신청 전 확인법:") || text.includes("신청 전 확인법:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-sky-600 text-white text-xs font-bold shrink-0 mt-0.5">🔍</span>
-                  <div className="flex-1 font-medium text-sky-950">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium text-sky-950 dark:text-sky-200 [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("이미 걸렸다면 대응책:") || text.includes("이미 걸렸다면 대응책:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 my-1.5 shadow-2xs" {...props}>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 my-1.5 shadow-2xs" {...props}>
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-600 text-white text-xs font-bold shrink-0 mt-0.5">🛡️</span>
-                  <div className="flex-1 font-medium text-emerald-950">{children}</div>
+                  <div className="flex-1 min-w-0 font-medium text-emerald-950 dark:text-emerald-200 [&>p]:m-0">{children}</div>
                 </li>
               );
             }
@@ -582,9 +582,9 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             // 3. 자가진단 결격 시 대처법 (💡 대처법:)
             if (text.startsWith("대처법:") || text.includes("대처법:") || text.includes("💡 대처법")) {
               return (
-                <li className="flex items-start text-amber-950 text-[14px] sm:text-[14.5px] leading-relaxed gap-2 p-2 rounded-lg bg-amber-50/90 border border-amber-200/70 my-1 shadow-2xs" {...props}>
+                <li className="flex items-start text-amber-950 dark:text-amber-200 text-[14px] sm:text-[14.5px] leading-relaxed gap-2 p-2 rounded-lg bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/60 my-1 shadow-2xs" {...props}>
                   <span className="text-amber-600 text-sm font-bold shrink-0">💡</span>
-                  <div className="flex-1 font-normal">{children}</div>
+                  <div className="flex-1 min-w-0 font-normal [&>p]:m-0">{children}</div>
                 </li>
               );
             }
@@ -592,37 +592,37 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
             // 4. 가상 시뮬레이션 카드 속성 (신청 가능성, 추천 자금, 주의사항)
             if (text.startsWith("신청 가능성:") || text.includes("신청 가능성:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 my-1 shadow-2xs" {...props}>
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold shrink-0 mt-0.5">평가</span>
-                  <div className="flex-1 font-medium">{children}</div>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 my-1 shadow-2xs" {...props}>
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 text-xs font-bold shrink-0 mt-0.5">평가</span>
+                  <div className="flex-1 min-w-0 font-medium [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("추천 자금:") || text.includes("추천 자금:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 my-1 shadow-2xs" {...props}>
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0 mt-0.5">추천</span>
-                  <div className="flex-1 font-medium">{children}</div>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 my-1 shadow-2xs" {...props}>
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold shrink-0 mt-0.5">추천</span>
+                  <div className="flex-1 min-w-0 font-medium [&>p]:m-0">{children}</div>
                 </li>
               );
             }
             if (text.startsWith("주의사항:") || text.startsWith("핵심 주의사항:") || text.includes("주의사항:")) {
               return (
-                <li className="flex items-start text-slate-800 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 my-1 shadow-2xs" {...props}>
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-bold shrink-0 mt-0.5">주의</span>
-                  <div className="flex-1 font-medium">{children}</div>
+                <li className="flex items-start text-slate-800 dark:text-slate-200 text-[15px] sm:text-[15.5px] leading-relaxed gap-2.5 p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 my-1 shadow-2xs" {...props}>
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 text-xs font-bold shrink-0 mt-0.5">주의</span>
+                  <div className="flex-1 min-w-0 font-medium [&>p]:m-0">{children}</div>
                 </li>
               );
             }
 
-            // 일반 불릿
+            // 일반 불릿: 기호와 텍스트 첫 줄이 항상 같은 높이에 나란히 오도록 정렬
             return (
               <li
-                className="flex items-start text-slate-700 dark:text-slate-300 font-medium leading-relaxed gap-2 my-1"
+                className="flex items-start text-slate-700 dark:text-slate-300 font-medium leading-relaxed gap-2.5 my-1.5"
                 {...props}
               >
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400 mt-2.5 shrink-0 mr-1" />
-                <div className="flex-1">{children}</div>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400 mt-[0.65em] shrink-0" aria-hidden="true" />
+                <div className="flex-1 min-w-0 [&>p]:m-0">{children}</div>
               </li>
             );
           },
@@ -661,18 +661,64 @@ export default function MarkdownRenderer({ content, className = "" }: MarkdownRe
           ),
           // 인용구(blockquote): 문맥에 맞는 콜아웃 박스 (라이트/다크 대응)
           blockquote: ({ node, children, ...props }) => {
-            const text = extractNodeText(children);
-            const isYmyl = text.includes("YMYL") || text.includes("면책 고지") || text.includes("법적 책임");
+            const text = extractNodeText(children).trim();
+            const isYmyl =
+              text.includes("YMYL") ||
+              text.includes("면책 고지") ||
+              text.includes("법적 책임") ||
+              text.includes("정보 이용 안내") ||
+              text.includes("정보이용안내") ||
+              text.includes("참고 안내") ||
+              text.includes("일반적인 정보 참고용") ||
+              text.includes("일반적인 정보 제공");
             const isSummary = text.includes("핵심 지원 요약") || text.includes("핵심 요약") || text.includes("지원 요약");
             const isWarning = text.includes("브로커") || text.includes("사기") || text.includes("주의");
 
             if (isYmyl) {
+              const normalizedNotice = text.replace(/\s+/g, " ").trim();
+              const noticeMatch = normalizedNotice.match(
+                /^\[?(정보\s*이용\s*안내|참고\s*안내|안내\s*및\s*법적\s*면책\s*고지|안내\s*및\s*면책\s*고지|법적\s*면책\s*고지|면책\s*고지)\]?\s*:?\s*(.+)$/
+              );
+              const noticeLabel = noticeMatch
+                ? noticeMatch[1].replace(/\s+/g, " ").trim()
+                : null;
+              const noticeBody = noticeMatch ? noticeMatch[2].trim() : null;
+
               return (
                 <aside
-                  className="w-full bg-slate-50/95 dark:bg-slate-900 border-l-4 border-slate-400 dark:border-slate-600 p-4 sm:p-4.5 rounded-r-xl my-6 text-slate-700 dark:text-slate-300 text-[13.5px] sm:text-[14px] shadow-2xs leading-relaxed"
+                  aria-label={noticeLabel || "정보 이용 안내"}
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-900/80 px-4 py-3.5 my-6 text-slate-600 dark:text-slate-300 text-[13.5px] sm:text-[14px] leading-relaxed"
                   {...props}
                 >
-                  {children}
+                  <div className="flex items-start gap-2.5">
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                      className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-[3.5px]"
+                    >
+                      <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" />
+                      <path
+                        d="M10 9.25V13.75"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="10" cy="6.5" r="0.95" fill="currentColor" />
+                    </svg>
+                    <div className="flex-1 min-w-0 break-keep [&>p]:m-0">
+                      {noticeLabel && noticeBody ? (
+                        <p className="m-0">
+                          <strong className="font-semibold text-slate-800 dark:text-slate-100">
+                            {noticeLabel}:
+                          </strong>{" "}
+                          {noticeBody}
+                        </p>
+                      ) : (
+                        children
+                      )}
+                    </div>
+                  </div>
                 </aside>
               );
             }
