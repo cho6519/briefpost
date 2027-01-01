@@ -7,3 +7,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## BriefPost 콘텐츠·시각 자료 규칙
+
+- **문체**: 모든 글과 UI 카피는 `docs/voice.md`의 해요체 기준을 따르고, 발행 전 `src/lib/humanizeGuard.ts`(`score <= 2.0`, 금지 표현·말투 혼용 0건)를 통과해야 합니다.
+- **본문 이미지·시각 자료**: 모든 발행 글은 `docs/visual-policy.md`를 따릅니다.
+  1. 대표 썸네일(`/api/thumb?slug=...`)
+  2. 글별 실제 수치·H2 흐름을 자동 시각화하는 `EditorialInfographic`
+  3. 본문 중간 주제 매칭 실사 1장 + `alt`·캡션(`ArticleInlinePhoto`, `public/images/posts/`)
+  4. 관련 계산기가 있는 글은 실제 라이브 계산기 캡처 1장(`public/images/captures/tool-*.png`)
+- **이미지 금지 사항**: 본문 마크다운에 출처 불명의 외부 이미지 URL, 깨진 `![](...)`, 가짜 캡처, 허위 수치 이미지를 넣지 않습니다.
+- **발행 리듬·비중복**: 애드센스 재심사 안정화 기간에는 `docs/seed-keywords-queue.json`의 비중복 키워드로 월·수·금 07:00 KST(주 3편, 1회 1편)만 발행합니다. 기존 글과 겹치는 지원금 공고는 새 글 대신 대표 글에 섹션을 덧붙여 갱신합니다.

@@ -50,6 +50,21 @@ export class SeoEditorAgent {
         timestamp: new Date().toISOString(),
       };
     }
+
+    // 시각 자료 규칙(docs/visual-policy.md): 깨진 이미지 마크다운·출처 불명 외부 이미지 차단
+    const imageMatches = Array.from(fullDraftText.matchAll(/!\[[^\]]*\]\(([^)]*)\)/g));
+    const hasInvalidImage = imageMatches.some((m) => {
+      const url = (m[1] || "").trim();
+      return !url || (!url.startsWith("/images/") && !url.startsWith("/api/thumb"));
+    });
+    if (hasInvalidImage) {
+      return {
+        status: "REVISE",
+        reviewScore: 70,
+        reviewFeedback: ["본문에 깨진 이미지 마크다운 또는 외부 이미지 URL이 포함되어 있습니다. 본문 시각 자료는 페이지가 자동으로 배치하므로 임의 이미지 문법을 제거하세요 (docs/visual-policy.md)."],
+        timestamp: new Date().toISOString(),
+      };
+    }
     if (
       /완벽\s*가이드|완벽\s*정리|핵심\s*가이드|실무\s*가이드|신청\s*가이드|필독\s*가이드|30초\s*컷|3분\s*컷|총정리|꿀팁|A\s*to\s*Z|무조건|^\[[^\]]+소식\]/i.test(draft.draftTitle) ||
       /\[30초\s*컷\]/.test(fullDraftText)
