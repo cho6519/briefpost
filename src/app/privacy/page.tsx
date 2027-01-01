@@ -105,8 +105,8 @@ export default function PrivacyPage() {
             5. 개인정보 보호책임자 및 문의처
           </h2>
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4 text-xs sm:text-sm space-y-1 text-slate-600 dark:text-slate-300">
-            <p>• <strong>담당 부서:</strong> BriefPost 운영·편집팀</p>
-            <p>• <strong>개인정보 보호책임자:</strong> 운영 책임자</p>
+            <p>• <strong>담당 부서:</strong> BriefPost 편집팀</p>
+            <p>• <strong>개인정보 보호책임자:</strong> BriefPost 편집팀 (운영 책임자)</p>
             <p>• <strong>이메일 문의:</strong> contact.briefpost@gmail.com</p>
           </div>
         </section>

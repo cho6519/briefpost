@@ -223,6 +223,16 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
         url: `${siteUrl}/favicon.ico`,
       },
     },
+    author: {
+      "@type": "Organization",
+      name: "BriefPost 편집팀",
+      url: `${siteUrl}/about`,
+    },
+    editor: {
+      "@type": "Organization",
+      name: "BriefPost 편집팀",
+      url: `${siteUrl}/editorial-policy`,
+    },
   };
 
   const breadcrumbJsonLd = {
@@ -299,6 +309,10 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
+            <Link href="/about" className="font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-sky-400 hover:underline">
+              BriefPost 편집팀
+            </Link>
+            <span>·</span>
             <time dateTime={article.createdAt || article.updatedAt}>작성 {formattedPublished}</time>
             {formattedUpdated !== formattedPublished && (
               <>
@@ -379,9 +393,24 @@ export default async function BlogPostDetailPage({ params }: BlogPostPageProps) 
 
           {faqList.length > 0 && <FAQSection faqItems={faqList} />}
 
-          <aside className="rounded-xl border-l-4 border-blue-600 dark:border-sky-600 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            <strong className="block text-slate-900 dark:text-slate-100 mb-1">안내 및 참고 기준</strong>
-            {resolvedCategory.ymylNotice}
+          <aside className="rounded-xl border-l-4 border-blue-600 dark:border-sky-600 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-3">
+            <div>
+              <strong className="block text-slate-900 dark:text-slate-100 mb-1">안내 및 참고 기준</strong>
+              {resolvedCategory.ymylNotice}
+            </div>
+            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                작성·검수: <strong className="text-slate-700 dark:text-slate-200">BriefPost 편집팀</strong> · 공식 공고·법령 원문 대조 기준
+              </span>
+              <div className="flex items-center gap-3">
+                <Link href="/editorial-policy" className="font-semibold text-blue-600 dark:text-sky-400 hover:underline">
+                  작성 기준
+                </Link>
+                <Link href="/contact" className="font-semibold text-slate-600 dark:text-slate-300 hover:underline">
+                  개정·오류 제보
+                </Link>
+              </div>
+            </div>
           </aside>
 
           <div className="flex flex-wrap items-center gap-2 pt-2">

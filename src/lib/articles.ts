@@ -133,7 +133,7 @@ export function getArticles(options: GetArticlesOptions = {}): PaginatedArticles
   let total = 0;
   let articles: Article[] = [];
 
-  const clauses = ["status = 'PUBLISHED'", "LENGTH(content) >= 1500"];
+  const clauses = ["status = 'PUBLISHED'", "LENGTH(content) >= 1000"];
   const params: Array<string | number> = [];
   if (category && category !== "all") {
     const aliases = getCategoryAliases(category);
@@ -239,7 +239,7 @@ export function getRelatedArticles(currentSlug: string, category: string, limit:
   // 1. 같은 카테고리 내 현재 기사를 제외한 최신 기사 조회 (PUBLISHED 및 고품질 필터링)
   const stmt = db.prepare(`
     SELECT * FROM articles 
-    WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND category = ? AND slug != ? 
+    WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1000 AND category = ? AND slug != ? 
     ORDER BY createdAt DESC, id DESC 
     LIMIT ?
   `);
@@ -252,7 +252,7 @@ export function getRelatedArticles(currentSlug: string, category: string, limit:
     const placeholders = existingSlugs.map(() => "?").join(",");
     const fallbackStmt = db.prepare(`
       SELECT * FROM articles 
-      WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND slug NOT IN (${placeholders})
+      WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1000 AND slug NOT IN (${placeholders})
       ORDER BY createdAt DESC, id DESC 
       LIMIT ?
     `);
@@ -642,7 +642,7 @@ export function getAllArticleSlugs(): { slug: string; updatedAt: string }[] {
   const stmt = db.prepare(`
     SELECT slug, updatedAt FROM articles 
     WHERE status = 'PUBLISHED'
-      AND LENGTH(content) >= 1500
+      AND LENGTH(content) >= 1000
       AND slug != 'subsidy-welfare' 
       AND slug NOT LIKE '%opinion%' 
       AND slug NOT LIKE '%column%'
@@ -848,7 +848,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 SELECT COUNT(*)::int as count 
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `
@@ -857,7 +857,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 SELECT COUNT(*)::int as count 
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (category = ANY(${aliases}) OR title ILIKE ANY(${subsidyTitlePatterns}))
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `
@@ -865,7 +865,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 SELECT COUNT(*)::int as count 
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND category = ANY(${aliases})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `;
@@ -881,7 +881,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   created_at as "createdAt", updated_at as "updatedAt"
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (category = ANY(${aliases}) OR title ILIKE '%스마트상점%' OR title ILIKE '%키오스크%' OR title ILIKE '%AI%' OR title ILIKE '%ICT%' OR title ILIKE '%디지털%')
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
@@ -898,7 +898,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   created_at as "createdAt", updated_at as "updatedAt"
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (category = ANY(${aliases}) OR title ILIKE ANY(${subsidyTitlePatterns}))
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
@@ -914,7 +914,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   created_at as "createdAt", updated_at as "updatedAt"
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND category = ANY(${aliases})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
@@ -927,7 +927,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 SELECT COUNT(*)::int as count 
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND category = ANY(${allowed})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `
@@ -935,7 +935,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                 SELECT COUNT(*)::int as count 
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
               `;
           total = countRes[0]?.count || 0;
@@ -950,7 +950,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   created_at as "createdAt", updated_at as "updatedAt"
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND category = ANY(${allowed})
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
@@ -966,7 +966,7 @@ export async function getArticlesAsync(options: GetArticlesOptions = {}): Promis
                   created_at as "createdAt", updated_at as "updatedAt"
                 FROM articles 
                 WHERE status = 'PUBLISHED'
-                  AND LENGTH(content) >= 1500
+                  AND LENGTH(content) >= 1000
                   AND (${searchPattern}::text IS NULL OR title ILIKE ${searchPattern} OR COALESCE(summary, '') ILIKE ${searchPattern} OR content ILIKE ${searchPattern})
                 ORDER BY created_at DESC, id DESC 
                 LIMIT ${limit} OFFSET ${offset}
@@ -1066,7 +1066,7 @@ export async function getRelatedArticlesAsync(
             highlight_badge as "highlightBadge", card_title,
             created_at as "createdAt", updated_at as "updatedAt"
           FROM articles 
-          WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND category = ${category} AND slug != ${currentSlug}
+          WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1000 AND category = ${category} AND slug != ${currentSlug}
           ORDER BY created_at DESC, id DESC 
           LIMIT ${limit}
         `) as unknown as Article[];
@@ -1083,7 +1083,7 @@ export async function getRelatedArticlesAsync(
               highlight_badge as "highlightBadge", card_title,
               created_at as "createdAt", updated_at as "updatedAt"
             FROM articles 
-            WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1500 AND NOT (slug = ANY(${excludedSlugs}))
+            WHERE status = 'PUBLISHED' AND LENGTH(content) >= 1000 AND NOT (slug = ANY(${excludedSlugs}))
             ORDER BY created_at DESC, id DESC 
             LIMIT ${needed}
           `) as unknown as Article[];
@@ -1149,7 +1149,7 @@ export async function getAllArticleSlugsAsync(blogOnly = false): Promise<{ slug:
               SELECT slug, updated_at as "updatedAt" 
               FROM articles 
               WHERE status = 'PUBLISHED'
-                AND LENGTH(content) >= 1500
+                AND LENGTH(content) >= 1000
                 AND category = ANY(${allowed})
                 AND slug != 'subsidy-welfare' 
                 AND slug NOT LIKE '%opinion%' 
@@ -1164,7 +1164,7 @@ export async function getAllArticleSlugsAsync(blogOnly = false): Promise<{ slug:
               SELECT slug, updated_at as "updatedAt" 
               FROM articles 
               WHERE status = 'PUBLISHED'
-                AND LENGTH(content) >= 1500
+                AND LENGTH(content) >= 1000
                 AND slug != 'subsidy-welfare' 
                 AND slug NOT LIKE '%opinion%' 
                 AND slug NOT LIKE '%column%'

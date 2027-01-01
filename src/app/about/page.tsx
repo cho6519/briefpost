@@ -50,10 +50,25 @@ export default function AboutPage() {
 
       <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
         <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-          2. 사이트 정보 및 정정 문의
+          2. 편집팀 운영 방식과 투명성 원칙
+        </h2>
+        <div className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p>
+            BriefPost의 모든 글은 <strong>BriefPost 편집팀</strong>이 국세청 홈택스, 복지로, 정부24, 소상공인24, 고용노동부, 국가법령정보센터 같은 1차 공식 원문과 대조해 작성·수정해요.
+          </p>
+          <p>
+            자료 정리와 문장 다듬기 과정에서 자동화·AI 도구를 보조적으로 활용할 수는 있지만, 금액·세율·기한·예외 조건 같은 핵심 수치는 공식 원문 기준으로 다시 확인하고, 오류가 제보되면 영업일 기준 48시간 안에 고쳐요.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+        <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+          3. 사이트 정보 및 정정 문의
         </h2>
         <div className="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>• <strong>블로그명:</strong> BriefPost (브리프포스트)</p>
+          <p>• <strong>운영·편집:</strong> BriefPost 편집팀</p>
           <p>• <strong>공식 도메인:</strong> https://briefpost.kr</p>
           <p>• <strong>문의 및 정정 제보:</strong> contact.briefpost@gmail.com</p>
           <p>• <strong>면책 안내:</strong> 모든 글과 계산기 결과는 일반 실무 참고용이에요. 개별 세금·법률·대출 판단은 주관 기관 공식 공고와 전문가 확인을 먼저 거쳐 주세요.</p>
