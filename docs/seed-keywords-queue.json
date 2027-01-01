@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "generatedAt": "2027-01-01",
+  "baselinePublishedCount": 63,
+  "recommendedCadence": "주 3편 · 월/수/금 07:00 KST (UTC 일/화/목 22:00)",
+  "queue": [
+    { "priority": 1, "week": 1, "publishAtKst": "2027-01-04T07:00:00+09:00", "category": "tax", "categoryName": "세무·절세 실무", "seed_keyword": "애드센스 해외결제 부가세 영세율 신고", "title": "해외결제·애드센스·외화 수익 부가가치세 영세율 신고 방법", "toolSlug": null, "status": "scheduled" },
+    { "priority": 2, "week": 1, "publishAtKst": "2027-01-06T07:00:00+09:00", "category": "tax", "categoryName": "세무·절세 실무", "seed_keyword": "간이과세자 일반과세자 전환 재고매입세액", "title": "간이과세자에서 일반과세자로 바뀔 때 재고매입세액 공제 기준", "toolSlug": "vat-estimator", "status": "scheduled" },
+    { "priority": 3, "week": 1, "publishAtKst": "2027-01-08T07:00:00+09:00", "category": "digital-work", "categoryName": "AI·디지털 경영 자동화", "seed_keyword": "1인 기업 AI 구독료 ROI 계산", "title": "AI 도구 월 구독료, 몇 시간 아껴야 본전일까", "toolSlug": "ai-roi-calculator", "status": "scheduled" },
+    { "priority": 4, "week": 2, "category": "finance", "categoryName": "사업자 금융·정책자금", "seed_keyword": "사업자 대출 중도상환수수료", "title": "사업자 대출 중도상환수수료 계산과 갈아타기 손익 기준", "toolSlug": "loan-calculator", "status": "pending" },
+    { "priority": 5, "week": 2, "category": "finance", "categoryName": "사업자 금융·정책자금", "seed_keyword": "개인사업자 사업용 계좌 신고", "title": "개인사업자 사업용 계좌 신고 의무와 미신고 가산세 기준", "toolSlug": null, "status": "pending" },
+    { "priority": 6, "week": 2, "category": "operations", "categoryName": "노무·1인사업자 운영", "seed_keyword": "상가 권리금 회수 계약 특약", "title": "상가 권리금 회수 기회 보호와 계약서에서 놓치기 쉬운 특약", "toolSlug": null, "status": "pending" },
+    { "priority": 7, "week": 3, "category": "operations", "categoryName": "노무·1인사업자 운영", "seed_keyword": "프리랜서 용역계약서 미수금 지급명령", "title": "프리랜서 용역계약서 미수금 막는 조항과 지급명령 절차", "toolSlug": null, "status": "pending" },
+    { "priority": 8, "week": 3, "category": "operations", "categoryName": "노무·1인사업자 운영", "seed_keyword": "일용직 초단시간 4대보험 가입 기준", "title": "일용직·초단시간 알바 4대보험 가입 기준 한 번에 구분하기", "toolSlug": "durunuri-calculator", "status": "pending" },
+    { "priority": 9, "week": 3, "category": "tax", "categoryName": "세무·절세 실무", "seed_keyword": "프리랜서 종합소득세 경정청구", "title": "프리랜서·1인 사업자 종합소득세 경정청구로 5년 내 세금 돌려받기", "toolSlug": null, "status": "pending" },
+    { "priority": 10, "week": 4, "category": "digital-work", "categoryName": "AI·디지털 경영 자동화", "seed_keyword": "PG사 카드사 정산 주기 비교", "title": "PG사·카드사 정산 주기 비교와 매출 누락 막는 입금 대조표", "toolSlug": null, "status": "pending" },
+    { "priority": 11, "week": 4, "category": "digital-work", "categoryName": "AI·디지털 경영 자동화", "seed_keyword": "자영업자 인스타그램 예약 유입", "title": "동네 매장 인스타그램·스레드에서 네이버 예약까지 연결하는 법", "toolSlug": null, "status": "pending" },
+    { "priority": 12, "week": 4, "category": "digital-work", "categoryName": "AI·디지털 경영 자동화", "seed_keyword": "1인 사업자 전자계약 비용 비교", "title": "1인 사업자 전자계약 서비스 비용과 법적 효력 비교", "toolSlug": null, "status": "pending" },
+    { "priority": 13, "week": 5, "category": "tax", "categoryName": "세무·절세 실무", "seed_keyword": "원천세 반기별 납부 신청", "title": "직원·외주 원천세 반기별 납부 신청 조건과 홈택스 기한", "toolSlug": null, "status": "pending" },
+    { "priority": 14, "week": 5, "category": "finance", "categoryName": "사업자 금융·정책자금", "seed_keyword": "1인 법인 대표 급여 배당", "title": "1인 법인 대표 급여와 배당, 세금·4대보험 실수령 비교", "toolSlug": null, "status": "pending" },
+    { "priority": 15, "week": 5, "category": "operations", "categoryName": "노무·1인사업자 운영", "seed_keyword": "상가 원상복구 범위 임대인 분쟁", "title": "상가 폐업 시 원상복구 의무 범위와 임대인 분쟁 예방 기준", "toolSlug": null, "status": "pending" },
+    { "priority": 16, "week": 6, "category": "finance", "categoryName": "사업자 금융·정책자금", "seed_keyword": "개인사업자 마이너스통장 신용대출 비교", "title": "창업 초기 자금, 일반 신용대출과 마이너스통장 이자 비교", "toolSlug": "loan-calculator", "status": "pending" },
+    { "priority": 17, "week": 6, "category": "subsidy", "categoryName": "정부지원금·바우처", "seed_keyword": "국민내일배움카드 자영업자 발급", "title": "국민내일배움카드 자영업자·재직자 발급 기준과 자부담률", "toolSlug": null, "status": "pending" },
+    { "priority": 18, "week": 6, "category": "subsidy", "categoryName": "정부지원금·바우처", "seed_keyword": "청년월세 지원 2026 자격 기준", "title": "청년월세 지원 2026 계속사업 자격 기준과 소득·보증금 산정", "toolSlug": null, "status": "pending" }
+  ]
+}

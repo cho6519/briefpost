@@ -1,9 +1,9 @@
-name: Daily Morning Blog Auto Publish (5 Posts)
+name: Tri-Weekly Blog Auto Publish (Mon/Wed/Fri, 1 Post)
 
 on:
   schedule:
-    # 한국 표준시(KST) 기준 매일 아침 06:30 (UTC 21:30) 실행
-    - cron: '30 21 * * *'
+    # 한국 표준시(KST) 기준 월·수·금 아침 07:00 (UTC 일·화·목 22:00) 실행 — 주 3편
+    - cron: '0 22 * * 0,2,4'
   workflow_dispatch:
     inputs:
       auto_publish:
@@ -15,9 +15,9 @@ on:
           - 'true'
           - 'false'
       slots:
-        description: '실행할 슬롯 목록 (쉼표 구분, 기본 5슬롯 전체)'
+        description: '실행할 슬롯 목록 (기본 auto: 가장 적은 카테고리 1편 자동 선택)'
         required: false
-        default: 'tax,subsidy,finance_policy,operations,digital-work'
+        default: 'auto'
       seed_keyword:
         description: '특정 주제 직접 지정 시 입력 (선택 사항, 단일 슬롯 실행 시 사용)'
         required: false
@@ -33,7 +33,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://briefpost.kr' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           AUTO_PUBLISH: ${{ github.event.inputs.auto_publish || vars.AUTO_PUBLISH || 'true' }}
-          SLOTS: ${{ github.event.inputs.slots || 'tax,subsidy,finance_policy,operations,digital-work' }}
+          SLOTS: ${{ github.event.inputs.slots || 'auto' }}
           SEED_KEYWORD: ${{ github.event.inputs.seed_keyword || '' }}
         run: |
           RESULTS_FILE="/tmp/slot-results.jsonl"

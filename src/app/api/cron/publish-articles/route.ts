@@ -32,63 +32,58 @@ export const QUOTA_CATEGORIES: CategoryQuotaSpec[] = [
     name: "세무·절세 실무",
     aliases: ["세무·절세 실무", "세무·절세 가이드", "세무·절세", "세금·절세", "세금/절세", "세무", "부가세", "종합소득세", "노란우산"],
     seedKeywords: [
-      "개인사업자 현금영수증 의무발행 업종과 미발행 가산세 기준",
-      "부가가치세 예정고지 vs 예정신고 선택 기준 및 분할납부",
-      "개인사업자 업무용승용차 경비처리 한도와 운행기록부 기준",
-      "개인사업자 연금저축 IRP 세액공제 한도와 절세 전략",
+      "애드센스 해외결제 부가세 영세율 신고",
+      "간이과세자 일반과세자 전환 재고매입세액",
+      "프리랜서 종합소득세 경정청구",
+      "원천세 반기별 납부 신청",
     ],
-    targetAudience: "합법적 절세와 세무 실수를 줄이려는 개인사업자·프리랜서·시니어 사업자",
+    targetAudience: "합법적 절세와 세무 실수를 줄이려는 개인사업자·프리랜서·1인 사업자",
   },
   {
     id: "finance_policy",
     name: "사업자 금융·정책자금",
     aliases: ["사업자 금융·정책자금", "정책자금·사업자금융", "정책자금·대출", "정책자금", "대출", "대환대출", "금융·경제"],
     seedKeywords: [
-      "소상공인 정책자금 이차보전 대출 신청 절차와 금리 지원",
-      "신용보증기금·기술보증기금 창업기업 특례보증 자격 요건",
-      "소상공인 매출채권 보험료 지원 및 경영안정 대출 비교",
+      "사업자 대출 중도상환수수료",
+      "개인사업자 사업용 계좌 신고",
+      "1인 법인 대표 급여 배당",
+      "개인사업자 마이너스통장 신용대출 비교",
     ],
-    targetAudience: "저금리 운전자금 확보와 고금리 대환이 필요한 소상공인 및 시니어 창업자",
+    targetAudience: "자금 관리와 금융 비용 절감이 필요한 소상공인·개인사업자·1인 법인 대표",
   },
   {
     id: "subsidy",
     name: "정부지원금·바우처",
     aliases: ["정부지원금·바우처", "정부 지원금·바우처", "지원금·바우처", "지원금/바우처", "정부지원금", "지원금", "바우처", "보조금", "장려금", "복지", "전기요금", "에너지바우처", "finance_trend"],
     seedKeywords: [
-      "근로장려금 자녀장려금 소득 재산 요건과 신청 방법",
-      "청년월세 지원사업 계속사업 신청 자격과 보증금 환산 기준",
-      "2026년 부모급여 아동수당 확대 기준과 어린이집 차액 계산",
-      "에너지바우처 신청 자격과 지원 금액 확인 방법",
-      "희망리턴패키지 점포철거비 지원 자격과 사전 신청 주의사항",
-      "소상공인 전기요금 특별지원 신청 자격 및 지원 한도",
-      "소상공인 경영안정 바우처 및 고정비 지원 요건",
-      "국민내일배움카드 지원 한도와 자영업자·구직자 발급 조건",
-      "문화누리카드 발급 대상과 연간 지원 금액 사용처",
-      "긴급복지지원제도 위기상황 소득·재산 기준과 신청 절차",
+      "국민내일배움카드 자영업자 발급",
+      "청년월세 지원 2026 자격 기준",
     ],
-    targetAudience: "정부지원금·바우처·복지 혜택을 빠짐없이 확인하려는 소상공인과 일반 국민",
+    targetAudience: "기존 글과 겹치지 않는 교육·주거 지원을 찾는 소상공인과 생활자",
   },
   {
     id: "operations",
     name: "노무·1인사업자 운영",
     aliases: ["노무·1인사업자 운영", "노무·매장운영 실무", "인건비·4대보험", "폐업·재기지원", "주휴수당", "두루누리", "폐업"],
     seedKeywords: [
-      "5인 이상 vs 5인 미만 연차유급휴가 및 해고예고수당 기준",
-      "소상공인 단기 아르바이트 주 15시간 미만 퇴직금·주휴수당",
-      "사업자 건강보험료 부과체계 개편과 보수월액 조정 신청",
+      "상가 권리금 회수 계약 특약",
+      "프리랜서 용역계약서 미수금 지급명령",
+      "일용직 초단시간 4대보험 가입 기준",
+      "상가 원상복구 범위 임대인 분쟁",
     ],
-    targetAudience: "직원 관리·1인 사업자 4대보험·임대차 및 은퇴 후 창업을 준비하는 사장님",
+    targetAudience: "계약·임대·노무 분쟁을 예방하려는 소상공인과 1인 사업자",
   },
   {
     id: "digital-work",
     name: "AI·디지털 경영 자동화",
     aliases: ["AI·디지털 경영 자동화", "디지털·AI 장사 실무", "디지털·AI 실무", "테크·IT", "스마트상점", "AI", "스마트플레이스"],
     seedKeywords: [
-      "스마트스토어 정산대사 부가가치세 매출 누락 예방 절차",
-      "소상공인 전자근로계약서 무료 작성 및 3년 보관 의무",
-      "네이버 예약 노쇼 방지 예약금 결제 연동과 환불 규정",
+      "1인 기업 AI 구독료 ROI 계산",
+      "PG사 카드사 정산 주기 비교",
+      "자영업자 인스타그램 예약 유입",
+      "1인 사업자 전자계약 비용 비교",
     ],
-    targetAudience: "디지털 전환과 AI·온라인 채널 관리로 업무 효율을 높이려는 소상공인",
+    targetAudience: "디지털 도구와 정산·예약·계약 자동화로 시간을 아끼려는 소상공인",
   },
 ];
 
@@ -97,7 +92,7 @@ async function selectQuotaCategory(requestedSlotOrCategory?: string | null): Pro
   counts: Record<string, number>;
   reason: string;
 }> {
-  if (requestedSlotOrCategory) {
+  if (requestedSlotOrCategory && requestedSlotOrCategory.trim().toLowerCase() !== "auto") {
     const req = requestedSlotOrCategory.trim().toLowerCase();
     const matched = QUOTA_CATEGORIES.find(
       (c) =>
@@ -234,6 +229,39 @@ async function handlePublishCron(request: NextRequest) {
         },
         { status: 503 }
       );
+    }
+
+    // 1. 예약 발행 대기 글(status='SCHEDULED' & 발행 시각 도래)이 있으면 AI 호출 없이 최우선 1편 발행
+    const dueScheduled = await sql`
+      SELECT id, title, slug, category
+      FROM articles
+      WHERE status = 'SCHEDULED' AND created_at <= CURRENT_TIMESTAMP
+      ORDER BY created_at ASC, id ASC
+      LIMIT 1
+    `;
+    if (dueScheduled.length > 0) {
+      const targetRow = dueScheduled[0];
+      await sql`
+        UPDATE articles
+        SET status = 'PUBLISHED', updated_at = CURRENT_TIMESTAMP
+        WHERE id = ${targetRow.id} AND status = 'SCHEDULED'
+      `;
+      return NextResponse.json({
+        success: true,
+        mode: "scheduled_release",
+        slot: String(targetRow.category || "scheduled"),
+        category: String(targetRow.category || ""),
+        queueItem: {
+          id: String(targetRow.id),
+          headline: String(targetRow.title),
+          slug: String(targetRow.slug),
+          status: "PUBLISHED",
+        },
+        url: `/blog/${targetRow.slug}`,
+        durationMs: Date.now() - startTime,
+        timestamp: new Date().toISOString(),
+        message: "예약된 휴먼터치 초안을 정식 발행했습니다.",
+      });
     }
 
     const { searchParams } = new URL(request.url);
